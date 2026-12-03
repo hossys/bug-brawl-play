@@ -2747,6 +2747,8 @@ function loadProgress(seed) {
   try { const s = JSON.parse(localStorage.getItem('bugbrawl.v2') || 'null'); if (s) Object.assign(progress, s); } catch (e) {}
   if (seed && seed.progress) Object.assign(progress, seed.progress);
   while (progress.stars.length < LEVELS.length) progress.stars.push(0);
+  // up to v23 the next stage was capped at 5; a stage with stars always opens the one after it (v24: Stream Bank)
+  progress.stars.forEach((st, k) => { if (st > 0) progress.unlocked = Math.max(progress.unlocked, k + 2); });
   progress.tips = progress.tips || {};
   if (progress.honey == null) progress.honey = 100;
   progress.lv = progress.lv || {};
