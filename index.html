@@ -773,6 +773,87 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
   font-size:15px;color:#fff;-webkit-text-stroke:1.5px #0d1d4a;paint-order:stroke fill}
 @media (prefers-reduced-motion:reduce){.rd-claim{animation:none}}
 .tgl span{text-align:left}
+
+/* ---------- v24 journey: Stream Bank, endless war, boss stop ---------- */
+.land2{background:var(--t_grass) 0 0/180px auto repeat;background-color:#6fbf4a}
+.land2::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.08),rgba(0,40,0,.12))}
+.land2 .l2-art{position:absolute;top:0;pointer-events:none}
+.land2 .l2-deco{position:absolute;transform:translate(-50%,-70%);height:auto;filter:drop-shadow(0 6px 4px rgba(0,30,0,.35));pointer-events:none}
+.land2.shut::after{background:rgba(225,240,255,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.l2-lock{z-index:5}
+.j-endless{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
+  padding:18px 24px 14px 48px;border:0 solid transparent;border-image:var(--u_banner) 100 50 60 140 fill / 30px 15px 18px 42px;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.j-endless b{font-family:var(--font-display);font-weight:400;font-size:20px;line-height:1;color:#7a1420;white-space:nowrap}
+.j-endless span{font-family:var(--font-display);font-size:15px;color:#4a1a14;white-space:nowrap}
+.j-endless:not(.locked){animation:pulse 1.4s ease-in-out infinite}
+.j-endless.locked{filter:saturate(.6) drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.j-node .crown{position:absolute;top:-30px;left:50%;width:40px;height:30px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(#ffe066,#f0a812);clip-path:polygon(0 100%,0 30%,22% 62%,50% 0,78% 62%,100% 30%,100% 100%);filter:drop-shadow(0 2px 0 #6e0f1a)}
+@media (prefers-reduced-motion:reduce){.j-endless{animation:none}}
+
+/* v24: nudge for an unused power */
+.ab.nudge{animation:abNudge 1.1s ease-in-out 2}
+@keyframes abNudge{0%,100%{transform:none}20%{transform:translateY(-14px) scale(1.12)}40%{transform:translateY(0) scale(.96)}60%{transform:translateY(-8px) scale(1.06)}80%{transform:none}}
+@media (prefers-reduced-motion:reduce){.ab.nudge{animation:none}}
+
+/* ---------- v24: honey pot, daily gifts + tasks, shop ---------- */
+.home-side{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 96px);z-index:3;display:flex;flex-direction:column;gap:16px}
+.hs-btn{position:relative;width:66px;height:66px;border:0;border-radius:50%;padding:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hs-btn:active{transform:scale(.94)}
+.hs-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd24a calc(var(--p,0) * 1turn),rgba(60,8,16,.55) 0);box-shadow:0 0 0 3px #6e0f1a,0 6px 10px rgba(0,0,0,.35)}
+.hs-ring.full{--p:1}
+.hs-ring::after{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7dd,#f3d38a 70%);box-shadow:inset 0 -3px 0 rgba(150,80,10,.35)}
+.hs-btn .ui-ico{position:relative;width:38px;height:38px;margin-top:-8px}
+.hs-btn b{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);font-family:var(--font-display);font-weight:400;font-size:13px;line-height:1;
+  padding:4px 9px 4px;border-radius:999px;background:linear-gradient(#ffe066,#f0a812);color:#5a0a12;border:2px solid #6e0f1a;white-space:nowrap}
+.hs-btn.ready b{background:linear-gradient(#8be65f,#3aa52a);color:#fff;-webkit-text-stroke:1px #1f4d0a;paint-order:stroke fill}
+.hs-btn.ready{animation:pulse 1.4s ease-in-out infinite}
+.hs-gift{position:relative;width:36px;height:34px;margin-top:-8px;background:linear-gradient(90deg,transparent 42%,#ffd24a 42% 58%,transparent 58%),linear-gradient(#e8524f,#b3202a);
+  border-radius:5px;box-shadow:0 0 0 2.5px #6e0f1a}
+.hs-gift::before{content:"";position:absolute;left:-3px;right:-3px;top:-2px;height:11px;border-radius:4px;background:linear-gradient(90deg,#e8524f 42%,#ffd24a 42% 58%,#e8524f 58%);box-shadow:0 0 0 2.5px #6e0f1a}
+.hs-dot{position:absolute;top:0;right:0;width:18px;height:18px;border-radius:50%;background:#e8251f;box-shadow:0 0 0 2.5px #fff}
+.pot-pop{position:fixed;z-index:60;pointer-events:none;font-family:var(--font-display);font-size:26px;color:#ffd24a;-webkit-text-stroke:2.5px #6e0f1a;paint-order:stroke fill;
+  animation:potPop 1.2s ease-out forwards}
+@keyframes potPop{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
+.dl-box{padding-top:62px}
+.dl-title{position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:4;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1;color:#fff;
+  -webkit-text-stroke:3px #0d1d4a;paint-order:stroke fill;pointer-events:none;letter-spacing:.5px}
+.dl-card .rs-btns{justify-content:center}
+.dl-card .rs-btn{flex:0 0 150px}
+.dl-card{padding-top:44px}
+.dl-card h3{margin:2px 0 8px;font-family:var(--font-display);font-weight:400;font-size:18px;color:#7a1420;text-align:left}
+.dl-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.dl-day{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;border-radius:10px;background:rgba(150,40,30,.08);
+  font-family:var(--font-display);font-size:11px;color:#7a3d1c;border:2px solid transparent}
+.dl-day .ui-ico{width:22px;height:22px}
+.dl-day em{font-style:normal;font-size:12px;color:#4a1a14}
+.dl-day.got{opacity:.45}
+.dl-day.got::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:#2b8a3b;-webkit-text-stroke:1px #fff}
+.dl-day.today{border-color:#3aa52a;background:rgba(60,170,40,.14);cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+.dl-tasks{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.dl-task{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(150,40,30,.08);text-align:left}
+.dl-task span{font-weight:800;font-size:14px;color:#4a1a14}
+.dl-task .bar{grid-column:1;height:9px;border-radius:5px;background:rgba(80,20,10,.18);overflow:hidden}
+.dl-task .bar i{display:block;height:100%;background:linear-gradient(#8be65f,#3aa52a);border-radius:5px}
+.dl-task .rw{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--font-display);font-size:13px;color:#4a1a14;white-space:nowrap}
+.dl-task .rw>span{display:flex;align-items:center;gap:3px;font-size:12px;opacity:.85}
+.dl-task .rw .ui-ico{width:16px;height:16px;vertical-align:-3px}
+.dl-task button{border:0;padding:6px 12px 7px;border-radius:999px;font-family:var(--font-display);font-size:14px;color:#fff;-webkit-text-stroke:1px #1f4d0a;paint-order:stroke fill;
+  background:linear-gradient(#8be65f,#3aa52a);box-shadow:0 0 0 2px #1f5a0a;animation:pulse 1.4s ease-in-out infinite;cursor:pointer}
+.dl-task.claimed{opacity:.5}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 14px 10px}
+.shop-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 12px;border:0 solid transparent;
+  border-image:var(--u_card) 62 50 74 50 fill / 20px 16px 24px 16px;text-align:center;color:#4a1a14;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+.shop-item .big{display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:24px;line-height:1}
+.shop-item .big .ui-ico{width:34px;height:34px}
+.shop-item small{font-weight:800;font-size:12px;line-height:1.15;opacity:.8;min-height:2.3em;display:flex;align-items:center}
+.shop-item .tag{position:absolute;top:-9px;right:-6px;z-index:2;font-family:var(--font-display);font-size:11px;color:#fff;background:#e8524f;border-radius:999px;padding:2px 7px;box-shadow:0 0 0 2px #6e0f1a}
+.shop-item button{width:100%;max-width:130px;aspect-ratio:460/197;border:0;padding:0 0 2%;background:var(--u_btn_green) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;gap:4px;
+  font-family:var(--font-display);font-size:17px;color:#fff;-webkit-text-stroke:1.5px #1f5a0a;paint-order:stroke fill;cursor:pointer}
+.shop-item button .ui-ico{width:20px;height:20px}
+.shop-item button:disabled{filter:grayscale(.8) brightness(.95);cursor:default}
+@media (prefers-reduced-motion:reduce){.hs-btn.ready,.dl-day.today,.dl-task button{animation:none}}
 </style>
 </head>
 <body>
@@ -806,6 +887,10 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
     <div class="pill sk sk-pill" title="Gems"><span class="ico-gem"></span><span id="gems">0</span></div>
     <div class="pill sk sk-pill" title="Honey"><span class="ico-honey"></span><span id="honey">0</span></div>
   </div>
+  <div class="home-side">
+    <button class="hs-btn" id="potBtn" aria-label="Honey pot"><i class="hs-ring" id="potRing"></i><span class="ico-honey"></span><b id="potTxt">0</b></button>
+    <button class="hs-btn" id="dailyBtn" aria-label="Daily gifts and tasks"><i class="hs-ring full"></i><span class="hs-gift" aria-hidden="true"></span><b>Daily</b><i class="hs-dot" id="dailyDot" hidden></i></button>
+  </div>
   <div class="spacer"></div>
   <button class="level-btn sk sk-berry sk-btn" id="playBtn"><span class="lb-crest" aria-hidden="true"></span><span class="lb-title" id="playTitle">Level 1</span><span class="lb-sub" id="playSub">The Garden</span></button>
 </section>
@@ -820,7 +905,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
     <div class="pill sk sk-pill bugs-honey" title="Honey"><span class="ico-honey"></span><span id="bugsHoney">0</span></div></div>
   <div class="legend" id="legend">
     <div class="sk sk-card"><canvas data-icon="anthill" width="174" height="150"></canvas><b>Ant</b><span>Ants bite. Quick to raise</span><em data-unit="ant"></em></div>
-    <div class="sk sk-card"><canvas data-icon="termite" width="174" height="150"></canvas><b>Termite</b><span>Termites: tough biters</span><em data-unit="termite"></em></div>
+    <div class="sk sk-card"><canvas data-icon="termite" width="174" height="150"></canvas><b>Termite</b><span>Termites chew doors 3× faster</span><em data-unit="termite"></em></div>
     <div class="sk sk-card"><canvas data-icon="beetle" width="174" height="150"></canvas><b>Beetle</b><span>Beetles with machine guns</span><em data-unit="beetle"></em></div>
     <div class="sk sk-card"><canvas data-icon="pond" width="174" height="150"></canvas><b>Mosquito</b><span>Mosquitoes throw spears</span><em data-unit="mosquito"></em></div>
     <div class="sk sk-card"><canvas data-icon="wasp" width="174" height="150"></canvas><b>Wasp</b><span>Wasp stings + hornet strike</span><em data-unit="wasp"></em></div>
@@ -832,6 +917,26 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 <section id="road" class="screen sheet paper" hidden>
   <div class="sheet-head"><h2>Trophy road</h2><p>Win battles to climb. Each new land is a gate: you never drop below it.</p></div>
   <div class="road" id="roadList"></div>
+</section>
+
+<section id="shop" class="screen sheet paper" hidden>
+  <div class="sheet-head"><h2>Shop</h2><p>Trade gems for honey, or fill the queen's honey pot right away.</p>
+    <div class="pill sk sk-pill bugs-honey" title="Gems"><span class="ico-gem"></span><span id="shopGems">0</span></div></div>
+  <div class="shop-grid" id="shopGrid"></div>
+  <p class="soon-note">Gem packs and colony looks arrive with the App Store version.</p>
+</section>
+
+<section id="daily" class="screen modal" hidden>
+  <div class="rs-box dl-box" role="dialog" aria-label="Daily gifts and tasks">
+    <img class="rs-rib" id="dlRib" alt="" draggable="false"><b class="dl-title">DAILY</b>
+    <div class="rs-card dl-card">
+      <h3>Daily gift</h3>
+      <div class="dl-cal" id="dlCal"></div>
+      <h3>Today's tasks</h3>
+      <ul class="dl-tasks" id="dlTasks"></ul>
+      <div class="rs-btns"><button class="rs-btn green" id="dlClose">Done</button></div>
+    </div>
+  </div>
 </section>
 
 <nav id="nav" class="nav" hidden>
@@ -858,6 +963,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
     <h3>Settings</h3>
     <div class="prof-set">
       <button class="tgl" id="setSound" role="switch"><span>Sound</span><i></i></button>
+      <button class="tgl" id="setMusic" role="switch"><span>Music</span><i></i></button>
       <button class="tgl" id="setVibe" role="switch"><span>Vibration</span><i></i></button>
       <button class="tgl" id="setShare" role="switch"><span>Share play stats</span><i></i></button>
       <button class="btn plain sk sk-blue sk-btn" id="setTips">Show tips again</button>
@@ -961,8 +1067,8 @@ const FACTIONS = {
 //   melee: bites when touching.  gun: shoots from range; burst = shots per volley; air = can hit flyers.
 const UNITS = {
   ant:      { name: 'Ant',      hp: 3,  speed: 66,  melee: { dmg: 1, cd: 1.0 }, gap: 15, lane: 9 },
-  termite:  { name: 'Termite',  hp: 6,  speed: 56,  melee: { dmg: 1, cd: 1.1 }, gap: 16, lane: 10 },
-  beetle:   { name: 'Beetle',   hp: 10, speed: 44,  gun: { dmg: 1, cd: 1.8, burst: 3, gap: .13, range: 62, air: true, proj: 'bullet', flight: .14 }, gap: 21, lane: 14 },
+  termite:  { name: 'Termite',  hp: 7,  speed: 56,  melee: { dmg: 1, cd: 1.1 }, siege: 3, gap: 16, lane: 10 },   // siege: chews through a home's door 3x faster
+  beetle:   { name: 'Beetle',   hp: 10, speed: 50,  gun: { dmg: 1, cd: 1.8, burst: 3, gap: .13, range: 62, air: true, proj: 'bullet', flight: .14 }, gap: 21, lane: 14 },
   mosquito: { name: 'Mosquito', hp: 3,  speed: 105, air: true, gun: { dmg: 2, cd: 1.9, burst: 1, range: 72, air: true, proj: 'spear', flight: .45 } },
   wasp:     { name: 'Wasp',     hp: 5,  speed: 95,  air: true, gun: { dmg: 1, cd: .75, burst: 1, range: 52, air: true, proj: 'stinger', flight: .25 } },
   bee:      { name: 'Bee',      hp: 2,  speed: 92,  air: true, gun: { dmg: 1, cd: 1.0, burst: 1, range: 52, air: true, proj: 'stinger', flight: .28 } },
@@ -970,7 +1076,7 @@ const UNITS = {
 const TYPES = {
   anthill: { name: 'Anthill',       unit: 'ant',      period: 1.4, cap: 40 },
   termite: { name: 'Termite tower', unit: 'termite',  period: 2.7, cap: 24 },
-  beetle:  { name: 'Beetle stump',  unit: 'beetle',   period: 5.0, cap: 12, turret: true, range: 150, reload: 1.4, splash: 16, dmg: 2, maxHits: 2, flight: 0.45 },
+  beetle:  { name: 'Beetle stump',  unit: 'beetle',   period: 4.4, cap: 12, turret: true, range: 150, reload: 1.4, splash: 16, dmg: 2, maxHits: 2, flight: 0.45 },
   pond:    { name: 'Mosquito pond', unit: 'mosquito', period: 3.2, cap: 20 },
   wasp:    { name: 'Wasp nest',     unit: 'wasp',     period: 4.6, cap: 15 },
   hive:    { name: 'Beehive',       unit: 'bee',      period: 2.7, cap: 24 },
@@ -989,6 +1095,8 @@ const LEVEL_STEP = 0.05, MAX_BUG_LEVEL = 10;
 const WIND = { from: 2, first: [24, 34], every: [28, 44], warn: 3, blow: 8, air: .8, ground: .6, drift: 42, lane: 44, gdrift: .3 };   // v23.5: ground bugs feel it too
 // Terrain: whole territories of swamp, tall grass or rocks. Ground bugs walk slower there; flyers pass over.
 const TERRAIN = { from: 3, kinds: ['swamp', 'grass', 'rocks'], swamp: { slow: .6 }, grass: { slow: .8 }, rocks: { slow: .7 } };
+// Third star: win while losing at most this many patches (v24; it was "never lose one", which almost nobody managed).
+const STARS = { maxLost: 2 };
 const upgradeCost = lvl => Math.round(100 * Math.pow(1.6, lvl - 1) / 10) * 10;   // price to go from lvl to lvl+1
 const AIR_ALT = 26, AIR_GAP = 0.32, DECAY_PERIOD = 1.4, ARRIVE_DIST = 14;
 const STRIKE = { charge: 24, flight: 1.8, dmg: 0.5, blast: 62, unitDmg: 6 };              // hornet strike from a wasp nest
@@ -1002,16 +1110,63 @@ const AI = {
 
 const LEVELS = [
   { n: 1, seed: 1201, regions: 9,  enemies: ['ember'], ai: 'easy', par: 120, playerStart: 10, enemyStart: 6, neutral: [3, 7], channels: .35,
-    mix: [['anthill', .6], ['termite', .2], ['beetle', .2]], must: ['pond'] },
+    mix: [['anthill', .5], ['termite', .25], ['beetle', .25]], must: ['pond'] },
   { n: 2, seed: 2207, regions: 11, enemies: ['ember'], ai: 'normal', par: 140, playerStart: 10, enemyStart: 8, neutral: [3, 8], channels: .35,
-    mix: [['anthill', .55], ['termite', .2], ['beetle', .25]], must: ['wasp', 'hive'] },
-  { n: 3, seed: 3301, regions: 13, enemies: ['ember', 'sol'], ai: 'normal', par: 170, playerStart: 11, enemyStart: 7, neutral: [3, 8], channels: .35, fair: true,
-    mix: [['anthill', .5], ['termite', .25], ['beetle', .25]], must: ['pond', 'wasp', 'hive'] },
-  { n: 4, seed: 4409, regions: 15, enemies: ['ember', 'sol'], ai: 'hard', par: 170, playerStart: 10, enemyStart: 16, neutral: [4, 9], channels: .4, fair: true,
-    mix: [['anthill', .45], ['termite', .25], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'pond'] },
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['wasp', 'hive'] },
+  { n: 3, seed: 3402, regions: 13, enemies: ['ember', 'sol'], ai: 'normal', par: 170, playerStart: 13, enemyStart: 7, neutral: [3, 8], channels: .35, fair: true,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive'] },
+  { n: 4, seed: 4409, regions: 15, enemies: ['ember', 'sol'], ai: 'hard', par: 170, playerStart: 10, enemyStart: 12, enemyStarts: { ember: 12, sol: 11 }, neutral: [4, 9], channels: .4, fair: true,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'pond'] },
   { n: 5, seed: 5507, regions: 17, enemies: ['ember', 'sol', 'violet'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 10, par: 260, playerStart: 21, enemyStart: 8, enemyStarts: { ember: 6, sol: 6 }, neutral: [3, 9], channels: .4,
-    mix: [['anthill', .5], ['termite', .25], ['beetle', .25]], must: ['pond', 'wasp', 'hive', 'hive', 'pond'] },
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'hive', 'pond'] },
+  // ---- Land 2: Stream Bank (v24). More water, more bridges, more mosquito ponds; stage 10 is the Red Queen. ----
+  { n: 6, land: 2, seed: 6808, regions: 13, enemies: ['violet'], ai: 'normal', par: 170, playerStart: 12, enemyStart: 12, neutral: [3, 9], channels: .55,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'pond', 'hive'] },
+  { n: 7, land: 2, seed: 7303, regions: 15, enemies: ['ember', 'violet'], ai: 'normal', par: 190, playerStart: 12, enemyStart: 13, neutral: [4, 9], channels: .55, fair: true,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'pond'] },
+  { n: 8, land: 2, seed: 8404, regions: 15, enemies: ['sol', 'violet'], teams: { sol: 'A', violet: 'A' }, ai: 'normal', aiDelay: 8, par: 220, playerStart: 16, enemyStart: 12, neutral: [4, 10], channels: .6,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'hive', 'wasp', 'pond'] },
+  { n: 9, land: 2, seed: 9808, regions: 17, enemies: ['ember', 'sol', 'violet'], ai: 'hard', par: 260, playerStart: 14, enemyStart: 9, neutral: [4, 10], channels: .6, fair: true,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'pond'] },
+  { n: 10, land: 2, seed: 10202, regions: 17, enemies: ['ember', 'sol'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 6, par: 300, playerStart: 20, enemyStart: 8,
+    boss: { owner: 'ember', name: 'Red Queen', troops: 50, hp: 2.5, prod: .55, cap: 70 }, neutral: [4, 10], channels: .55,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'pond'] },
 ];
+// stages per land on the journey map (land index -> stage numbers)
+const LANDS = [{ name: 'The Garden', stages: [1, 2, 3, 4, 5] }, { name: 'Stream Bank', stages: [6, 7, 8, 9, 10] }];
+// Endless war (v24): after stage 10 the stages never run out. Each one uses a battle layout (A-E, and a queen every
+// tenth stage) and a map seed that bots won 45-75% of the time in tests/factory.js. Enemies start a little stronger
+// every ten stages. Same stage number = same match everywhere, so it stays ready for online play.
+const MIX = [['anthill', .4], ['termite', .3], ['beetle', .3]];
+const ENDLESS = {
+  arch: {
+    A: { regions: 13, enemies: ['ember'], ai: 'normal', par: 170, playerStart: 12, enemyStart: 12, neutral: [3, 9], channels: .45, must: ['pond', 'hive'] },
+    B: { regions: 15, enemies: ['ember', 'violet'], ai: 'normal', par: 200, playerStart: 12, enemyStart: 15, neutral: [4, 9], channels: .5, fair: true, must: ['pond', 'wasp', 'hive'] },
+    C: { regions: 15, enemies: ['sol', 'violet'], teams: { sol: 'A', violet: 'A' }, ai: 'normal', aiDelay: 8, par: 220, playerStart: 16, enemyStart: 8, neutral: [4, 10], channels: .55, must: ['pond', 'hive', 'wasp', 'pond'] },
+    D: { regions: 17, enemies: ['ember', 'sol', 'violet'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 10, par: 260, playerStart: 20, enemyStart: 8, enemyStarts: { ember: 6, sol: 6 }, neutral: [3, 9], channels: .45, must: ['pond', 'wasp', 'hive', 'hive', 'pond'] },
+    E: { regions: 17, enemies: ['ember', 'sol'], ai: 'hard', par: 260, playerStart: 14, enemyStart: 10, neutral: [4, 10], channels: .6, fair: true, must: ['pond', 'wasp', 'hive', 'pond'] },
+    Q: { regions: 17, enemies: ['ember', 'sol'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 12, par: 300, playerStart: 24, enemyStart: 6, neutral: [4, 10], channels: .55, must: ['pond', 'wasp', 'hive', 'pond'],
+      boss: { owner: 'ember', name: 'Red Queen', troops: 40, hp: 2, prod: .6, cap: 60 } },
+  },
+  seeds: {   // tests/factory.js, 16 bot matches per seed, kept when the bot won 38-80% (Dec 2026)
+    A: [20808, 21111, 20707, 21010, 20909, 20303], B: [60000, 60909, 61111, 61717, 60202, 61414, 61919],
+    C: [65606, 66919, 66313, 65202, 66414, 66616], D: [35303, 35505, 36212, 36414, 36111, 35707],
+    E: [40202, 40808, 40505, 40000, 40303, 40707, 41515, 40606], Q: [81717, 80303],
+  },
+  cycle: ['A', 'B', 'C', 'D', 'E'],
+};
+// Stage k (0-based): the campaign stages first, then endless war.
+function levelAt(k) {
+  if (k < LEVELS.length) return LEVELS[k];
+  const n = k + 1, e = n - LEVELS.length - 1, boss = n % 10 === 0;
+  const id = boss ? 'Q' : ENDLESS.cycle[e % ENDLESS.cycle.length], A = ENDLESS.arch[id], seeds = ENDLESS.seeds[id];
+  const round = Math.floor(e / 10), seed = seeds.length ? seeds[(boss ? round : Math.floor(e / ENDLESS.cycle.length)) % seeds.length] : 50000 + n * 97;
+  const ramp = Math.min(6, round);   // enemies start a little bigger every ten stages
+  const L = Object.assign({ n, land: 3, endless: true, seed, mix: MIX }, A, { enemyStart: A.enemyStart + ramp, par: A.par + 10 * Math.min(4, round) });
+  if (A.enemyStarts) L.enemyStarts = Object.fromEntries(Object.entries(A.enemyStarts).map(([f, v]) => [f, v + ramp]));
+  if (A.boss) L.boss = Object.assign({}, A.boss, { troops: A.boss.troops + 5 * ramp });
+  return L;
+}
 
 // ===================== RANDOM & NOISE =====================
 function mulberry32(a) {
@@ -1274,15 +1429,21 @@ function tryGen(L, seed) {
   const backyard = new Set();
   for (const st of starts) others.slice().sort((a, b) => D(a, st) - D(b, st)).slice(0, 3).forEach(r => backyard.add(r));
   for (const r of backyard) if (r.type === 'beetle') {
-    r.type = 'anthill';
+    r.type = 'termite';
     const swap = others.filter(o => o.type === 'anthill' && !backyard.has(o)).sort((a, b) => Math.min(...starts.map(q => D(b, q))) - Math.min(...starts.map(q => D(a, q))))[0];
     if (swap) swap.type = 'beetle';
+  }
+  // every map from stage 2 has a stump to fight over (v24: beetles were the rarest bug)
+  if (L.n > 1 && !others.some(r => r.type === 'beetle')) {
+    const spot = others.filter(o => !backyard.has(o) && (o.type === 'anthill' || o.type === 'termite')).sort((a, b) => Math.min(...starts.map(q => D(b, q))) - Math.min(...starts.map(q => D(a, q))))[0];
+    if (spot) spot.type = 'beetle';
   }
   for (const r of others) {
     const t = L.fair ? Math.min(1, Math.min(...starts.map(s => D(r, s))) / (far * .45)) : Math.min(1, D(r, player) / far);
     let n = L.neutral[0] + (L.neutral[1] - L.neutral[0]) * (.25 + .75 * t) + (rnd() - .5) * 3;
     const hp = UNITS[TYPES[r.type].unit].hp;
     n = n / Math.pow(hp / 3, .75);
+    if (r.type === 'beetle') n *= .6;   // v24: a wild stump's gunners hit hard; keep it worth taking
     if (r.type === 'wasp' || r.type === 'hive') n += 2;
     r.troops = Math.max(2, Math.round(n));
   }
@@ -1454,7 +1615,7 @@ const unitKind = r => TYPES[r.type].unit;
 const unitOf = r => UNITS[unitKind(r)];
 // health of one bug in a patch, at its owner's level
 const lvMul = (S, owner, kind) => { const t = S.lv && S.lv[owner]; return 1 + LEVEL_STEP * (((t && t[kind]) || 1) - 1); };
-const hpOf = (S, r) => unitOf(r).hp * lvMul(S, r.owner, unitKind(r));
+const hpOf = (S, r) => unitOf(r).hp * lvMul(S, r.owner, unitKind(r)) * (r.boss ? S.L.boss.hp : 1);
 function hostile(S, a, b) { return a !== b && !(S.team[a] && S.team[a] === S.team[b]); }
 function canHit(kind, target) { if (!target.air) return true; const g = UNITS[kind].gun; return !!(g && g.air); }
 function dpsOf(kind) { const U = UNITS[kind]; return U.melee ? U.melee.dmg / U.melee.cd : U.gun.dmg * U.gun.burst / U.gun.cd; }
@@ -1467,13 +1628,15 @@ function newGame(L, opts) {
   const S = {
     L, map, regions: map.regions.map(r => Object.assign({}, r, { out: 0, sallyT: 0 })),
     units: [], streams: [], shells: [], projs: [], strikes: [], guards: [], events: [],
-    time: 0, over: false, result: null, endTime: 0, playerLost: false, playerSent: false,
+    time: 0, over: false, result: null, endTime: 0, playerLost: false, lostN: 0, playerSent: false,
     rnd: mulberry32(L.seed * 13 + 5), ai: {}, nextUid: 1, grid: new Map(),
     factions: ['tide', ...L.enemies], team: Object.assign({}, L.teams || {}), charge: {},
     lv: (opts && opts.lv) || {},
     wrnd: mulberry32(L.seed * 31 + 7),   // the wind has its own dice so it never shifts the rest of the match
   };
   for (const f of S.factions) S.charge[f] = { strike: 0, guard: 0 };
+  // a boss stage: the queen's home is tougher, raises bugs faster and holds more (v24, stage 10)
+  if (L.boss) { const q = S.regions.find(r => r.owner === L.boss.owner); if (q) { q.boss = true; q.troops = L.boss.troops; } }
   for (const f of L.enemies) S.ai[f] = { t: AI[L.ai].startDelay + (L.aiDelay || 0) + S.rnd(), P: AI[L.ai] };
   return S;
 }
@@ -1541,7 +1704,8 @@ function capture(S, r, u) {
   const prev = r.owner;
   r.owner = u.owner; r.troops = 0; r.pool = 0; r.dmg = 0; r.acc = 0; r.decay = 0; r.flash = 1; r.bump = 1; r.sallyT = 0;
   reinforce(S, r, u.hp);
-  if (prev === 'tide') S.playerLost = true;
+  if (prev === 'tide') { S.playerLost = true; S.lostN++; }
+  if (r.boss) { r.boss = false; S.events.push({ type: 'queen', i: r.i, owner: u.owner }); }
   S.events.push({ type: 'capture', i: r.i, prev, owner: u.owner, kind: u.kind });
 }
 
@@ -1576,13 +1740,13 @@ function update(S, dt) {
     r.flash = Math.max(0, r.flash - dt * 1.8); r.bump = Math.max(0, r.bump - dt * 5); r.recoil = Math.max(0, r.recoil - dt * 4);
     r.siege = Math.max(0, (r.siege || 0) - dt);
     if (r.owner === 'neutral' || r.siege > 0) continue;   // a besieged colony cannot raise bugs
-    const T = TYPES[r.type];
-    if (r.troops < T.cap) {
+    const T = TYPES[r.type], period = r.boss ? T.period * S.L.boss.prod : T.period, cap = r.boss ? S.L.boss.cap : T.cap;
+    if (r.troops < cap) {
       r.decay = 0; r.acc += dt;
-      if (r.acc >= T.period) { r.acc -= T.period; r.troops++; }
+      if (r.acc >= period) { r.acc -= period; r.troops++; }
     } else {
       r.acc = 0;
-      if (r.troops > T.cap) { r.decay += dt; if (r.decay >= DECAY_PERIOD) { r.decay = 0; r.troops--; } }
+      if (r.troops > cap) { r.decay += dt; if (r.decay >= DECAY_PERIOD) { r.decay = 0; r.troops--; } }
     }
   }
   for (const f of S.factions) {
@@ -1704,7 +1868,7 @@ function act(S, u, dt) {
   // You only have to beat the defenders your bugs can fight: ants cannot hold off flyers, flyers can't be stopped by ants.
   if (r.troops <= 0 && (canHit(u.kind, { air: true }) ? r.out : r.outG) === 0) { capture(S, r, u); u.dead = true; return; }
   if (u.cd <= 0) {
-    const U = UNITS[u.kind], dmg = (U.melee ? U.melee.dmg : U.gun.dmg * U.gun.burst) * lvMul(S, u.owner, u.kind);
+    const U = UNITS[u.kind], dmg = (U.melee ? U.melee.dmg : U.gun.dmg * U.gun.burst) * (U.siege || 1) * lvMul(S, u.owner, u.kind);
     u.cd = U.melee ? U.melee.cd : U.gun.cd; u.lunge = 1; u.fire = U.gun ? 1 : 0;
     r.dmg += dmg; r.bump = Math.max(r.bump, .6); r.siege = SIEGE_HOLD;
     const hp = hpOf(S, r);
@@ -1860,7 +2024,9 @@ function fire(S, u, v, G) {
 
 function turretTick(S, r, dt) {
   const T = TYPES[r.type]; r.cd = Math.max(0, r.cd - dt);
-  const best = nearestHostile(S, r.owner, 'beetle', r.x, r.y - 14, T.range);
+  // a wild stump only guards itself (slowly): it no longer shells every army walking past, so stumps get taken and used (v24)
+  const wild = r.owner === 'neutral';
+  const best = nearestHostile(S, r.owner, 'beetle', r.x, r.y - 14, T.range, wild ? v => v.to === r.i : undefined);
   if (!best) return;
   const mv = (best.mode === 'march' && !best.foe) ? 1 : 0;
   const px = best.x + (best.dirx || 0) * best.speed * T.flight * mv, py = best.y + (best.diry || 0) * best.speed * T.flight * mv;
@@ -1868,7 +2034,7 @@ function turretTick(S, r, dt) {
   if (r.cd > 0) return;
   const mx = r.x + Math.cos(r.angle) * 22, my = r.y - 17 + Math.sin(r.angle) * 22;
   S.shells.push({ x0: mx, y0: my, x1: px, y1: py, t: 0, dur: T.flight, owner: r.owner, air: best.air });
-  r.cd = T.reload; r.recoil = 1;
+  r.cd = T.reload * (wild ? 2 : 1); r.recoil = 1;
   S.events.push({ type: 'fire', x: mx, y: my, i: r.i });
 }
 function explode(S, sh) {
@@ -1997,10 +2163,10 @@ function aiTick(S, f, P) {
     if (t.owner !== 'neutral' && t.troops < T.cap) need += Math.floor(travel / T.period) * pk;
     if (P.turretAware) {
       const route = routeOf(S, srcs[0].i, t.i, !!unitOf(srcs[0]).air);
-      for (const c of R) if (TYPES[c.type].turret && H(c.owner) && c !== t && pathNear(route, c.x, c.y - 14, TYPES.beetle.range * .85)) need += 12;
+      for (const c of R) if (TYPES[c.type].turret && c.owner !== 'neutral' && H(c.owner) && c !== t && pathNear(route, c.x, c.y - 14, TYPES.beetle.range * .85)) need += 12;
       for (const d of S.guards) if (H(d.owner) && Math.hypot(d.tx - t.x, d.ty - t.y) < GUARD.range) need += 14;
     }
-    if (TYPES[t.type].turret) need += 6;
+    if (TYPES[t.type].turret && t.owner !== 'neutral') need += 6;
     need -= incF[t.i];
     if (need <= 0) continue;
     let sum = 0, rate = 0; const use = [];
@@ -2028,7 +2194,7 @@ function aiTick(S, f, P) {
 
 function starsFor(S) {
   if (S.result !== 'win') return [false, false, false];
-  return [true, S.endTime <= S.L.par, !S.playerLost];
+  return [true, S.endTime <= S.L.par, S.lostN <= STARS.maxLost];
 }
 
 /*LOGIC-END*/
@@ -2569,7 +2735,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v23.5';   // shown in Settings
+const BUILD = 'v24';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -2594,6 +2760,7 @@ function syncWallet() {
   $('bugsHoney').textContent = fmtN(progress.honey);
   $('navBugsDot').hidden = !canUpgradeAny();
 }
+const vibe = p => { try { progress.vibe !== false && navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
 function saveProgress() { try { localStorage.setItem('bugbrawl.v2', JSON.stringify(progress)); } catch (e) {} }
 
 // ---------- icons ----------
@@ -2614,7 +2781,8 @@ Object.assign(ICON, { trophy: UIMG('i_trophy'), gem: UIMG('i_gem'), lock: UIMG('
   pause: UIMG('i_pause'), star: on => UIMG(on ? 'i_star' : 'i_star_off', on ? 'on' : '') });
 for (const k in UI_ART) document.documentElement.style.setProperty('--' + k, `url(${UI_ART[k]})`);   // --garden is the world-map painting
 try { document.documentElement.style.setProperty('--home-bg', `url(${HOME_BG})`); } catch (e) {}
-for (const k in UI23) document.documentElement.style.setProperty('--u_' + k, `url(${UI23[k]})`);   // v23 kit: result card, road, buttons
+for (const k in UI23) document.documentElement.style.setProperty('--u_' + k, `url(${UI23[k]})`);
+document.documentElement.style.setProperty('--t_grass', `url(${TERRAIN_TILE.grass})`);   // v23 kit: result card, road, buttons
 $('pauseBtn').innerHTML = ICON.pause;
 $('logoImg').src = UI_ART.logo;
 document.querySelectorAll('.ico-trophy').forEach(e => e.outerHTML = ICON.trophy);
@@ -2627,26 +2795,73 @@ $('abGuard').querySelector('.face').innerHTML = `<img alt="" src="${ART_DATA.u.b
 // ---------- sound (synthesized, no files) ----------
 const Snd = {
   ac: null, last: {},
-  init() { if (this.ac) return; try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ac = null; } },
+  init() {
+    if (this.ac) return;
+    try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ac = null; return; }
+    // v24: everything goes through a soft compressor and a little room echo, so the chip tones sound rounder
+    const a = this.ac, comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.connect(a.destination);
+    this.bus = a.createGain(); this.bus.gain.value = .9; this.bus.connect(comp);
+    const n = Math.floor(a.sampleRate * .9), ir = a.createBuffer(2, n, a.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    const rv = a.createConvolver(); rv.buffer = ir; const wet = a.createGain(); wet.gain.value = .16; this.bus.connect(rv); rv.connect(wet); wet.connect(comp);
+    this.mus = a.createGain(); this.mus.gain.value = 0; this.mus.connect(this.bus);
+  },
   ok(key, gap) { if (!progress.sound || !this.ac) return false; const now = performance.now(); if (this.last[key] && now - this.last[key] < gap) return false; this.last[key] = now; if (this.ac.state === 'suspended') this.ac.resume().catch(() => {}); return true; },
   tone(f, dur, type, vol, f2, delay) {
     const a = this.ac, t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+    o.connect(g).connect(this.bus || a.destination); o.start(t); o.stop(t + dur + .02);
   },
   noise(dur, vol, freq, delay, freq2) {
     const a = this.ac, t = a.currentTime + (delay || 0), n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
     s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); if (freq2) f.frequency.exponentialRampToValueAtTime(freq2, t + dur);
-    g.gain.value = vol; s.connect(f).connect(g).connect(a.destination); s.start(t);
+    g.gain.value = vol; s.connect(f).connect(g).connect(this.bus || a.destination); s.start(t);
+  },
+  // a soft mallet note: sine body + a quick triangle click, like a marimba
+  pluck(f, dur, vol, delay, out) {
+    const a = this.ac, t = a.currentTime + (delay || 0), g = a.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    for (const [type, mul, v] of [['sine', 1, 1], ['triangle', 2, .35], ['sine', 4.01, .12]]) {
+      const o = a.createOscillator(), og = a.createGain(); o.type = type; o.frequency.setValueAtTime(f * mul, t); og.gain.value = v;
+      o.connect(og).connect(g); o.start(t); o.stop(t + dur + .02);
+    }
+    g.connect(out || this.bus || a.destination);
+  },
+  // light background music: a pentatonic marimba line over a soft bass, scheduled a little ahead (v24)
+  music(state) {
+    this.want = state;
+    if (!this.ac || !this.mus) return;
+    const on = state && progress.sound && progress.music !== false && document.visibilityState !== 'hidden';
+    const t = this.ac.currentTime;
+    this.mus.gain.cancelScheduledValues(t); this.mus.gain.setTargetAtTime(on ? (state === 'battle' ? .5 : .6) : 0, t, .4);
+    if (!on) { clearInterval(this.mTimer); this.mTimer = 0; return; }
+    this.bpm = state === 'battle' ? 118 : 100;
+    if (this.mTimer) return;
+    this.mNext = t + .1; this.mStep = 0;
+    const SC = [0, 2, 4, 7, 9, 12, 14, 16], CH = [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], base = 261.63;
+    const hz = st => base * Math.pow(2, st / 12), r = mulberry32(7);
+    const phrase = Array.from({ length: 64 }, (_, i) => i % 2 === 0 || r() < .35 ? SC[Math.floor(r() * SC.length)] : null);
+    this.mTimer = setInterval(() => {
+      if (!this.ac) return;
+      const spb = 60 / this.bpm / 2;   // eighth notes
+      while (this.mNext < this.ac.currentTime + .35) {
+        const k = this.mStep % 64, bar = Math.floor(k / 8) % 4, ch = CH[bar], d = this.mNext - this.ac.currentTime;
+        if (k % 8 === 0) { this.pluck(hz(ch[0] - 24), 1.4, .16, d, this.mus); this.pluck(hz(ch[1] - 12), 1.1, .05, d, this.mus); }
+        if (k % 8 === 4) this.pluck(hz(ch[2] - 24), .9, .1, d, this.mus);
+        const m = phrase[k]; if (m != null) this.pluck(hz(m + (ch.includes(m % 12) ? 0 : 0)), .45, .07, d, this.mus);
+        this.mNext += spb; this.mStep++;
+      }
+    }, 90);
   },
   play(kind) {
     try {
+      if (kind === 'coin' && this.ok(kind, 80)) { this.pluck(1568, .25, .12); this.pluck(2093, .35, .12, .07); }
       if (kind === 'send' && this.ok(kind, 90)) { this.noise(.14, .2, 1500); this.tone(420, .1, 'triangle', .07, 640); }
       if (kind === 'buzz' && this.ok(kind, 160)) { this.tone(190, .32, 'sawtooth', .035, 240); }
-      if (kind === 'take' && this.ok(kind, 120)) { this.tone(660, .12, 'square', .07); this.tone(990, .2, 'square', .07, null, .09); }
+      if (kind === 'take' && this.ok(kind, 120)) { this.pluck(784, .3, .16); this.pluck(1175, .45, .16, .08); this.pluck(1568, .5, .08, .16); }
       if (kind === 'lost' && this.ok(kind, 200)) { this.tone(330, .25, 'sawtooth', .06, 180); }
       if (kind === 'enemy' && this.ok(kind, 160)) { this.tone(520, .09, 'triangle', .05); }
       if (kind === 'fire' && this.ok(kind, 120)) { this.noise(.16, .25, 300); this.tone(140, .14, 'sine', .14, 70); }
@@ -2659,9 +2874,9 @@ const Snd = {
       if (kind === 'impact' && this.ok(kind, 200)) { this.noise(.9, .55, 1200, 0, 150); this.tone(90, .6, 'sine', .3, 40); }
       if (kind === 'guard' && this.ok(kind, 300)) { this.tone(300, .5, 'sawtooth', .04, 360); }
       if (kind === 'sting' && this.ok(kind, 80)) { this.tone(1500, .04, 'square', .025, 1000); }
-      if (kind === 'tap' && this.ok(kind, 60)) { this.tone(880, .05, 'triangle', .06); }
-      if (kind === 'win') { [523, 659, 784, 1046].forEach((f, k) => this.tone(f, .28, 'square', .07, null, k * .12)); }
-      if (kind === 'lose') { [392, 330, 262].forEach((f, k) => this.tone(f, .34, 'triangle', .1, null, k * .16)); }
+      if (kind === 'tap' && this.ok(kind, 60)) { this.pluck(1320, .12, .08); }
+      if (kind === 'win') { [523, 659, 784, 1046].forEach((f, k) => this.pluck(f, .5, .18, k * .12)); [523, 659, 784].forEach(f => this.pluck(f, 1.6, .1, .5)); this.tone(1046, .9, 'triangle', .05, null, .5); }
+      if (kind === 'lose') { [392, 311, 262, 196].forEach((f, k) => this.pluck(f, .7, .16, k * .2)); }
     } catch (e) {}
   },
 };
@@ -3116,7 +3331,19 @@ function daisy(g, x, y, s, rot) {
 }
 
 // ---------- badges ----------
+// the queen's crown floats over her home until it falls
+function drawCrown(g, r, t) {
+  const y = r.y - 50 + Math.sin(t * 2.2) * 2.5, x = r.x - 2;
+  g.save(); g.translate(x, y); g.scale(1.05, 1.05);
+  g.beginPath(); g.moveTo(-17, 9); g.lineTo(-17, -5); g.lineTo(-9, 2); g.lineTo(0, -12); g.lineTo(9, 2); g.lineTo(17, -5); g.lineTo(17, 9); g.closePath();
+  const gr = g.createLinearGradient(0, -12, 0, 9); gr.addColorStop(0, '#fff1a0'); gr.addColorStop(.5, '#ffc93a'); gr.addColorStop(1, '#e08a12');
+  g.fillStyle = gr; g.lineWidth = 2.6; g.strokeStyle = '#6e0f1a'; g.lineJoin = 'round'; g.fill(); g.stroke();
+  for (const [cx, cy, c] of [[-17, -6, '#e8524f'], [0, -13, '#3fd3f2'], [17, -6, '#e8524f']]) { ell(g, cx, cy, 3.2, 3.2, c); g.lineWidth = 1.6; g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(-14, 3, 28, 2.2);
+  g.restore();
+}
 function drawBadge(g, r) {
+  if (r.boss) drawCrown(g, r, performance.now() / 1000);
   const F = FACTIONS[r.owner], bx = r.x + 27, by = r.y + 12, s = 1 + r.bump * .22;
   g.save(); g.translate(bx, by); g.scale(s, s);
   if (r.owner !== 'neutral') {
@@ -3202,6 +3429,11 @@ function handleEvents() {
     if (e.type === 'windwarn') {
       Snd.play('siren');
       if (!progress.tips.wind) { progress.tips.wind = 1; saveProgress(); toast('<b>Wind is coming!</b> Bugs moving with it run faster, against it slower. Flyers get blown sideways.', 5); }
+    } else if (e.type === 'queen') {
+      const r = S.regions[e.i];
+      burst(r.x, r.y - 40, '#ffd24a', reduceMotion ? 8 : 30, 170); shake = Math.max(shake, 10);
+      fx.push({ k: 'float', x: r.x, y: r.y - 60, txt: 'Queen down!', col: '#ffd24a', t: 0, life: 2.2 });
+      if (e.owner === 'tide') toast(`<b>${S.L.boss.name}</b> has fallen! Finish off her colonies.`, 3.5);
     } else if (e.type === 'capture') {
       const r = S.regions[e.i]; for (const k in mapLayers) mapLayers[k].rects.push(regionBox(r));
       fx.push({ k: 'ring', x: r.x, y: r.y - 10, t: 0, life: .7, col: FACTIONS[e.owner].light });
@@ -3210,6 +3442,7 @@ function handleEvents() {
       if (e.owner === 'tide') Snd.play('take'); else if (e.prev === 'tide') Snd.play('lost'); else Snd.play('enemy');
       if (e.prev === 'tide' || e.owner === 'tide') try { progress.vibe !== false && navigator.vibrate && navigator.vibrate(18); } catch (_) {}
       if (e.owner === 'tide' && TIPS[r.type] && !progress.tips[r.type] && !tut) { progress.tips[r.type] = 1; saveProgress(); toast(TIPS[r.type], 6); }
+      if (e.owner === 'tide') { Daily.ev('cap'); if (r.type === 'beetle') Daily.ev('capBeetle'); }
       if (e.owner === 'tide') { S.caps = (S.caps || 0) + 1; Stats.log('colony_captured', { stage: S.L.n, type: r.type, t: Math.round(S.time) }); if (tut) tutOnCapture(); }
       else if (e.prev === 'tide') Stats.log('colony_lost', { stage: S.L.n, type: r.type, t: Math.round(S.time) });
     } else if (e.type === 'boom') {
@@ -3480,15 +3713,25 @@ function draw() {
       if (tgt && !unitOf(s).air) drawRoute(g, S.map.paths[s.i][tgt.i].pts, t); else drawArrow(g, s.x, s.y - 14, ex, ey, t);
     }
     if (total > 0 && kind && tgt) {
+      // v24: your attack next to the defenders it will meet; the frame turns red when yours is the weaker side
+      const foe = tgt.owner !== 'tide', dk = unitKind(tgt), def = tgt.troops + (tgt.out || 0);
+      const mine = total * powerOf(kind) * lvMul(S, 'tide', kind), theirs = def * powerOf(dk) * lvMul(S, tgt.owner, dk) * (tgt.boss ? S.L.boss.hp : 1);
+      const weak = foe && mine < theirs, t1 = String(total), t2 = String(def);
       const tl = toWorld({ clientX: 0, clientY: TOP + 20 }), br = toWorld({ clientX: VW, clientY: VH });
-      const lx = Math.max(tl.x + 40, Math.min(br.x - 40, drag.x)), ly = Math.max(tl.y + 10, drag.y - 62), txt = String(total);
-      g.font = `20px ${FONT}`; const w = Math.max(56, g.measureText(txt).width + 40);
-      g.fillStyle = '#10283a'; rr(g, lx - w / 2, ly - 17, w, 36, 14); g.fill();
+      g.font = `20px ${FONT}`; const w1 = g.measureText(t1).width, w2 = g.measureText(t2).width;
+      const w = foe ? 34 + w1 + 30 + 30 + w2 + 14 : Math.max(56, w1 + 40);
+      const lx = Math.max(tl.x + w / 2 + 6, Math.min(br.x - w / 2 - 6, drag.x)), ly = Math.max(tl.y + 10, drag.y - 62);
+      g.fillStyle = weak ? '#b3202a' : foe ? '#1f7a2c' : '#10283a'; rr(g, lx - w / 2, ly - 17, w, 36, 14); g.fill();
       g.fillStyle = '#fff6e3'; rr(g, lx - w / 2 + 3, ly - 14, w - 6, 30, 11); g.fill();
-      const A = UNIT_ART[kind];
-      g.save(); g.translate(lx - w / 2 + 17, ly + 1); g.scale(.7, .7); if (!A.draw || !UNITS[kind].air) g.rotate(-Math.PI / 2);
-      g.drawImage(unitSprite(kind, 'tide', 0, 1), -A.ox * A.k, -A.oy * A.k, A.w * A.k, A.h * A.k); g.restore();
-      g.fillStyle = '#10283a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, lx + 9, ly + 2);
+      const icon = (k, owner, x) => { const A = UNIT_ART[k]; g.save(); g.translate(x, ly + 1); g.scale(.7, .7); if (!A.draw || !UNITS[k].air) g.rotate(-Math.PI / 2);
+        g.drawImage(unitSprite(k, owner, 0, 1), -A.ox * A.k, -A.oy * A.k, A.w * A.k, A.h * A.k); g.restore(); };
+      let x = lx - w / 2 + 17; icon(kind, 'tide', x);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#10283a'; g.fillText(t1, x + 15 + w1 / 2, ly + 2);
+      if (foe) {
+        x += 15 + w1 + 14; g.font = `13px ${FONT}`; g.fillStyle = weak ? '#b3202a' : '#1f7a2c'; g.fillText('vs', x, ly + 2);
+        x += 22; icon(dk, tgt.owner === 'neutral' ? 'neutral' : tgt.owner, x);
+        g.font = `20px ${FONT}`; g.fillStyle = weak ? '#b3202a' : '#10283a'; g.fillText(t2, x + 15 + w2 / 2, ly + 2);
+      }
     }
   }
   if (aim) drawAimTargets(g, t);
@@ -3702,6 +3945,13 @@ function updateHud() {
     b.style.setProperty('--p', Math.min(1, a.c).toFixed(3));
     b.classList.toggle('ready', a.ready);
     b.classList.toggle('aiming', aim === kind);
+    // v24: a power left unused for a while gets a nudge (bounce + one line), at most three times a battle
+    const N = S.nudge || (S.nudge = { n: 0, last: -99, since: {} });
+    if (!a.ready || aim) N.since[kind] = null; else if (N.since[kind] == null) N.since[kind] = S.time;
+    if (a.ready && !aim && !S.over && N.since[kind] != null && S.time - N.since[kind] > 9 && S.time - N.last > 22 && N.n < 3) {
+      N.n++; N.last = S.time; b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); vibe(12);
+      toast(kind === 'strike' ? 'Your <b>Hornet</b> is ready: tap it, then tap an enemy patch.' : 'Your <b>Guard bee</b> is ready: tap it, then tap one of your patches.', 3);
+    }
     b.querySelector('b').textContent = aim === kind ? 'Pick a patch' : a.ready ? 'Tap!' : label;
     if (aim === kind && !a.ready) setAim(null);
   }
@@ -3761,6 +4011,7 @@ function orderTo(sources, w) {
   let sent = 0;
   for (const i of sources) if (i !== to) sent += sendTroops(S, i, to, 'tide');
   if (sent && tut) tutOnSend();
+  if (sent) Daily.ev('sent', sent);
   if (sent) Stats.log('send', { n: sent, from: sources.length, had: had.reduce((a, b) => a + b, 0), to: B.owner === 'tide' ? 'own' : B.owner === 'neutral' ? 'neutral' : 'enemy', type: B.type, defenders: B.troops, stage: S.L.n, t: Math.round(S.time) });
   else Stats.log('drag_miss', { why: sources.length === 1 && sources[0] === to ? 'same_colony' : 'empty', had: had.join('+'), stage: S.L.n, t: Math.round(S.time) });
   return sent;
@@ -3831,7 +4082,7 @@ function endPointer(e, cancel) {
     const target = S.regions[r];
     if (!aimValid(target)) { toast(aim === 'strike' ? 'Pick a patch that is not yours or an ally’s.' : 'Pick one of your own patches.', 1.8); return; }
     const ok = aim === 'strike' ? launchStrike(S, 'tide', r) : sendGuard(S, 'tide', r);
-    if (ok) { Stats.log('ability_used', { kind: aim, stage: S.L.n, t: Math.round(S.time) }); handleEvents(); setAim(null); updateHud(); }
+    if (ok) { Daily.ev('power'); Stats.log('ability_used', { kind: aim, stage: S.L.n, t: Math.round(S.time) }); handleEvents(); setAim(null); updateHud(); }
     return;
   }
   if (d.moved) { if (d.sources.length) orderTo(d.sources, w); else dragMiss('not_yours', d, r); return; }
@@ -3852,17 +4103,20 @@ function startLevel(k) {
   levelIdx = k;
   const landLv = 1 + Math.max(0, ROAD.findIndex((r, i) => progress.trophies < (ROAD[i + 1] ? ROAD[i + 1].t : Infinity)));
   const lv = { tide: Object.assign({}, progress.lv) };
-  for (const f of LEVELS[k].enemies) lv[f] = Object.fromEntries(BUG_KINDS.map(b => [b, landLv]));
-  S = newGame(LEVELS[k], { lv }); fx = []; parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
+  const LV = levelAt(k);
+  for (const f of LV.enemies) lv[f] = Object.fromEntries(BUG_KINDS.map(b => [b, landLv]));
+  S = newGame(LV, { lv }); fx = []; parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
   mode = 'play'; paused = false; setAim(null);
   cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved();
   show('menu', false); show('result', false); show('pause', false); show('hud', true);
-  show('nav', false); show('journey', false); show('bugs', false); show('road', false);
+  show('nav', false); show('journey', false); show('bugs', false); show('road', false); show('shop', false); show('daily', false);
+  Snd.music('battle');
   cv.classList.remove('dim');
   buildHud();
   progress.tries = progress.tries || {}; progress.tries[k] = (progress.tries[k] || 0) + 1; saveProgress();
-  Stats.log('game_start', { stage: LEVELS[k].n, attempt: progress.tries[k], lv: progress.lv || {}, trophies: progress.trophies });
+  Stats.log('game_start', { stage: S.L.n, attempt: progress.tries[k], lv: progress.lv || {}, trophies: progress.trophies });
   tut = null; tutStart();
+  if (S.L.boss) setTimeout(() => toast(`<b>${S.L.boss.name}</b> (crown): her home is ${S.L.boss.hp}× as tough, holds ${S.L.boss.cap} and raises bugs faster.`, 5.5), 900);
   if (S.map.hasTerr && !progress.tips.terrain) { progress.tips.terrain = 1; saveProgress(); setTimeout(() => toast('<b>Swamp, tall grass and rocky lands</b> slow your walking bugs. Flyers pass right over them.', 6), 2500); }
 }
 // The trophy road: ten lands. Reaching one is a gate (trophies never fall below it) and pays its reward.
@@ -3882,13 +4136,14 @@ const roadFloor = t => ROAD.reduce((f, r) => (t >= r.t ? r.t : f), 0);
 $('navBugs').innerHTML = UIMG('i_ant'); $('navRoad').innerHTML = UIMG('i_trophy_leaf'); $('navHome').innerHTML = UIMG('i_anthill'); $('navMap').innerHTML = UIMG('i_map'); $('navShop').innerHTML = UIMG('i_shop');
 $('playBtn').querySelector('.lb-crest').innerHTML = UIMG('i_anthill');
 // splash: logo, tap to play (also unlocks audio on iOS)
-$('splash').onclick = () => { Snd.init(); Snd.play('tap'); $('splash').classList.add('out'); setTimeout(() => show('splash', false), 380); if (progress.share === undefined) setTimeout(() => show('consent', true), 700); };
+$('splash').onclick = () => { Snd.init(); Snd.play('tap'); Snd.music(Snd.want); $('splash').classList.add('out'); setTimeout(() => show('splash', false), 380); if (progress.share === undefined) setTimeout(() => show('consent', true), 700); };
 try { $('homeBg').style.backgroundImage = `url(${HOME_BG})`; } catch (e) {}
 let tab = 'home';
 function setTab(t) {
-  if (t === 'shop') { Snd.play('tap'); toast('The shop opens soon: <b>colony looks</b> and <b>gem packs</b>.', 2.4); return; }
   tab = t; Snd.play('tap'); Stats.log('screen', { to: t });
-  show('menu', t === 'home'); show('journey', t === 'journey'); show('bugs', t === 'bugs'); show('road', t === 'road');
+  show('menu', t === 'home'); show('journey', t === 'journey'); show('bugs', t === 'bugs'); show('road', t === 'road'); show('shop', t === 'shop');
+  if (t === 'shop') renderShop();
+  if (t === 'home') Home.refresh();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   if (t === 'journey') renderJourney();
   if (t === 'road') { renderRoad(); requestAnimationFrame(() => { const r = $('road'), cur = document.querySelector('.rd-row.cur'); r.scrollTop = cur ? cur.offsetTop - r.clientHeight * 0.55 : r.scrollHeight; }); }
@@ -3901,60 +4156,73 @@ function toMenu() {
   show('hud', false); show('result', false); show('pause', false); show('abilities', false); show('nav', true);
   cv.classList.add('dim');
   $('hint').classList.add('gone'); $('toast').classList.add('gone'); $('abTip').classList.add('gone');
-  selLevel = Math.min(progress.unlocked, LEVELS.length) - 1;
-  renderMenu(); setTab('home');
+  selLevel = progress.unlocked - 1;
+  renderMenu(); setTab('home'); Snd.music('menu'); Home.greet();
 }
+const landName = L => L.endless ? (L.boss ? 'Queen battle' : 'Endless war') : LANDS[(L.land || 1) - 1].name;
 function renderMenu() {
   syncWallet();
-  $('playTitle').textContent = 'Level ' + LEVELS[selLevel].n;
-  $('playSub').innerHTML = `<span>${ROAD.at(0).name}</span><span class="stars-mini">${[0, 1, 2].map(s => ICON.star(s < progress.stars[selLevel])).join('')}</span>`;
-  $('playBtn').setAttribute('aria-label', `Play level ${LEVELS[selLevel].n}`);
+  const L = levelAt(selLevel);
+  $('playTitle').textContent = 'Level ' + L.n;
+  $('playSub').innerHTML = `<span>${landName(L)}</span><span class="stars-mini">${[0, 1, 2].map(s => ICON.star(s < (progress.stars[selLevel] || 0))).join('')}</span>`;
+  $('playBtn').setAttribute('aria-label', `Play level ${L.n}`);
   syncSound();
 }
-// World map: the Garden is painted and open; every land above it waits in the clouds behind a trophy gate.
+// World map: the Garden (painted), Stream Bank above it (v24), then endless war; later lands wait in the clouds.
 function renderJourney() {
   const box = $('jMap'), sc = $('jScroll'), W = Math.min(480, sc.clientWidth || innerWidth);
   const PADS = [[0.502, 0.874], [0.390, 0.673], [0.511, 0.496], [0.319, 0.325], [0.465, 0.224]];   // clearings on the painted path
-  const H0 = Math.round(W * 2528 / 1696), HN = 230, topPad = 96, botPad = 96;
-  const total = topPad + (ROAD.length - 1) * HN + H0 + botPad, g0 = total - botPad - H0;
+  const PADS2 = [[0.50, 0.83], [0.27, 0.66], [0.62, 0.48], [0.33, 0.30], [0.58, 0.12]];          // Stream Bank stops
+  const H0 = Math.round(W * 2528 / 1696), H2 = Math.round(W * 1.5), HN = 230, topPad = 96, botPad = 96, NS = ROAD.length - 2;
+  const total = topPad + 150 + NS * HN + H2 + H0 + botPad, g0 = total - botPad - H0, s0 = g0 - H2;
+  const open2 = progress.unlocked > 5, endless = progress.unlocked > LEVELS.length;
   box.style.height = total + 'px'; box.innerHTML = '';
-  const nodes = LEVELS.map((L, k) => ({ x: W * PADS.at(k % 5).at(0), y: g0 + H0 * PADS.at(k % 5).at(1) }));
+  const nodes = LEVELS.map((L, k) => k < 5 ? { x: W * PADS[k][0], y: g0 + H0 * PADS[k][1] } : { x: W * PADS2[k - 5][0], y: s0 + H2 * PADS2[k - 5][1] });
   const rnd = mulberry32(91);
-  let html = `<div class="sky" style="height:${g0 + 60}px"></div>`;
-  // drifting cloud banks over the locked lands
-  for (let k = 0; k < 26; k++) {
-    const y = topPad - 60 + rnd() * (g0 - topPad + 40), x = -60 + rnd() * (W + 20), w = 150 + rnd() * 150;
+  let html = `<div class="sky" style="height:${s0 + 60}px"></div>`;
+  for (let k = 0; k < 24; k++) {   // drifting cloud banks over the lands still to come
+    const y = topPad - 60 + rnd() * (s0 - topPad - 20), x = -60 + rnd() * (W + 20), w = 150 + rnd() * 150;
     html += `<i class="puff" style="left:${x}px;top:${y}px;width:${w}px;height:${w * .55}px;animation-delay:${-rnd() * 12}s;animation-duration:${10 + rnd() * 8}s"></i>`;
   }
+  // Stream Bank: grass, a winding stream with a twig bridge, ponds and hives along a sandy trail
+  const P2 = PADS2.map(([x, y]) => [W * x, H2 * y]), trail = 'M' + [[W * .47, H2 + 40], ...P2, [W * .45, -40]].map(p => p.map(Math.round).join(' ')).join(' L');
+  const stream = `M${-20} ${H2 * .78} C${W * .3} ${H2 * .70} ${W * .2} ${H2 * .45} ${W * .55} ${H2 * .40} S${W * .95} ${H2 * .18} ${W + 20} ${H2 * .06}`;
+  html += `<div class="land land2${open2 ? ' open' : ' shut'}" style="top:${s0}px;height:${H2}px"><svg class="l2-art" width="${W}" height="${H2}" viewBox="0 0 ${W} ${H2}" style="left:50%;margin-left:${-W / 2}px">` +
+    `<path d="${stream}" fill="none" stroke="#2f8fd0" stroke-width="64" stroke-linecap="round"/><path d="${stream}" fill="none" stroke="#5cc0f0" stroke-width="50" stroke-linecap="round"/>` +
+    `<path d="${stream}" fill="none" stroke="#a6e4ff" stroke-width="6" stroke-dasharray="18 26" stroke-linecap="round" opacity=".8"/>` +
+    `<path d="${trail}" fill="none" stroke="#c99a52" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="${trail}" fill="none" stroke="#f0d394" stroke-width="31" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `</svg>` + [['pond', .14, .55, 70], ['hive', .82, .30, 62], ['pond', .85, .78, 64], ['anthill', .12, .20, 66], ['beetle', .80, .58, 60]].map(([h, x, y, w]) =>
+      `<img class="l2-deco" alt="" src="${ART_DATA.h[h]}" style="left:${x * 100}%;top:${y * 100}%;width:${w}px">`).join('') + `</div>`;
   html += `<div class="land open garden" style="top:${g0}px;height:${H0 + botPad}px"><i class="land-art" style="width:${W}px;height:${H0}px;left:50%;margin-left:${-W / 2}px"></i></div>`;
-  html += `<div class="cloud-edge" style="top:${g0 - 70}px"></div>`;
-  html += `<div class="land-name sk sk-berry" style="top:${g0 + 34}px">1 · ${ROAD.at(0).name}</div>`;
-  // the dirt trail: through every level, then up into the clouds
-  // the painted path leaves the garden at the top; a sandy trail carries on into the clouds
-  const d = `M${W * 0.47} ${g0 + 40} C${W * 0.47} ${g0 - 60} ${W * 0.36} ${g0 - 60} ${W * 0.36} ${g0 - 40 - HN * 0.5}`;
-  html += `<svg class="j-path" width="${W}" height="${total}" viewBox="0 0 ${W} ${total}" style="left:50%;margin-left:${-W / 2}px">` +
-    `<path d="${d}" fill="none" stroke="#d9b56f" stroke-width="40" stroke-linecap="round"/>` +
-    `<path d="${d}" fill="none" stroke="#f3d79a" stroke-width="32" stroke-linecap="round"/></svg>`;
-  // a wooden-framed sign for every land still in the clouds
-  ROAD.forEach((r, i) => {
-    if (!i) return;
-    const y = g0 - 40 - (i - 0.5) * HN, x = W * (i % 2 ? 0.36 : 0.64), have = progress.trophies >= r.t;
-    html += `<div class="j-sign sk sk-card" style="left:${x}px;top:${y}px">${ICON.lock}<b>${i + 1} · ${r.name}</b>` +
-      `<span class="gate">${have ? 'Coming soon' : ICON.trophy + r.t}</span></div>`;
+  html += `<div class="cloud-edge" style="top:${g0 - 70}px"></div><div class="cloud-edge" style="top:${s0 - 70}px"></div>`;
+  html += `<div class="land-name sk sk-berry" style="top:${g0 + 34}px">1 · ${LANDS[0].name}</div>`;
+  html += `<div class="land-name sk sk-berry" style="top:${s0 + H2 - 52}px">2 · ${LANDS[1].name}</div>`;
+  if (!open2) html += `<div class="j-sign sk sk-card l2-lock" style="left:${W / 2}px;top:${s0 + H2 * .5}px">${ICON.lock}<b>Stream Bank</b><span class="gate">Win level 5</span></div>`;
+  // endless war: one stop above Stream Bank, always the next stage
+  const eN = Math.max(LEVELS.length + 1, progress.unlocked), eY = s0 - 95;
+  html += `<div class="j-endless${endless ? '' : ' locked'}" style="top:${eY}px"><b>Endless war</b><span>${endless ? 'Level ' + eN + (eN % 10 === 0 ? ' · Queen' : '') : 'Win level 10'}</span></div>`;
+  ROAD.forEach((r, i) => {   // a wooden sign for every later land, still in the clouds
+    if (i < 2) return;
+    const y = s0 - 230 - (i - 2) * HN, x = W * (i % 2 ? 0.36 : 0.64);
+    html += `<div class="j-sign sk sk-card" style="left:${x}px;top:${y}px">${ICON.lock}<b>${i + 1} · ${r.name}</b><span class="gate">Coming soon</span></div>`;
   });
   box.innerHTML = html;
+  const off = (box.clientWidth - W) / 2;
+  for (const el of box.querySelectorAll('.j-sign, .j-endless')) el.style.left = (parseFloat(el.style.left || W / 2) + off) + 'px';
   const cur = Math.min(progress.unlocked, LEVELS.length) - 1;
   nodes.forEach((n, k) => {
-    const locked = k >= progress.unlocked, done = progress.stars[k] > 0, b = document.createElement('button');
-    b.className = 'j-node' + (locked ? ' locked' : done ? ' done' : '') + (k === cur ? ' cur' : '');
-    b.style.left = (n.x + (box.clientWidth - W) / 2) + 'px'; b.style.top = n.y + 'px';
-    b.setAttribute('aria-label', locked ? `Level ${LEVELS[k].n}, locked` : `Level ${LEVELS[k].n}, ${progress.stars[k]} of 3 stars`);
-    b.innerHTML = `<span class="disc">${locked ? ICON.lock : LEVELS[k].n}</span>` + (locked ? '' : `<span class="st">${[0, 1, 2].map(s => ICON.star(s < progress.stars[k])).join('')}</span>`);
+    const L = LEVELS[k], locked = k >= progress.unlocked, done = (progress.stars[k] || 0) > 0, b = document.createElement('button');
+    b.className = 'j-node' + (locked ? ' locked' : done ? ' done' : '') + (k === cur && !endless ? ' cur' : '') + (L.boss ? ' boss' : '');
+    b.style.left = (n.x + off) + 'px'; b.style.top = n.y + 'px';
+    b.setAttribute('aria-label', locked ? `Level ${L.n}, locked` : `Level ${L.n}, ${progress.stars[k] || 0} of 3 stars`);
+    b.innerHTML = `<span class="disc">${locked ? ICON.lock : L.n}</span>` + (locked ? '' : `<span class="st">${[0, 1, 2].map(s => ICON.star(s < (progress.stars[k] || 0))).join('')}</span>`) + (L.boss ? '<i class="crown"></i>' : '');
     b.onclick = () => { if (locked) { Snd.play('tap'); toast('Win the level before it first.', 1.6); return; } startLevel(k); };
     box.appendChild(b);
   });
-  $('jLand').textContent = `Land 1 of ${ROAD.length}`;
-  requestAnimationFrame(() => { sc.scrollTop = Math.max(0, nodes.at(cur).y - sc.clientHeight * 0.6); });
+  const en = box.querySelector('.j-endless');
+  en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(progress.unlocked - 1); };
+  $('jLand').textContent = endless ? 'Endless war' : `Land ${cur < 5 ? 1 : 2} of ${ROAD.length}`;
+  requestAnimationFrame(() => { sc.scrollTop = Math.max(0, (endless ? eY : nodes[cur].y) - sc.clientHeight * 0.6); });
 }
 // v23 trophy road: a painted progress pole (red track, green fill) climbing past land banners, a "you" marker on the pole
 const ROAD_H = 96, ROAD_GAP = 14, ROAD_P = ROAD_H + ROAD_GAP;
@@ -4089,7 +4357,7 @@ $('bugInfo').onclick = e => { if (e.target === $('bugInfo')) show('bugInfo', fal
 // ---------- profile and settings: opened from the avatar on the home screen ----------
 function openProfile() {
   Snd.init(); Snd.play('tap');
-  const st = progress.stats || { played: 0, wins: 0 }, stars = progress.stars.reduce((a, b) => a + b, 0);
+  const st = progress.stats || { played: 0, wins: 0 }, stars = progress.stars.slice(0, LEVELS.length).reduce((a, b) => a + (b || 0), 0);
   $('profName').value = progress.name || '';
   $('profName').placeholder = 'Player';
   $('profStats').innerHTML = [[st.wins, 'Wins'], [st.played, 'Battles'], [`${ICON.star(true)}${stars}`, `of ${LEVELS.length * 3}`], [`${ICON.trophy}${fmtN(Math.max(progress.best || 0, progress.trophies))}`, 'Best']]
@@ -4121,6 +4389,7 @@ function saveName() { const v = $('profName').value.trim().slice(0, 14); progres
 function syncSettings() {
   $('setSound').setAttribute('aria-checked', String(!!progress.sound));
   $('setVibe').setAttribute('aria-checked', String(progress.vibe !== false));
+  $('setMusic').setAttribute('aria-checked', String(progress.music !== false));
   $('setShare').setAttribute('aria-checked', String(progress.share === true));
 }
 $('profClose').onclick = () => { Snd.play('tap'); closeProfile(); };
@@ -4158,23 +4427,25 @@ $('setFull').onclick = () => {
 $('fsClose').onclick = $('fsOk').onclick = () => { Snd.play('tap'); show('fsGuide', false); };
 $('fsGuide').onclick = e => { if (e.target === $('fsGuide')) show('fsGuide', false); };
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFull(); setTimeout(layout, 60); });
+$('setMusic').onclick = () => { progress.music = progress.music === false; saveProgress(); syncSettings(); Snd.init(); Snd.play('tap'); Snd.music(Snd.want || (mode === 'play' ? 'battle' : 'menu')); };
 $('setShare').onclick = () => { progress.share = progress.share !== true; saveProgress(); syncSettings(); Snd.play('tap'); if (progress.share) Stats.log('consent', { yes: true, from: 'settings' }); };
 $('setTips').onclick = () => { progress.tips = {}; progress.tut = 0; saveProgress(); Snd.play('take'); $('setTips').textContent = '\u2714 Tips are back'; };
 function syncSound() {
   for (const id of ['soundBtn']) { $(id).innerHTML = progress.sound ? ICON.soundOn : ICON.soundOff; $(id).setAttribute('aria-label', progress.sound ? 'Sound on' : 'Sound off'); }
 }
-function toggleSound() { progress.sound = !progress.sound; saveProgress(); syncSound(); Snd.init(); Snd.play('tap'); }
+function toggleSound() { progress.sound = !progress.sound; saveProgress(); syncSound(); Snd.init(); Snd.play('tap'); Snd.music(Snd.want); }
+document.addEventListener('visibilitychange', () => Snd.music(Snd.want));
 
 function showResult() {
   const win = S.result === 'win', st = starsFor(S), k = levelIdx;
-  const prev = progress.stars[k], got = st.filter(Boolean).length;
+  const prev = progress.stars[k] || 0, got = st.filter(Boolean).length;
   let gems = 0, trophies = 0, honey = win ? 25 : 8;
-  if (win && prev === 0) honey += 50 + 10 * S.L.n;   // first time you clear this level
+  if (win && !prev) honey += 50 + 10 * Math.min(S.L.n, 15);   // first time you clear this level
   if (win) {
-    for (let s = prev; s < got; s++) gems += 10;
-    gems += 5; trophies = 18 + 6 * S.L.n;
+    for (let s = prev || 0; s < got; s++) gems += 10;
+    gems += 5; trophies = 18 + 6 * Math.min(S.L.n, 10);
     progress.stars[k] = Math.max(prev, got);
-    progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, k + 2));
+    progress.unlocked = Math.max(progress.unlocked, k + 2);   // endless: there is always a next stage
   } else trophies = -Math.min(progress.trophies - roadFloor(progress.trophies), 8);   // never below the land you reached
   progress.gems += gems; progress.trophies += trophies; progress.honey += honey;
   const st2 = progress.stats = progress.stats || { played: 0, wins: 0 }; st2.played++; if (win) st2.wins++;
@@ -4188,17 +4459,19 @@ function showResult() {
     im.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${(13 + Math.random() * 10).toFixed(0)}px;--dx:${((Math.random() - .5) * 90).toFixed(0)}px;--r:${((Math.random() - .5) * 1440).toFixed(0)}deg;animation-duration:${(2.3 + Math.random() * 1.5).toFixed(2)}s;animation-delay:${(.2 + Math.random() * 1.6).toFixed(2)}s`;
     cf.appendChild(im);
   }
-  const items = [['Win the battle', ''], [`Win in under ${fmt(S.L.par)}`, win ? fmt(S.endTime) : ''], ['Never lose a patch', S.playerLost ? 'lost one' : '']];
+  const items = [['Win the battle', ''], [`Win in under ${fmt(S.L.par)}`, win ? fmt(S.endTime) : ''], [`Lose ${STARS.maxLost} patches or fewer`, S.lostN ? `lost ${S.lostN}` : '']];
   $('resCriteria').innerHTML = items.map(([txt, note], i) => `<li class="${st[i] ? 'ok' : ''}"><img src="${UI23.check}" alt="${st[i] ? 'done' : 'not yet'}" draggable="false"><span>${txt}</span><em>${note}</em></li>`).join('');
   $('resTrophy').textContent = (trophies >= 0 ? '+' : '') + trophies;
   $('resGems').textContent = '+' + gems;
   $('resHoney').textContent = '+' + honey;
   const next = $('resNext');
-  if (win && k + 1 < LEVELS.length) { next.textContent = 'Next level'; next.onclick = () => startLevel(k + 1); }
+  if (win) { next.textContent = 'Next level'; next.onclick = () => startLevel(k + 1); }
   else { next.textContent = win ? 'Play again' : 'Try again'; next.onclick = () => startLevel(k); }
   show('abilities', false); $('abTip').classList.add('gone'); $('windChip').classList.add('gone'); $('hud').classList.remove('windy');
   show('result', true);
-  Stats.match(); Stats.log('game_end', { stage: S.L.n, result: S.result, secs: Math.round(S.endTime), stars: got, lost: !!S.playerLost, caps: S.caps || 0, honey, trophies }); Stats.flush();
+  Daily.ev('play'); if (win) { Daily.ev('win'); if (got === 3) Daily.ev('star3'); if (st[1]) Daily.ev('fast'); }
+  Snd.music(null);
+  Stats.match(); Stats.log('game_end', { stage: S.L.n, result: S.result, secs: Math.round(S.endTime), stars: got, lost: S.lostN || 0, caps: S.caps || 0, honey, trophies }); Stats.flush();
 }
 
 $('playBtn').onclick = () => startLevel(selLevel);
@@ -4356,6 +4629,113 @@ function drawTut(g, t) {
   g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.fillStyle = '#fff'; g.fill(HAND); g.shadowBlur = 0;
   g.lineWidth = .9; g.strokeStyle = '#4a2410'; g.stroke(HAND); g.restore();
 }
+
+
+// ---------- v24: the queen's honey pot, daily gifts, daily tasks, shop ----------
+const landLvNow = () => 1 + Math.max(0, ROAD.findIndex((r, i) => progress.trophies < (ROAD[i + 1] ? ROAD[i + 1].t : Infinity)));
+const POT = { perHour: 10, hours: 8 };
+const potHours = () => progress.trophies >= 1800 ? 10 : POT.hours;          // the Playground reward on the road
+const potRate = () => POT.perHour * (1 + .1 * (landLvNow() - 1));            // 10% more per land reached
+function potAmount() { const secs = Math.min(potHours() * 3600, Math.max(0, (Date.now() - (progress.pot || Date.now())) / 1000)); return Math.floor(secs / 3600 * potRate()); }
+function potFull() { return Math.floor(potHours() * potRate()); }
+function popAt(el, txt) { const r = el.getBoundingClientRect(), p = document.createElement('div'); p.className = 'pot-pop'; p.textContent = txt; p.style.left = (r.left + r.width / 2) + 'px'; p.style.top = (r.top - 6) + 'px'; document.body.appendChild(p); setTimeout(() => p.remove(), 1300); }
+function giveHoney(n, el) { progress.honey += n; saveProgress(); syncWallet(); Snd.play('coin'); vibe(12); if (el) popAt(el, '+' + n); }
+$('potBtn').onclick = () => {
+  const n = potAmount();
+  if (n < 1) { Snd.play('tap'); toast(`The queen's pot fills with <b>${Math.round(potRate())} honey an hour</b>, up to ${potHours()} hours.`, 2.6); return; }
+  progress.pot = Date.now(); giveHoney(n, $('potBtn')); Stats.log('pot', { honey: n }); Home.refresh();
+};
+// Daily tasks: three a day, picked by the date; each pays honey (more in higher lands) and 5 gems.
+const TASKS = [
+  { id: 'win2', text: 'Win 2 battles', goal: 2, ev: 'win' },
+  { id: 'play3', text: 'Play 3 battles', goal: 3, ev: 'play' },
+  { id: 'cap15', text: 'Capture 15 patches', goal: 15, ev: 'cap' },
+  { id: 'power2', text: 'Use a power 2 times', goal: 2, ev: 'power' },
+  { id: 'star3', text: 'Win with 3 stars', goal: 1, ev: 'star3' },
+  { id: 'send60', text: 'Send 60 bugs', goal: 60, ev: 'sent' },
+  { id: 'stump', text: 'Capture a beetle stump', goal: 1, ev: 'capBeetle' },
+  { id: 'fast', text: 'Win under the target time', goal: 1, ev: 'fast' },
+];
+const CAL = [{ honey: 50 }, { honey: 75 }, { honey: 100 }, { honey: 125 }, { honey: 150 }, { honey: 200 }, { gems: 30 }];
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const Daily = {
+  ensure() {
+    const today = dayKey(), D = progress.daily;
+    if (D && D.day === today) return D;
+    const r = mulberry32(Math.floor(Date.now() / 864e5) * 7 + 3), pool = TASKS.slice(), ids = [];
+    while (ids.length < 3) ids.push(pool.splice(Math.floor(r() * pool.length), 1)[0].id);
+    progress.daily = { day: today, ids, n: [0, 0, 0], got: [false, false, false] }; saveProgress();
+    return progress.daily;
+  },
+  ev(ev, k = 1) {
+    const D = this.ensure(); let changed = false;
+    D.ids.forEach((id, q) => { const T = TASKS.find(t => t.id === id); if (T && T.ev === ev && D.n[q] < T.goal) { D.n[q] = Math.min(T.goal, D.n[q] + k); changed = true; if (D.n[q] >= T.goal && mode === 'play') toast(`Task done: <b>${T.text}</b>. Collect it on the home screen.`, 2.4); } });
+    if (changed) saveProgress();
+  },
+  reward() { return { honey: 60 + 10 * (landLvNow() - 1), gems: 5 }; },
+  calReady() { const C = progress.cal || {}; return C.last !== dayKey(); },
+  pending() { const D = this.ensure(); return this.calReady() || D.ids.some((id, q) => !D.got[q] && D.n[q] >= TASKS.find(t => t.id === id).goal); },
+};
+function renderDaily() {
+  const D = Daily.ensure(), C = progress.cal || { i: 0, last: '' }, ready = Daily.calReady();
+  $('dlRib').src = UI23.rib_blank || UI23.rib_win;
+  $('dlCal').innerHTML = CAL.map((g, i) => {
+    const got = i < C.i || (!ready && i === C.i - 1), today = ready && i === C.i % 7;
+    return `<div class="dl-day${got && !today ? ' got' : ''}${today ? ' today' : ''}" data-i="${i}">Day ${i + 1}${g.gems ? UIMG('i_gem') : UIMG('i_honey')}<em>${g.gems || g.honey}</em></div>`;
+  }).join('');
+  const t = $('dlCal').querySelector('.today');
+  if (t) t.onclick = () => {
+    const g = CAL[C.i % 7]; if (g.gems) { progress.gems += g.gems; Snd.play('coin'); popAt(t, '+' + g.gems); } else giveHoney(g.honey, t);
+    progress.cal = { i: (C.i + 1) % 7, last: dayKey() }; saveProgress(); syncWallet(); Stats.log('daily_gift', { day: C.i + 1 }); renderDaily(); Home.refresh();
+  };
+  const R = Daily.reward();
+  $('dlTasks').innerHTML = D.ids.map((id, q) => {
+    const T = TASKS.find(x => x.id === id), done = D.n[q] >= T.goal;
+    return `<li class="dl-task${D.got[q] ? ' claimed' : ''}"><span>${T.text}</span><div class="bar"><i style="width:${Math.round(100 * D.n[q] / T.goal)}%"></i></div>` +
+      `<div class="rw">${D.got[q] ? '✓ Collected' : done ? `<button data-q="${q}">Collect</button>` : `${D.n[q]} / ${T.goal}`}<span>${UIMG('i_honey')}${R.honey} ${UIMG('i_gem')}${R.gems}</span></div></li>`;
+  }).join('');
+  for (const b of $('dlTasks').querySelectorAll('button')) b.onclick = () => {
+    const q = +b.dataset.q; if (D.got[q]) return; D.got[q] = true; progress.gems += R.gems; giveHoney(R.honey, b);
+    Stats.log('task_claim', { task: D.ids[q] }); renderDaily(); Home.refresh();
+  };
+}
+$('dailyBtn').onclick = () => { Snd.play('tap'); renderDaily(); show('daily', true); };
+$('dlClose').onclick = () => { Snd.play('tap'); show('daily', false); Home.refresh(); };
+$('daily').onclick = e => { if (e.target === $('daily')) { show('daily', false); Home.refresh(); } };
+const Home = {
+  timer: 0,
+  refresh() {
+    if (progress.pot == null) { progress.pot = Date.now(); saveProgress(); }
+    const n = potAmount(), full = potFull();
+    $('potRing').style.setProperty('--p', Math.min(1, n / Math.max(1, full)).toFixed(3));
+    $('potTxt').textContent = n >= full ? 'Full' : String(n); $('potBtn').classList.toggle('ready', n >= Math.max(10, full * .25));
+    const pend = Daily.pending(); $('dailyDot').hidden = !pend; $('dailyBtn').classList.toggle('ready', pend);
+    clearTimeout(this.timer); if (mode === 'menu') this.timer = setTimeout(() => this.refresh(), 20000);
+  },
+  greet() {   // the first time the home screen shows on a new day, open the gift
+    if (Daily.calReady() && progress.share !== undefined && progress.greeted !== dayKey() && (progress.stats?.played || 0) > 0) {
+      progress.greeted = dayKey(); saveProgress(); setTimeout(() => { if (mode === 'menu') { renderDaily(); show('daily', true); } }, 600);
+    }
+  },
+};
+// Shop: gems for honey, or fill the pot now. Real-money gem packs come with the App Store version.
+function renderShop() {
+  $('shopGems').textContent = fmtN(progress.gems);
+  const fill = potFull() - potAmount();
+  const items = [
+    { big: UIMG('i_honey') + '120', small: 'A jar of honey', cost: 10, give: () => giveHoney(120) },
+    { big: UIMG('i_honey') + '650', small: 'A crate of honey', cost: 50, tag: '+8%', give: () => giveHoney(650) },
+    { big: UIMG('i_honey') + '1400', small: 'A barrel of honey', cost: 100, tag: '+17%', give: () => giveHoney(1400) },
+    { big: UIMG('i_honey') + fill, small: 'Fill the honey pot', cost: 20, off: fill < 10, give: () => { progress.pot = Date.now(); giveHoney(potFull()); } },
+  ];
+  $('shopGrid').innerHTML = items.map((it, q) => `<div class="shop-item">${it.tag ? `<i class="tag">${it.tag}</i>` : ''}<span class="big">${it.big}</span><small>${it.small}</small>` +
+    `<button data-q="${q}"${it.off || progress.gems < it.cost ? ' disabled' : ''}>${UIMG('i_gem')}${it.cost}</button></div>`).join('');
+  for (const b of $('shopGrid').querySelectorAll('button')) b.onclick = () => {
+    const it = items[+b.dataset.q]; if (progress.gems < it.cost || it.off) return;
+    progress.gems -= it.cost; it.give(); syncWallet(); Stats.log('shop_buy', { item: q2name(+b.dataset.q), gems: it.cost }); renderShop();
+  };
+}
+const q2name = q => ['honey120', 'honey650', 'honey1400', 'pot'][q];
 
 // ---------- boot ----------
 function boot(seed) {
