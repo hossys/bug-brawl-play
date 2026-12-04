@@ -934,6 +934,8 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .sg-stars .rs-star:nth-of-type(2){width:74px}
 .land.garden .land-hem{top:auto;bottom:0;transform:scaleY(-1);background-position:center bottom}
 .land.land2.shut::after{background:rgba(230,242,255,.32);backdrop-filter:blur(1.2px) saturate(.75);-webkit-backdrop-filter:blur(1.2px) saturate(.75)}
+/* v27 tilted battlefield: the sea behind the canvas runs into a bright haze at the horizon */
+html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5bb8e3 34%,#46a8dc 62%,#3a9bd4 100%) fixed}
 </style>
 </head>
 <body>
@@ -2829,7 +2831,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v26.4';   // shown in Settings
+const BUILD = 'v27';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3017,7 +3019,7 @@ function layout() {
   const b = landBox(), ah = Math.max(200, VH - TOP - BOTTOM);
   SC = Math.min((VW - 10) / (b.x1 - b.x0), ah / (b.y1 - b.y0), .9);   // no zoom: the island simply fills the screen
   OX = (VW - (b.x0 + b.x1) * SC) / 2; OY = TOP + (ah - (b.y1 - b.y0) * SC) / 2 - b.y0 * SC;
-  clampCam(); spriteCache.clear(); invalidate();
+  clampCam(); spriteCache.clear(); invalidate(); try { Tilt.apply(); } catch (e) {}
 }
 const ZOOM_IN = 1.6;          // the only zoom step above normal
 let zoomAnim = null;
@@ -3045,7 +3047,8 @@ function regionBox(r) {
   return r.box;
 }
 const K = () => SC * cam.z;
-const toWorld = e => ({ x: (e.clientX - OX - cam.px) / K(), y: (e.clientY - OY - cam.py) / K() });
+const toWorldFlat = (x, y) => ({ x: (x - OX - cam.px) / K(), y: (y - OY - cam.py) / K() });
+const toWorld = e => { const p = Tilt.unproject(e.clientX, e.clientY); return toWorldFlat(p[0], p[1]); };
 const worldTf = (g, dx, dy) => g.setTransform(K() * DPR, 0, 0, K() * DPR, (OX + cam.px + (dx || 0)) * DPR, (OY + cam.py + (dy || 0)) * DPR);
 function clampCam() {
   cam.z = Math.max(1, Math.min(ZOOM_IN, cam.z));
@@ -3062,6 +3065,59 @@ function zoomAt(sx, sy, z) {
   cam.px = sx - OX - wx * K(); cam.py = sy - OY - wy * K();
   clampCam(); camMoved();
 }
+
+// v27 two-finger tilt: drag two fingers down together and the battlefield leans back like an arena seen from the stands;
+// drag them up and it lies flat again. The canvas gets a CSS projective transform; touches are mapped back through it.
+const Tilt = {
+  t: 0, goal: 0, held: false, max: 36, H: null, Hi: null,
+  // plane point (canvas px) -> screen, for angle th about the island's near edge, then fitted into the play area
+  build(t) {
+    const th = t * this.max * Math.PI / 180, sn = Math.sin(th), cs = Math.cos(th), P = Math.max(900, VH * 1.3);
+    const b = landBox(), y1 = OY + b.y1 * SC, px = VW / 2, py = y1;
+    let H = [P, -px * sn, px * py * sn, 0, P * cs - py * sn, py * (P + py * sn) - P * cs * py, 0, -sn, P + py * sn];
+    // fit the island itself (its outline and the tops of its homes), not its bounding box, into the play area
+    if (!S.map.tiltPts) { const q = []; for (const r of S.map.regions) { for (const l of r.loops) for (let k = 0; k < l.length; k += 5) q.push(l[k]); q.push([r.x, r.y - 70]); } S.map.tiltPts = q; }
+    let L = 1e9, R = -1e9, T = 1e9, B = -1e9;
+    for (const [wx, wy] of S.map.tiltPts) { const x = OX + wx * SC, y = OY + wy * SC, w = H[6] * x + H[7] * y + H[8], X = (H[0] * x + H[1] * y + H[2]) / w, Y = (H[3] * x + H[4] * y + H[5]) / w;
+      if (X < L) L = X; if (X > R) R = X; if (Y < T) T = Y; if (Y > B) B = Y; }
+    B += 16 * SC; const avail = VH - BOTTOM - TOP, a1 = Math.min(1.6, (VW - 8) / (R - L), avail / (B - T));
+    const e1 = VW / 2 - a1 * (L + R) / 2, f1 = Math.max(TOP + avail / 2 - a1 * (T + B) / 2, VH - BOTTOM - 6 - a1 * B);   // near shore sits just above the bottom row; the far side leans into the haze
+    const a = 1 + (a1 - 1) * t, e = e1 * t, f = f1 * t;   // flat at t = 0, fitted at t = 1
+    H = [a * H[0] + e * H[6], a * H[1] + e * H[7], a * H[2] + e * H[8], a * H[3] + f * H[6], a * H[4] + f * H[7], a * H[5] + f * H[8], H[6], H[7], H[8]];
+    const k = H[8]; return H.map(v => v / k);
+  },
+  apply() {
+    if (mode !== 'play' || this.t < .002) {
+      if (this.H) { cv.style.transform = cv.style.transformOrigin = cv.style.webkitMaskImage = cv.style.maskImage = cv.style.webkitMaskComposite = cv.style.maskComposite = ''; this.H = this.Hi = null; document.documentElement.classList.remove('tilted'); }
+      return;
+    }
+    const H = this.H = this.build(this.t), [a, b, c, d, e, f, g, h, i] = H;
+    const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+    this.Hi = [A / det, -(b * i - c * h) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det];
+    cv.style.transformOrigin = '0 0'; document.documentElement.classList.add('tilted');
+    cv.style.transform = `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,${i})`;
+    // the canvas edges fade into the hazy sea behind it, so the tilted field has no hard border
+    const top = Math.max(0, OY + landBox().y0 * SC - 30), fa = (1 - this.t).toFixed(3), fd = `rgba(0,0,0,${fa})`;
+    const v = `linear-gradient(${fd} ${Math.max(0, top - 120).toFixed(0)}px, #000 ${top.toFixed(0)}px, #000 calc(100% - 70px), ${fd} 100%)`, hz = `linear-gradient(90deg, ${fd} 0, #000 22px, #000 calc(100% - 22px), ${fd} 100%)`;
+    cv.style.webkitMaskImage = cv.style.maskImage = `${v}, ${hz}`;
+    cv.style.webkitMaskComposite = 'source-in'; cv.style.maskComposite = 'intersect';
+  },
+  unproject(x, y) {
+    const M = this.Hi; if (!M) return [x, y];
+    const w = M[6] * x + M[7] * y + M[8]; return [(M[0] * x + M[1] * y + M[2]) / w, (M[3] * x + M[4] * y + M[5]) / w];
+  },
+  set(t) { t = Math.max(0, Math.min(1, t)); if (Math.abs(t - this.t) > 1e-4) { this.t = t; this.apply(); } },
+  step(dt) {
+    if (this.held || Math.abs(this.goal - this.t) < 1e-3) { if (!this.held && this.t !== this.goal) this.set(this.goal); return; }
+    this.set(this.t + (this.goal - this.t) * (1 - Math.exp(-dt * (reduceMotion ? 60 : 9))));
+  },
+  release(dir) {
+    this.held = false;
+    this.goal = dir > 0 ? (this.t > .12 ? 1 : 0) : dir < 0 ? (this.t < .88 ? 0 : 1) : (this.t >= .5 ? 1 : 0);
+    if (progress.tilt !== this.goal) { progress.tilt = this.goal; saveProgress(); Stats.log('tilt', { on: this.goal, stage: S ? S.L.n : 0 }); }
+  },
+  reset(on) { this.held = false; this.t = this.goal = on ? 1 : 0; this.H = 1; this.apply(); },
+};
 function camMoved() {
   camMovedAt = performance.now();
 }
@@ -3496,7 +3552,7 @@ function frame(ts) {
   const w0 = performance.now(), gap = ts - lastTs;               // queue first so one bad frame can never freeze the game
   const dt = Math.min(.25, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts; clock += dt;
   try {
-    stepZoom(dt);
+    stepZoom(dt); if (mode === 'play') Tilt.step(dt);
     if (tut) tutTick();
     if (S && mode === 'play' && !paused && !(tut && tut.hold)) {
       simAcc += dt; let n = 0; const s0 = performance.now();
@@ -3813,7 +3869,7 @@ function draw() {
       const foe = tgt.owner !== 'tide', dk = unitKind(tgt), def = tgt.troops + (tgt.out || 0);
       const mine = total * powerOf(kind) * lvMul(S, 'tide', kind), theirs = def * powerOf(dk) * lvMul(S, tgt.owner, dk) * (tgt.boss ? S.L.boss.hp : 1);
       const weak = foe && mine < theirs, t1 = String(total), t2 = String(def);
-      const tl = toWorld({ clientX: 0, clientY: TOP + 20 }), br = toWorld({ clientX: VW, clientY: VH });
+      const tl = toWorldFlat(0, TOP + 20), br = toWorldFlat(VW, VH);
       g.font = `20px ${FONT}`; const w1 = g.measureText(t1).width, w2 = g.measureText(t2).width;
       const w = foe ? 34 + w1 + 30 + 30 + w2 + 14 : Math.max(56, w1 + 40);
       const lx = Math.max(tl.x + w / 2 + 6, Math.min(br.x - w / 2 - 6, drag.x)), ly = Math.max(tl.y + 10, drag.y - 62);
@@ -4153,8 +4209,11 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && pointers.size >= 2) {
-    return;   // two fingers just cancel the drag
+  if (pinch && pointers.size >= 2) {   // two fingers cancel the drag; moved together up or down they tilt the field
+    const p = pinchState(), dy = p.cy - pinch.cy;
+    if (!pinch.tilt && Math.abs(dy) > 14 && Math.abs(p.d - pinch.d) < Math.abs(dy) * .9) { pinch.tilt = true; pinch.t0 = Tilt.t; pinch.y0 = p.cy; pinch.ly = p.cy; Tilt.held = true; }
+    if (pinch.tilt) { if (Math.abs(p.cy - pinch.ly) > 2) { pinch.dir = Math.sign(p.cy - pinch.ly); pinch.ly = p.cy; } Tilt.set(pinch.t0 + (p.cy - pinch.y0) / 230); }
+    return;
   }
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 10) { drag.moved = true; tapSel = null; }
@@ -4166,7 +4225,7 @@ cv.addEventListener('pointermove', e => {
 function endPointer(e, cancel) {
   if (!pointers.has(e.pointerId)) return;
   pointers.delete(e.pointerId);
-  if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
+  if (pinch) { if (pointers.size < 2) { if (pinch.tilt) Tilt.release(pinch.dir || 0); pinch = null; } drag = null; return; }
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null;
   if (cancel || !S || S.over) return;
@@ -4203,7 +4262,7 @@ function startLevel(k) {
   for (const f of LV.enemies) lv[f] = Object.fromEntries(BUG_KINDS.map(b => [b, landLv]));
   S = newGame(LV, { lv }); fx = []; parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
   mode = 'play'; paused = false; setAim(null);
-  cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved();
+  cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved(); Tilt.reset(progress.tilt === 1);
   show('menu', false); show('result', false); show('pause', false); show('hud', true);
   show('nav', false); show('journey', false); show('bugs', false); show('road', false); show('shop', false); show('daily', false);
   Snd.music('battle');
@@ -4248,7 +4307,7 @@ function setTab(t) {
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { Snd.init(); setTab(b.dataset.tab); });
 function toMenu() {
   mode = 'menu'; paused = false; resultTimer = 0; setAim(null);
-  cam.z = 1; cam.px = cam.py = 0; camMoved();
+  cam.z = 1; cam.px = cam.py = 0; camMoved(); Tilt.apply();
   show('hud', false); show('result', false); show('pause', false); show('abilities', false); show('nav', true);
   cv.classList.add('dim');
   $('hint').classList.add('gone'); $('toast').classList.add('gone'); $('abTip').classList.add('gone');
@@ -4919,7 +4978,7 @@ function boot(seed) {
 window.claude?.hot?.snapshot?.(() => ({ progress }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
-window.__tw = { perf, get S() { return S; }, startLevel, toMenu, showResult, LEVELS, setPaused: v => paused = v, setAim, cam, zoomAt, clampCam };
+window.__tw = { perf, Tilt, regionAt, get S() { return S; }, startLevel, toMenu, showResult, LEVELS, setPaused: v => paused = v, setAim, cam, zoomAt, clampCam };
 
 // v26.1 public site only: a home-screen app or the CDN can keep serving an old page for a while.
 // When version.json names a newer build, reload with a fresh address (never mid-battle, at most once per build).
