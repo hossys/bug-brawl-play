@@ -1275,15 +1275,15 @@ const AI = {
 
 const LEVELS = [
   { n: 1, seed: 1201, regions: 9,  enemies: ['ember'], ai: 'easy', par: 120, playerStart: 10, enemyStart: 6, neutral: [3, 7], channels: .35,
-    mix: [['anthill', .5], ['termite', .25], ['beetle', .25]], must: ['pond'] },
+    mix: [['anthill', .5], ['termite', .25], ['beetle', .25]], must: [] },
   { n: 2, seed: 2207, regions: 11, enemies: ['ember'], ai: 'normal', par: 140, playerStart: 10, enemyStart: 8, neutral: [3, 8], channels: .35,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['wasp', 'hive'] },
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
   { n: 3, seed: 3402, board: 'b', regions: 13, enemies: ['ember', 'sol'], ai: 'normal', par: 170, playerStart: 13, enemyStart: 8, neutral: [3, 8], channels: .35, fair: true,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive'] },
-  { n: 4, seed: 4409, regions: 15, enemies: ['ember', 'sol'], ai: 'hard', par: 170, playerStart: 10, enemyStart: 12, enemyStarts: { ember: 12, sol: 11 }, neutral: [4, 9], channels: .4, fair: true,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'pond'] },
-  { n: 5, seed: 5507, regions: 17, enemies: ['ember', 'sol', 'violet'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 10, par: 260, playerStart: 21, enemyStart: 8, enemyStarts: { ember: 6, sol: 6 }, neutral: [3, 9], channels: .4,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'hive', 'pond'] },
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+  { n: 4, seed: 4409, regions: 15, enemies: ['ember', 'sol'], ai: 'normal', par: 200, playerStart: 10, enemyStart: 10, enemyStarts: { ember: 10, sol: 9 }, neutral: [4, 9], channels: .4, fair: true,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+  { n: 5, seed: 5507, regions: 17, enemies: ['ember', 'sol', 'violet'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 18, par: 260, playerStart: 24, enemyStart: 6, enemyStarts: { ember: 4, sol: 4 }, neutral: [3, 7], channels: .4,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
   // ---- Land 2: Stream Bank (v24). More water, more bridges, more mosquito ponds; stage 10 is the Red Queen. ----
   { n: 6, land: 2, seed: 6808, regions: 13, enemies: ['violet'], ai: 'normal', par: 170, playerStart: 12, enemyStart: 12, neutral: [3, 9], channels: .55,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'pond', 'hive'] },
@@ -1799,6 +1799,12 @@ const unitOf = r => UNITS[unitKind(r)];
 // health of one bug in a patch, at its owner's level
 const lvMul = (S, owner, kind) => { const t = S.lv && S.lv[owner]; return 1 + LEVEL_STEP * (((t && t[kind]) || 1) - 1); };
 const hpOf = (S, r) => unitOf(r).hp * lvMul(S, r.owner, unitKind(r)) * (r.boss ? S.L.boss.hp : 1);
+// v31 guests: bugs sent into one of your colonies of another kind stay themselves inside it; they defend it,
+// leave first when you send from there, and are lost with it. r.guests = { kind: count }.
+const guestN = r => { let n = 0; for (const k in r.guests) n += r.guests[k]; return n; };
+const GUEST_ORDER = ['beetle', 'termite', 'ant', 'wasp', 'mosquito', 'bee'];
+function addGuest(r, kind, n) { r.guests[kind] = (r.guests[kind] || 0) + n; r.bump = Math.max(r.bump, .5); }
+function garrisonPower(S, r) { let p = r.troops * powerOf(unitKind(r)); for (const k in r.guests) p += r.guests[k] * powerOf(k); return p; }
 function hostile(S, a, b) { return a !== b && !(S.team[a] && S.team[a] === S.team[b]); }
 function canHit(kind, target) { if (!target.air) return true; const g = UNITS[kind].gun; return !!(g && g.air); }
 function dpsOf(kind) { const U = UNITS[kind]; return U.melee ? U.melee.dmg / U.melee.cd : U.gun.dmg * U.gun.burst / U.gun.cd; }
@@ -1809,7 +1815,7 @@ function walkableAt(S, x, y) { const i = Math.floor(x / CELL), j = Math.floor(y 
 function newGame(L, opts) {
   const map = genMap(L);
   const S = {
-    L, map, regions: map.regions.map(r => Object.assign({}, r, { out: 0, sallyT: 0 })),
+    L, map, regions: map.regions.map(r => Object.assign({}, r, { out: 0, sallyT: 0, guests: {} })),
     units: [], streams: [], shells: [], projs: [], strikes: [], guards: [], events: [],
     time: 0, over: false, result: null, endTime: 0, playerLost: false, lostN: 0, playerSent: false,
     rnd: mulberry32(L.seed * 13 + 5), ai: {}, nextUid: 1, grid: new Map(),
@@ -1834,16 +1840,22 @@ function travelLen(S, from, to) { const p = routeOf(S, from, to, !!unitOf(S.regi
 function sendTroops(S, from, to, owner) {
   const a = S.regions[from], b = S.regions[to];
   if (!a || !b || a === b || a.owner !== owner) return 0;
-  const n = Math.ceil(a.troops / 2);
+  const n = Math.ceil((a.troops + guestN(a)) / 2);
   if (n < 1) return 0;
-  const kind = unitKind(a), U = UNITS[kind], path = routeOf(S, from, to, !!U.air);
-  if (!path) return 0;
-  a.troops -= n; a.bump = 1;
-  const iv = U.air ? AIR_GAP : U.gap / U.speed;
-  S.streams.push({ owner, from, to, left: n, kind, k: 0, t: iv, iv, path });
-  S.events.push({ type: 'send', owner, from, to, n, kind });
+  let left = n, sent = 0;
+  const go = (kind, m) => {
+    const U = UNITS[kind], path = routeOf(S, from, to, !!U.air); if (!path || m < 1) return 0;
+    const iv = U.air ? AIR_GAP : U.gap / U.speed;
+    S.streams.push({ owner, from, to, left: m, kind, k: 0, t: iv, iv, path });
+    S.events.push({ type: 'send', owner, from, to, n: m, kind });
+    return m;
+  };
+  for (const k of GUEST_ORDER) { const g = a.guests[k] || 0; if (!g || !left) continue; const m = go(k, Math.min(g, left)); a.guests[k] = g - m; if (!a.guests[k]) delete a.guests[k]; left -= m; sent += m; }
+  if (left > 0) { const m = go(unitKind(a), Math.min(left, a.troops)); a.troops -= m; sent += m; }
+  if (!sent) return 0;
+  a.bump = 1;
   if (owner === 'tide') S.playerSent = true;
-  return n;
+  return sent;
 }
 
 function makeUnit(S, owner, kind, x, y) {
@@ -1885,8 +1897,8 @@ function reinforce(S, r, hp) {
 }
 function capture(S, r, u) {
   const prev = r.owner;
-  r.owner = u.owner; r.troops = 0; r.pool = 0; r.dmg = 0; r.acc = 0; r.decay = 0; r.flash = 1; r.bump = 1; r.sallyT = 0;
-  reinforce(S, r, u.hp);
+  r.owner = u.owner; r.troops = 0; r.pool = 0; r.dmg = 0; r.acc = 0; r.decay = 0; r.flash = 1; r.bump = 1; r.sallyT = 0; r.guests = {};
+  if (u.kind === unitKind(r)) reinforce(S, r, u.hp); else addGuest(r, u.kind, 1);
   if (prev === 'tide') { S.playerLost = true; S.lostN++; }
   if (r.boss) { r.boss = false; S.events.push({ type: 'queen', i: r.i, owner: u.owner }); }
   S.events.push({ type: 'capture', i: r.i, prev, owner: u.owner, kind: u.kind });
@@ -1973,9 +1985,11 @@ function update(S, dt) {
   for (const r of R) {
     r.threat = threat[r.i];
     r.sallyT += dt;
-    if (threat[r.i] && r.troops > 0 && r.sallyT >= 1 / SALLY_RATE && room(r.owner)) {
-      r.sallyT = 0; r.troops--;
-      const kind = unitKind(r), u = makeUnit(S, r.owner, kind, r.x + (S.rnd() - .5) * 10, r.y + 4 + (S.rnd() - .5) * 6);
+    const gk = r.troops > 0 ? null : GUEST_ORDER.find(k => r.guests[k]);
+    if (threat[r.i] && (r.troops > 0 || gk) && r.sallyT >= 1 / SALLY_RATE && room(r.owner)) {
+      r.sallyT = 0;
+      if (gk) { if (!--r.guests[gk]) delete r.guests[gk]; } else r.troops--;
+      const kind = gk || unitKind(r), u = makeUnit(S, r.owner, kind, r.x + (S.rnd() - .5) * 10, r.y + 4 + (S.rnd() - .5) * 6);
       u.mode = 'defend'; u.home = r.i; u.ang = Math.PI / 2; u.cd = .2 + S.rnd() * .3;
       S.units.push(u); total++; live[r.owner] = (live[r.owner] || 0) + 1;
       S.events.push({ type: 'sally', i: r.i });
@@ -2047,16 +2061,19 @@ function act(S, u, dt) {
   const r = S.regions[u.to], dd = Math.hypot(u.x - r.x, u.y - r.y), near = 22 + (u.air ? 8 * Math.sqrt(r.crowdA || 0) : 6.5 * Math.sqrt(r.crowd || 0));
   if (dd > (u.atDoor ? near + 14 : near)) { if (!step(S, u, r.x, r.y + 4, dt) && dd < near + 14) u.atDoor = true; return; }
   u.atDoor = true;
-  if (!hostile(S, u.owner, r.owner)) { reinforce(S, r, u.hp); u.dead = true; return; }
+  if (!hostile(S, u.owner, r.owner)) { if (u.owner === r.owner && u.kind !== unitKind(r)) addGuest(r, u.kind, 1); else reinforce(S, r, u.hp); u.dead = true; return; }
   // You only have to beat the defenders your bugs can fight: ants cannot hold off flyers, flyers can't be stopped by ants.
-  if (r.troops <= 0 && (canHit(u.kind, { air: true }) ? r.out : r.outG) === 0) { capture(S, r, u); u.dead = true; return; }
+  if (r.troops <= 0 && !guestN(r) && (canHit(u.kind, { air: true }) ? r.out : r.outG) === 0) { capture(S, r, u); u.dead = true; return; }
   if (u.cd <= 0) {
     const U = UNITS[u.kind], dmg = (U.melee ? U.melee.dmg : U.gun.dmg * U.gun.burst) * (U.siege || 1) * lvMul(S, u.owner, u.kind);
     u.cd = U.melee ? U.melee.cd : U.gun.cd; u.lunge = 1; u.fire = U.gun ? 1 : 0;
     r.dmg += dmg; r.bump = Math.max(r.bump, .6); r.siege = SIEGE_HOLD;
     const hp = hpOf(S, r);
     while (r.dmg >= hp && r.troops > 0) { r.dmg -= hp; r.troops--; }
-    if (r.troops === 0) r.dmg = 0;
+    if (r.troops === 0) {   // then the guests inside take the blows
+      for (const k of GUEST_ORDER) { const gh = UNITS[k].hp * lvMul(S, r.owner, k); while (r.guests[k] && r.dmg >= gh) { r.dmg -= gh; if (!--r.guests[k]) delete r.guests[k]; } if (r.guests[k]) break; }
+      if (!guestN(r)) r.dmg = 0;
+    }
     S.events.push({ type: 'gate', x: r.x, y: r.y - 10, kind: u.kind, owner: u.owner, dmg });
   }
   turnTo(u, Math.atan2(r.y - u.y, r.x - u.x), dt);
@@ -2097,7 +2114,7 @@ function defend(S, u, dt) {
     if (inReach(u, u.foe)) { strike(S, u, u.foe, dt); return; }
     step(S, u, u.foe.x, u.foe.y, dt); return;
   }
-  if (step(S, u, home.x, home.y + 4, dt) || Math.hypot(u.x - home.x, u.y - home.y - 4) < 12) { home.troops++; u.dead = true; }   // nothing left to fight: back inside
+  if (step(S, u, home.x, home.y + 4, dt) || Math.hypot(u.x - home.x, u.y - home.y - 4) < 12) { if (u.kind === unitKind(home)) home.troops++; else addGuest(home, u.kind, 1); u.dead = true; }   // nothing left to fight: back inside
 }
 
 // Bugs have bodies: overlapping bugs on the same layer push apart. A marcher stuck behind a fighting friend
@@ -2243,7 +2260,7 @@ function launchStrike(S, f, to) {
 }
 function strikeHit(S, m) {
   const r = S.regions[m.to]; let lost = 0;
-  if (hostile(S, m.owner, r.owner)) { lost = Math.floor(r.troops * STRIKE.dmg); r.troops -= lost; r.dmg = 0; r.flash = .8; r.bump = 1; }
+  if (hostile(S, m.owner, r.owner)) { lost = Math.floor(r.troops * STRIKE.dmg); r.troops -= lost; for (const k in r.guests) { const q = Math.floor(r.guests[k] * STRIKE.dmg); lost += q; r.guests[k] -= q; if (!r.guests[k]) delete r.guests[k]; } r.dmg = 0; r.flash = .8; r.bump = 1; }
   let kills = 0;
   for (const u of S.units) if (!u.dead && hostile(S, m.owner, u.owner) && Math.hypot(u.x - m.x1, u.y - m.y1) < STRIKE.blast) { hurt(S, u, STRIKE.unitDmg, 'strike', m.owner); if (u.dead) kills++; }
   S.events.push({ type: 'blast', x: m.x1, y: m.y1, lost, kills, owner: m.owner, victim: r.owner, i: r.i });
@@ -2282,7 +2299,7 @@ function factionAlive(S, f) {
 }
 function strengths(S) {
   const out = {};
-  for (const r of S.regions) if (r.owner !== 'neutral') out[r.owner] = (out[r.owner] || 0) + r.troops * hpOf(S, r);
+  for (const r of S.regions) if (r.owner !== 'neutral') { out[r.owner] = (out[r.owner] || 0) + r.troops * hpOf(S, r); for (const k in r.guests) out[r.owner] += r.guests[k] * UNITS[k].hp; }
   for (const u of S.units) if (!u.dead && u.owner !== 'neutral') out[u.owner] = (out[u.owner] || 0) + u.hp;
   for (const s of S.streams) out[s.owner] = (out[s.owner] || 0) + s.left * UNITS[s.kind].hp;
   return out;
@@ -2309,7 +2326,7 @@ function aiTick(S, f, P) {
   }
   for (const st of S.streams) { const p = st.left * powerOf(st.kind); if (st.owner === f) incF[st.to] += p; else if (R[st.to].owner === f && H(st.owner)) incE[st.to] += p; }
   const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const power = r => r.troops * powerOf(unitKind(r));
+  const power = r => garrisonPower(S, r);
   const foes = R.filter(r => r.owner !== 'neutral' && H(r.owner));
   const allied = !!S.team[f];
 
@@ -2353,7 +2370,7 @@ function aiTick(S, f, P) {
     need -= incF[t.i];
     if (need <= 0) continue;
     let sum = 0, rate = 0; const use = [];
-    for (const s of srcs) { if (sum >= need) break; const k = unitKind(s); sum += Math.ceil(s.troops / 2) * powerOf(k); rate += .5 * powerOf(k) / TYPES[s.type].period; use.push(s); }
+    for (const s of srcs) { if (sum >= need) break; const k = unitKind(s); sum += Math.ceil((s.troops + guestN(s)) / 2) * powerOf(k); rate += .5 * powerOf(k) / TYPES[s.type].period; use.push(s); }
     const special = t.type === 'wasp' || t.type === 'hive' || t.type === 'pond';
     const vsPlayer = P.playerBias * (allied ? 1.15 : 1);
     const value = (t.owner === 'neutral' ? 1 : t.owner === 'tide' ? vsPlayer : P.rivalry) * (t.type === 'anthill' ? 1.15 : special && P.abilities ? 1.25 : 1);
@@ -2939,7 +2956,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v30';   // shown in Settings
+const BUILD = 'v31';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3916,6 +3933,16 @@ function drawBadge(g, r) {
     const n = String(r.troops);
     g.font = `${n.length > 2 ? 13 : n.length > 1 ? 17 : 19}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#4a2208'; g.fillText(n, 0, 1.5);
+    const gn = r.guests ? guestN(r) : 0;
+    if (gn) {   // v31 guests inside: a small tag under the token with the guest bug and how many
+      const gk = GUEST_ORDER.find(k => r.guests[k]), t2 = '+' + gn; g.font = `12px ${FONT}`; const tw = g.measureText(t2).width, w = tw + 26;
+      g.fillStyle = 'rgba(40,20,5,.35)'; rr(g, -w / 2 + 1, 18, w, 17, 8.5); g.fill();
+      g.fillStyle = '#3a1d0c'; rr(g, -w / 2, 16, w, 17, 8.5); g.fill();
+      g.fillStyle = '#fff6e3'; rr(g, -w / 2 + 1.5, 17.5, w - 3, 14, 7); g.fill();
+      const A = UNIT_ART[gk]; g.save(); g.translate(-w / 2 + 10, 24.5); g.scale(.42, .42); if (!A.draw || !UNITS[gk].air) g.rotate(-Math.PI / 2);
+      g.drawImage(unitSprite(gk, r.owner, 0, 1), -A.ox * A.k, -A.oy * A.k, A.w * A.k, A.h * A.k); g.restore();
+      g.fillStyle = '#4a2208'; g.textAlign = 'left'; g.fillText(t2, -w / 2 + 19, 25.5);
+    }
     g.restore(); return;
   }
   if (r.owner !== 'neutral') {
@@ -4284,13 +4311,13 @@ function draw() {
     let total = 0, kind = null;
     for (const i of drag.sources) {
       if (tgt && i === tgt.i) continue;
-      const s = R[i]; total += Math.ceil(s.troops / 2); kind = kind || unitKind(s);
+      const s = R[i]; total += Math.ceil((s.troops + guestN(s)) / 2); kind = kind || unitKind(s);
       if (tgt && !unitOf(s).air) drawRoute(g, S.map.paths[s.i][tgt.i].pts, t); else drawArrow(g, s.x, s.y - 14, ex, ey, t);
     }
     if (total > 0 && kind && tgt) {
       // v24: your attack next to the defenders it will meet; the frame turns red when yours is the weaker side
-      const foe = tgt.owner !== 'tide', dk = unitKind(tgt), def = tgt.troops + (tgt.out || 0);
-      const mine = total * powerOf(kind) * lvMul(S, 'tide', kind), theirs = def * powerOf(dk) * lvMul(S, tgt.owner, dk) * (tgt.boss ? S.L.boss.hp : 1);
+      const foe = tgt.owner !== 'tide', dk = unitKind(tgt), def = tgt.troops + guestN(tgt) + (tgt.out || 0);
+      const mine = total * powerOf(kind) * lvMul(S, 'tide', kind), theirs = (garrisonPower(S, tgt) + (tgt.out || 0) * powerOf(dk)) * lvMul(S, tgt.owner, dk) * (tgt.boss ? S.L.boss.hp : 1);
       const weak = foe && mine < theirs, t1 = String(total), t2 = String(def);
       const tl = toWorldFlat(0, TOP + 20), br = toWorldFlat(VW, VH);
       g.font = `20px ${FONT}`; const w1 = g.measureText(t1).width, w2 = g.measureText(t2).width;
@@ -4728,6 +4755,7 @@ function startLevel(k) {
   Stats.log('game_start', { stage: S.L.n, attempt: progress.tries[k], lv: progress.lv || {}, trophies: progress.trophies });
   tut = null; tutStart();
   if (S.L.boss) setTimeout(() => toast(`<b>${S.L.boss.name}</b> (crown): her home is ${S.L.boss.hp}× as tough, holds ${S.L.boss.cap} and raises bugs faster.`, 5.5), 900);
+  if (S.L.n === 6 && !progress.tips.newbugs) { progress.tips.newbugs = 1; saveProgress(); setTimeout(() => toast('<b>New bugs at the Stream Bank!</b> Mosquito ponds, wasp nests and beehives. Their flyers cross water, and nests and hives give you special attacks.', 7), 1800); }
   if (S.map.hasTerr && !progress.tips.terrain) { progress.tips.terrain = 1; saveProgress(); setTimeout(() => toast('<b>Swamp, tall grass and rocky lands</b> slow your walking bugs. Flyers pass right over them.', 6), 2500); }
 }
 // The trophy road: ten lands. Reaching one is a gate (trophies never fall below it) and pays its reward.
