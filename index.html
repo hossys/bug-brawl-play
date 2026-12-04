@@ -2827,7 +2827,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v26';   // shown in Settings
+const BUILD = 'v26.1';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -4916,6 +4916,27 @@ window.claude?.hot?.snapshot?.(() => ({ progress }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
 window.__tw = { perf, get S() { return S; }, startLevel, toMenu, showResult, LEVELS, setPaused: v => paused = v, setAim, cam, zoomAt, clampCam };
+
+// v26.1 public site only: a home-screen app or the CDN can keep serving an old page for a while.
+// When version.json names a newer build, reload with a fresh address (never mid-battle, at most once per build).
+(() => {
+  if (!/\.github\.io$/.test(location.hostname)) return;
+  let busy = false;
+  const inBattle = () => mode === 'play' && S && !S.over;
+  const check = () => {
+    if (busy || inBattle()) return; busy = true;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+      busy = false;
+      if (!v || !v.build || v.build === BUILD || inBattle()) return;
+      let tried = ''; try { tried = sessionStorage.getItem('bb_upd') || ''; } catch (e) {}
+      if (tried === v.build) return;
+      try { sessionStorage.setItem('bb_upd', v.build); } catch (e) {}
+      location.replace(location.pathname + '?v=' + encodeURIComponent(v.build));
+    }).catch(() => { busy = false; });
+  };
+  check();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
 
 </script>
 </body>
