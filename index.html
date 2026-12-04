@@ -1282,16 +1282,16 @@ const LEVELS = [
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
   { n: 4, seed: 4409, regions: 15, enemies: ['ember', 'sol'], ai: 'normal', par: 200, playerStart: 10, enemyStart: 10, enemyStarts: { ember: 10, sol: 9 }, neutral: [4, 9], channels: .4, fair: true,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
-  { n: 5, seed: 5507, regions: 17, enemies: ['ember', 'sol', 'violet'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 18, par: 260, playerStart: 24, enemyStart: 6, enemyStarts: { ember: 4, sol: 4 }, neutral: [3, 7], channels: .4,
+  { n: 5, seed: 5507, regions: 17, enemies: ['ember', 'sol', 'violet'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 24, par: 260, playerStart: 28, enemyStart: 6, enemyStarts: { ember: 4, sol: 4 }, neutral: [3, 7], channels: .4,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
   // ---- Land 2: Stream Bank (v24). More water, more bridges, more mosquito ponds; stage 10 is the Red Queen. ----
-  { n: 6, land: 2, seed: 6808, regions: 13, enemies: ['violet'], ai: 'normal', par: 170, playerStart: 12, enemyStart: 12, neutral: [3, 9], channels: .55,
+  { n: 6, land: 2, seed: 6808, regions: 13, enemies: ['violet'], ai: 'normal', par: 170, playerStart: 12, enemyStart: 14, neutral: [3, 9], channels: .55,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'pond', 'hive'] },
   { n: 7, land: 2, seed: 7303, regions: 15, enemies: ['ember', 'violet'], ai: 'normal', par: 190, playerStart: 12, enemyStart: 13, neutral: [4, 9], channels: .55, fair: true,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'pond'] },
-  { n: 8, land: 2, seed: 8404, regions: 15, enemies: ['sol', 'violet'], teams: { sol: 'A', violet: 'A' }, ai: 'normal', aiDelay: 8, par: 220, playerStart: 16, enemyStart: 12, neutral: [4, 10], channels: .6,
+  { n: 8, land: 2, seed: 8404, regions: 15, enemies: ['sol', 'violet'], teams: { sol: 'A', violet: 'A' }, ai: 'normal', aiDelay: 16, par: 220, playerStart: 18, enemyStart: 9, neutral: [4, 10], channels: .6,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'hive', 'wasp', 'pond'] },
-  { n: 9, land: 2, seed: 9808, regions: 17, enemies: ['ember', 'sol', 'violet'], ai: 'hard', par: 260, playerStart: 14, enemyStart: 9, neutral: [4, 10], channels: .6, fair: true,
+  { n: 9, land: 2, seed: 9808, regions: 17, enemies: ['ember', 'sol', 'violet'], ai: 'hard', par: 260, playerStart: 14, enemyStart: 10, neutral: [4, 10], channels: .6, fair: true,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive', 'pond'] },
   { n: 10, land: 2, seed: 10202, regions: 17, enemies: ['ember', 'sol'], teams: { ember: 'A', sol: 'A' }, ai: 'normal', aiDelay: 6, par: 300, playerStart: 20, enemyStart: 8,
     boss: { owner: 'ember', name: 'Red Queen', troops: 50, hp: 2.5, prod: .55, cap: 70 }, neutral: [4, 10], channels: .55,
@@ -1800,7 +1800,7 @@ const unitOf = r => UNITS[unitKind(r)];
 const lvMul = (S, owner, kind) => { const t = S.lv && S.lv[owner]; return 1 + LEVEL_STEP * (((t && t[kind]) || 1) - 1); };
 const hpOf = (S, r) => unitOf(r).hp * lvMul(S, r.owner, unitKind(r)) * (r.boss ? S.L.boss.hp : 1);
 // v31 guests: bugs sent into one of your colonies of another kind stay themselves inside it; they defend it,
-// leave first when you send from there, and are lost with it. r.guests = { kind: count }.
+// leave first when you send from there, and are lost with it. r.guests = { kind: count }. Attackers that take a home still move in as its own bugs.
 const guestN = r => { let n = 0; for (const k in r.guests) n += r.guests[k]; return n; };
 const GUEST_ORDER = ['beetle', 'termite', 'ant', 'wasp', 'mosquito', 'bee'];
 function addGuest(r, kind, n) { r.guests[kind] = (r.guests[kind] || 0) + n; r.bump = Math.max(r.bump, .5); }
@@ -1846,7 +1846,7 @@ function sendTroops(S, from, to, owner) {
   const go = (kind, m) => {
     const U = UNITS[kind], path = routeOf(S, from, to, !!U.air); if (!path || m < 1) return 0;
     const iv = U.air ? AIR_GAP : U.gap / U.speed;
-    S.streams.push({ owner, from, to, left: m, kind, k: 0, t: iv, iv, path });
+    S.streams.push({ owner, from, to, left: m, kind, k: 0, t: iv, iv, path, reinf: b.owner === owner });   // sent to your own colony on purpose: they stay guests there
     S.events.push({ type: 'send', owner, from, to, n: m, kind });
     return m;
   };
@@ -1867,7 +1867,7 @@ function makeUnit(S, owner, kind, x, y) {
 function spawnMarcher(S, st, lane) {
   const p = st.path.pts;
   const u = makeUnit(S, st.owner, st.kind, p[0][0], p[0][1]);
-  Object.assign(u, { to: st.to, path: st.path, s: u.air ? 8 : 16, seg: 0, lane, side: 1, blocked: false });
+  Object.assign(u, { to: st.to, path: st.path, s: u.air ? 8 : 16, seg: 0, lane, side: 1, blocked: false, reinf: !!st.reinf });
   placeMarch(u, S);
   u.ang = Math.atan2(u.diry, u.dirx);
   S.units.push(u);
@@ -1898,7 +1898,7 @@ function reinforce(S, r, hp) {
 function capture(S, r, u) {
   const prev = r.owner;
   r.owner = u.owner; r.troops = 0; r.pool = 0; r.dmg = 0; r.acc = 0; r.decay = 0; r.flash = 1; r.bump = 1; r.sallyT = 0; r.guests = {};
-  if (u.kind === unitKind(r)) reinforce(S, r, u.hp); else addGuest(r, u.kind, 1);
+  reinforce(S, r, u.hp);   // taking a home: the attackers move in as its own bugs
   if (prev === 'tide') { S.playerLost = true; S.lostN++; }
   if (r.boss) { r.boss = false; S.events.push({ type: 'queen', i: r.i, owner: u.owner }); }
   S.events.push({ type: 'capture', i: r.i, prev, owner: u.owner, kind: u.kind });
@@ -1936,12 +1936,13 @@ function update(S, dt) {
     r.siege = Math.max(0, (r.siege || 0) - dt);
     if (r.owner === 'neutral' || r.siege > 0) continue;   // a besieged colony cannot raise bugs
     const T = TYPES[r.type], period = r.boss ? T.period * S.L.boss.prod : T.period, cap = r.boss ? S.L.boss.cap : T.cap;
-    if (r.troops < cap) {
+    const tot = r.troops + guestN(r);   // guests count towards the cap and drift away first when it is full
+    if (tot < cap) {
       r.decay = 0; r.acc += dt;
       if (r.acc >= period) { r.acc -= period; r.troops++; }
     } else {
       r.acc = 0;
-      if (r.troops > cap) { r.decay += dt; if (r.decay >= DECAY_PERIOD) { r.decay = 0; r.troops--; } }
+      if (tot > cap) { r.decay += dt; if (r.decay >= DECAY_PERIOD) { r.decay = 0; const gk = GUEST_ORDER.slice().reverse().find(k => r.guests[k]); if (gk) { if (!--r.guests[gk]) delete r.guests[gk]; } else r.troops--; } }
     }
   }
   for (const f of S.factions) {
@@ -2061,7 +2062,7 @@ function act(S, u, dt) {
   const r = S.regions[u.to], dd = Math.hypot(u.x - r.x, u.y - r.y), near = 22 + (u.air ? 8 * Math.sqrt(r.crowdA || 0) : 6.5 * Math.sqrt(r.crowd || 0));
   if (dd > (u.atDoor ? near + 14 : near)) { if (!step(S, u, r.x, r.y + 4, dt) && dd < near + 14) u.atDoor = true; return; }
   u.atDoor = true;
-  if (!hostile(S, u.owner, r.owner)) { if (u.owner === r.owner && u.kind !== unitKind(r)) addGuest(r, u.kind, 1); else reinforce(S, r, u.hp); u.dead = true; return; }
+  if (!hostile(S, u.owner, r.owner)) { if (u.reinf && u.owner === r.owner && u.kind !== unitKind(r)) addGuest(r, u.kind, 1); else reinforce(S, r, u.hp); u.dead = true; return; }
   // You only have to beat the defenders your bugs can fight: ants cannot hold off flyers, flyers can't be stopped by ants.
   if (r.troops <= 0 && !guestN(r) && (canHit(u.kind, { air: true }) ? r.out : r.outG) === 0) { capture(S, r, u); u.dead = true; return; }
   if (u.cd <= 0) {
@@ -2347,7 +2348,7 @@ function aiTick(S, f, P) {
   if (P.defend) {
     for (const r of mine) {
       if (incE[r.i] > power(r) + incF[r.i]) {
-        const helper = mine.filter(s => s !== r && s.troops >= 5).sort((a, b) => travelLen(S, a.i, r.i) - travelLen(S, b.i, r.i))[0];
+        const helper = mine.filter(s => s !== r && s.troops + guestN(s) >= 5).sort((a, b) => travelLen(S, a.i, r.i) - travelLen(S, b.i, r.i))[0];
         if (helper) { sendTroops(S, helper.i, r.i, f); return; }
       }
     }
@@ -2356,7 +2357,7 @@ function aiTick(S, f, P) {
   for (const t of R) {
     if (t.owner === f || (t.owner !== 'neutral' && !H(t.owner))) continue;
     const T = TYPES[t.type], pk = powerOf(unitKind(t));
-    const srcs = mine.filter(s => s.troops >= 3).sort((a, b) => travelLen(S, a.i, t.i) - travelLen(S, b.i, t.i)).slice(0, P.maxSources);
+    const srcs = mine.filter(s => s.troops + guestN(s) >= 3).sort((a, b) => travelLen(S, a.i, t.i) - travelLen(S, b.i, t.i)).slice(0, P.maxSources);
     if (!srcs.length) continue;
     const travel = travelLen(S, srcs[0].i, t.i) / 70;
     let need = power(t) * 1.25 + 3 + P.margin * 3;
@@ -2370,7 +2371,7 @@ function aiTick(S, f, P) {
     need -= incF[t.i];
     if (need <= 0) continue;
     let sum = 0, rate = 0; const use = [];
-    for (const s of srcs) { if (sum >= need) break; const k = unitKind(s); sum += Math.ceil((s.troops + guestN(s)) / 2) * powerOf(k); rate += .5 * powerOf(k) / TYPES[s.type].period; use.push(s); }
+    for (const s of srcs) { if (sum >= need) break; const k = unitKind(s); sum += garrisonPower(S, s) / 2; rate += .5 * powerOf(k) / TYPES[s.type].period; use.push(s); }
     const special = t.type === 'wasp' || t.type === 'hive' || t.type === 'pond';
     const vsPlayer = P.playerBias * (allied ? 1.15 : 1);
     const value = (t.owner === 'neutral' ? 1 : t.owner === 'tide' ? vsPlayer : P.rivalry) * (t.type === 'anthill' ? 1.15 : special && P.abilities ? 1.25 : 1);
@@ -2388,7 +2389,7 @@ function aiTick(S, f, P) {
   if (!targets.length || mine.length < 2) return;
   const gapTo = r => Math.min(...targets.map(t => D(r, t)));
   const front = mine.slice().sort((a, b) => gapTo(a) - gapTo(b))[0];
-  const full = mine.filter(r => r !== front && r.troops >= TYPES[r.type].cap * .9).sort((a, b) => b.troops - a.troops)[0];
+  const full = mine.filter(r => r !== front && r.troops + guestN(r) >= TYPES[r.type].cap * .9).sort((a, b) => b.troops + guestN(b) - a.troops - guestN(a))[0];
   if (full) sendTroops(S, full.i, front.i, f);
 }
 
@@ -2956,7 +2957,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v31';   // shown in Settings
+const BUILD = 'v31.1';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
