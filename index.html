@@ -933,6 +933,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .sg-stars .rs-star{width:56px}
 .sg-stars .rs-star:nth-of-type(2){width:74px}
 .land.garden .land-hem{top:auto;bottom:0;transform:scaleY(-1);background-position:center bottom}
+.land.land2.shut::after{background:rgba(230,242,255,.32);backdrop-filter:blur(1.2px) saturate(.75);-webkit-backdrop-filter:blur(1.2px) saturate(.75)}
 </style>
 </head>
 <body>
@@ -2828,7 +2829,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v26.2';   // shown in Settings
+const BUILD = 'v26.3';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
