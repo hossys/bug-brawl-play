@@ -718,17 +718,19 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .rs-star:nth-of-type(2){width:84px;margin-bottom:10px}
 .rs-star:not(.on){animation:none;opacity:.9}
 .rs-ring{position:absolute;left:50%;top:50%;width:170px;height:185px;margin:-98px 0 0 -85px;z-index:0;background:var(--u_sring) center/contain no-repeat;
-  animation:spin 9s linear infinite;opacity:.95}
+  animation:spin 9s linear infinite;opacity:.95;display:none}
 .rs-crit{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;text-align:left}
 .rs-crit li{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;line-height:1.15;background:rgba(150,40,30,.08);border-radius:12px;padding:5px 10px 5px 6px}
 .rs-crit li img{flex:none;width:28px;height:auto;filter:grayscale(1) brightness(1.15);opacity:.45}
 .rs-crit li.ok img{filter:drop-shadow(0 2px 1px rgba(30,60,0,.3));opacity:1}
 .rs-crit li span{flex:1}
 .rs-crit li em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.75;font-size:13px}
-.rs-rew{display:flex;justify-content:center;gap:7px;margin-bottom:16px}
+.rs-rew{display:flex;justify-content:center;gap:12px;margin-bottom:16px;padding-left:6px}
 .rs-pill{position:relative;flex:1;max-width:96px;aspect-ratio:300/147;background:var(--u_pill) center/100% 100% no-repeat}
-.rs-pill .ui-ico{position:absolute;left:5%;top:50%;width:31%;height:auto;transform:translateY(-52%)}
-.rs-pill b{position:absolute;left:42%;right:6%;top:50%;transform:translateY(-54%);text-align:center;font-family:var(--font-display);font-weight:400;
+.rs-pill::before{content:'';position:absolute;left:-6%;top:50%;width:54%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;z-index:1;
+  background:radial-gradient(circle at 50% 38%,#fff8e4 0 52%,#f3dcae 70%,#e8c98e 74%);box-shadow:inset 0 0 0 3px #f6c94e,inset 0 0 0 5px #b8731c,0 2px 3px rgba(60,20,0,.35)}
+.rs-pill .ui-ico{position:absolute;z-index:2;left:21%;top:50%;width:34%;height:auto;aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgba(60,20,0,.3))}
+.rs-pill b{position:absolute;left:48%;right:6%;top:50%;transform:translateY(-54%);text-align:center;font-family:var(--font-display);font-weight:400;
   font-size:17px;color:#fff;-webkit-text-stroke:1.5px #0d1d4a;paint-order:stroke fill;white-space:nowrap}
 .rs-btns{display:flex;gap:10px}
 .rs-btn{flex:1;min-width:0;aspect-ratio:460/197;border:0;padding:0 5% 2%;background:var(--u_btn_green) center/100% 100% no-repeat;font-family:var(--font-display);
@@ -2961,7 +2963,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v33';   // shown in Settings
+const BUILD = 'v33.1';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
