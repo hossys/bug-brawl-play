@@ -932,6 +932,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .sg-stars{height:78px;margin:0 0 8px}
 .sg-stars .rs-star{width:56px}
 .sg-stars .rs-star:nth-of-type(2){width:74px}
+.land.garden .land-hem{top:auto;bottom:0;transform:scaleY(-1);background-position:center bottom}
 </style>
 </head>
 <body>
@@ -2827,7 +2828,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v26.1';   // shown in Settings
+const BUILD = 'v26.2';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -4349,7 +4350,9 @@ function renderJourney() {
   }
   // Stream Bank: one painting (stream, bridge, five stone clearings), like the garden below it
   html += `<div class="land land2${open2 ? ' open' : ' shut'}" style="top:${s0}px;height:${H2}px"><i class="land-art" style="width:${W}px;height:${H2}px;left:50%;margin-left:${-W / 2}px"></i></div>`;
-  html += `<div class="land open garden" style="top:${g0}px;height:${H0 + botPad}px"><i class="land-art" style="width:${W}px;height:${H0}px;left:50%;margin-left:${-W / 2}px"></i></div>`;
+  html += `<div class="land open garden" style="top:${g0}px;height:${H0 + botPad}px"><i class="land-art" style="width:${W}px;height:${H0}px;left:50%;margin-left:${-W / 2}px"></i>` +
+    // the strip under the painting (behind the bottom bar) mirrors its last rows, so no flat green band shows
+    `<i class="land-art land-hem" style="width:${W}px;height:${botPad}px;left:50%;margin-left:${-W / 2}px;background-size:${W}px ${H0}px"></i></div>`;
   html += `<div class="cloud-edge" style="top:${g0 - 70}px"></div><div class="cloud-edge" style="top:${s0 - 70}px"></div>`;
   if (!open2) html += `<div class="j-sign sk sk-card l2-lock" style="left:${W / 2}px;top:${s0 + H2 * .5}px">${ICON.lock}<b>Stream Bank</b><span class="gate">Win level 5</span></div>`;
   // endless war: one stop above Stream Bank, always the next stage
