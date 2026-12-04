@@ -998,10 +998,15 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #menu .avatar canvas{border-radius:50%}
 .prof-pics button{background:#f3dcb0;overflow:hidden}
 .avatar.big::before{background:#f3dcb0}
+/* v29 warm sunlight from the top left and a soft vignette over the battlefield */
+#fieldLight{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse 70% 45% at 8% 4%,rgba(255,214,140,.30),rgba(255,214,140,0) 70%),radial-gradient(ellipse 85% 75% at 50% 50%,rgba(0,0,0,0) 62%,rgba(0,22,34,.38) 100%)}
+#fieldLight[hidden]{display:none}
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Battlefield"></canvas>
+<div id="fieldLight" aria-hidden="true" hidden></div>
 <div id="safe"></div><div id="vhProbe"></div>
 
 <div id="hud" hidden>
@@ -2913,7 +2918,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v28.4';   // shown in Settings
+const BUILD = 'v29';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3124,7 +3129,7 @@ function regionBox(r) {
   if (!r.box) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const l of S.map.regions[r.i].loops) for (const [x, y] of l) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-    r.box = [x0 - 40, y0 - 40, x1 + 40, y1 + 46 + Math.max(CLIFF, 26)];
+    r.box = [x0 - 46, y0 - 46, x1 + 50, y1 + 60 + Math.max(CLIFF, 34)];
   }
   return r.box;
 }
@@ -3341,7 +3346,7 @@ function drawHomeArt(g, type, owner) {
   const { W, H, bf } = homeArtBox(type);
   if (bf) {
     const h = BFH[type];
-    g.fillStyle = 'rgba(40,20,5,.30)'; g.beginPath(); g.ellipse(2, HOME_BASE - 3, W * .4, W * .12, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(40,20,5,.38)'; g.beginPath(); g.ellipse(3, HOME_BASE - 2, W * .44, W * .14, 0, 0, 7); g.fill();
     g.drawImage(h.b, -W / 2, HOME_BASE - H, W, H);
     g.drawImage(flagCloth(type, owner), -W / 2, HOME_BASE - H, W, H);
     return;
@@ -3518,7 +3523,7 @@ function renderStatic(G, m, box) {
 // by ~2.5 cells), a tall soil cliff under it, owned islands grow grass in their owner's colour with a bright rim,
 // and a plank bridge sits wherever a marching route steps from one island to the next. Drawing only: the rules,
 // routes and hit tests still use the full territories.
-const CL28 = 26, ISL_ER = 12, ISL_GROW = 4, ISL_HOME = 12;
+const CL28 = 34, ISL_ER = 12, ISL_GROW = 4, ISL_HOME = 12;
 function ensureIslands(G) {
   const M = G.map; if (M.isl) return M.isl;
   // an "opening": erode deep, then grow back part of the way, so corners come out round like pebbles
@@ -3544,7 +3549,18 @@ function ensureIslands(G) {
     }
   }
   const area = l => { let A = 0; for (let k = 0; k < l.length; k++) { const p = l[k], q = l[(k + 1) % l.length]; A += p[0] * q[1] - q[0] * p[1]; } return Math.abs(A / 2); };
-  const loopsOf = v => marchLoops((a, b) => (a >= 0 && b >= 0 && a < GW && b < GH && eid[b * GW + a] === v) ? 1 : 0).filter(l => area(l) > 900).map(l => chaikin(l, 3));   // no crumbs
+  // v29 organic edges: push the outline in and out along its normal with smooth noise, so islands get soft lobes
+  const hsh = (i, j) => { let h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = hsh(i, j), b = hsh(i + 1, j), c = hsh(i, j + 1), d = hsh(i + 1, j + 1); return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * 2 - 1; };
+  const wob = l => l.map((p, k) => { const a = l[(k + l.length - 1) % l.length], b = l[(k + 1) % l.length]; let nx = b[1] - a[1], ny = a[0] - b[0]; const L = Math.hypot(nx, ny) || 1;
+    const w = 6 * (vn(p[0] / 42, p[1] / 42) * .75 + vn(p[0] / 14 + 7, p[1] / 14 + 3) * .25); return [p[0] + nx / L * w, p[1] + ny / L * w]; });
+  const simp = (l, tol) => {   // Douglas-Peucker on a closed loop, so the rounding below acts on long sides
+    const rec = (a, b, out) => { let dm = 0, im = -1; const [x0, y0] = l[a], [x1, y1] = l[b], L = Math.hypot(x1 - x0, y1 - y0) || 1;
+      for (let k = a + 1; k < b; k++) { const d = Math.abs((x1 - x0) * (y0 - l[k][1]) - (x0 - l[k][0]) * (y1 - y0)) / L; if (d > dm) { dm = d; im = k; } }
+      if (dm > tol) { rec(a, im, out); rec(im, b, out); } else out.push(l[a]); };
+    const h = Math.floor(l.length / 2), out = []; rec(0, h, out); rec(h, l.length - 1, out); out.push(l[l.length - 1]); return out.length >= 4 ? out : l; };
+  const loopsOf = v => marchLoops((a, b) => (a >= 0 && b >= 0 && a < GW && b < GH && eid[b * GW + a] === v) ? 1 : 0).filter(l => area(l) > 900).map(l => chaikin(wob(chaikin(simp(l, 5), 2)), 3));   // no crumbs
   const isl = { path: M.regions.map((r, i) => loopsToPath(loopsOf(i))), bridges: [] };
   const sl = loopsOf(-2); isl.sand = sl.length ? loopsToPath(sl) : null;
   // bridges: where any ground route crosses straight from one territory into another
@@ -3582,6 +3598,15 @@ function ensureIslands(G) {
     const L = Math.hypot(q.dx, q.dy) || 1, ux = q.dx / L, uy = q.dy / L, h = 24;
     isl.bridges.push({ x0: cx - ux * h, y0: cy - uy * h, x1: cx + ux * h, y1: cy + uy * h });
   }
+  // lily pads and stones in the shallows a little off the shores
+  const rnd = mulberry32(((M.regions[0].x * 73856093) ^ (M.regions[0].y * 19349663)) | 0), wdec = [];
+  const waterAround = (x, y, r) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const v = at(x + a * CELL, y + b * CELL); if (v !== -1) return false; } return true; };
+  for (let y = 40; y < GH * CELL - 40; y += 34) for (let x = 30; x < GW * CELL - 30; x += 34) {
+    const px = x + (rnd() - .5) * 26, py = y + (rnd() - .5) * 26;
+    if (!waterAround(px, py, 4) || waterAround(px, py, 9) || rnd() > .32) continue;
+    wdec.push({ x: px, y: py, k: rnd() < .62 ? 14 : rnd() < .6 ? 4 : 5, s: .7 + rnd() * .5, a: (rnd() - .5) * 1.2 });
+  }
+  isl.wdec = wdec;
   return M.isl = isl;
 }
 const SOIL = ['#4a2a12', '#5a3418', '#6b3f1d', '#7c4a23', '#8d562a', '#9c6232', '#a86a37', '#b2733c'];
@@ -3589,28 +3614,41 @@ function renderStatic28(G, m, box, patterns) {
   decorK = upright();
   const g = m.g, W = m.cv.width, H = m.cv.height, worldTf = g => g.setTransform(m.s, 0, 0, m.s, m.mx * m.s, m.my * m.s);
   const isl = ensureIslands(G);
-  if (!patterns.w28) patterns.w28 = texPattern(g, TEX.bf.water, m, 230);
-  g.fillStyle = patterns.w28; g.fillRect(0, 0, W, H);
-  const deep = g.createLinearGradient(0, 0, 0, H); deep.addColorStop(0, 'rgba(255,255,255,.04)'); deep.addColorStop(1, 'rgba(0,50,110,.18)');
-  g.fillStyle = deep; g.fillRect(0, 0, W, H);
+  // v29 water: a deep teal pond; the ripple tile only lends light and texture
+  const base = g.createLinearGradient(0, 0, 0, H); base.addColorStop(0, '#2b86a3'); base.addColorStop(.55, '#22708f'); base.addColorStop(1, '#1a5a78');
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  if (!patterns.w28) patterns.w28 = texPattern(g, TEX.bf.water, m, 260);
+  g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .9; g.fillStyle = patterns.w28; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = .16; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   worldTf(g);
   const near = r => { const q = regionBox(r); return q[0] < box[2] && q[2] > box[0] && q[1] < box[3] && q[3] > box[1]; };
   const R = box ? G.regions.filter(near) : G.regions, paths = R.map(r => isl.path[r.i]); if (isl.sand) paths.push(isl.sand);
+  const inBox = (x, y, pad) => !box || (x > box[0] - pad && x < box[2] + pad && y > box[1] - pad && y < box[3] + pad);
   g.lineJoin = 'round'; g.lineCap = 'round';
-  // shadow on the water and surf around each island's foot
-  g.save(); g.translate(6, CL28 + 6); g.fillStyle = 'rgba(0,40,70,.28)'; for (const p of paths) g.fill(p, 'evenodd'); g.restore();
-  g.save(); g.translate(0, CL28); g.strokeStyle = 'rgba(200,245,255,.35)'; g.lineWidth = 16; for (const p of paths) g.stroke(p);
-  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3.5; for (const p of paths) g.stroke(p); g.restore();
-  // the soil cliff, darker towards the water
-  const soil = TEX.bfSoil && TEX.bfSoil.naturalWidth ? (patterns.soil28 || (patterns.soil28 = (() => { const p = g.createPattern(TEX.bfSoil, 'repeat'), k = 30 / TEX.bfSoil.naturalHeight; p.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0])); return p; })())) : null;
-  for (let k = 0; k < SOIL.length; k++) {
-    g.save(); g.translate(0, CL28 * (1 - k / SOIL.length));
-    if (soil) { g.fillStyle = soil; for (const p of paths) g.fill(p, 'evenodd'); g.fillStyle = `rgba(30,14,4,${(.55 * (1 - k / SOIL.length)).toFixed(3)})`; }
-    else g.fillStyle = SOIL[k];
+  // pads and stones in the shallows
+  if (TEX.bfDecor) for (const d of isl.wdec) if (inBox(d.x, d.y, 40)) {
+    const it = TEX.bfDecor[d.k]; if (!it.im.naturalWidth) continue;
+    const h = (d.k === 14 ? 15 : 13) * d.s, w = h * it.w / it.h;
+    g.save(); g.translate(d.x, d.y); if (d.k === 14) g.rotate(d.a);
+    ell(g, 2, h * .25, w * .48, h * .3, 'rgba(0,30,45,.25)'); g.drawImage(it.im, -w / 2, -h * .6, w, h); g.restore();
+  }
+  // each island's soft shadow on the water, then surf at its foot
+  g.save(); g.shadowColor = 'rgba(0,25,40,.55)'; g.shadowBlur = 22 * m.s; g.shadowOffsetX = 6 * m.s; g.shadowOffsetY = 10 * m.s;
+  g.translate(0, CL28); g.fillStyle = 'rgba(0,25,40,.45)'; for (const p of paths) g.fill(p, 'evenodd'); g.restore();
+  g.save(); g.translate(0, CL28 + 1); g.strokeStyle = 'rgba(190,240,250,.28)'; g.lineWidth = 14; for (const p of paths) g.stroke(p);
+  g.setLineDash([7, 9]); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; for (const p of paths) g.stroke(p); g.setLineDash([]); g.restore();
+  // the cliff: painted rock and soil, dark at the waterline, light under the lip
+  const soil = TEX.bfSoil && TEX.bfSoil.naturalWidth ? (patterns.soil28 || (patterns.soil28 = (() => { const p = g.createPattern(TEX.bfSoil, 'repeat'), k = 40 / TEX.bfSoil.naturalHeight; p.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0])); return p; })())) : null;
+  const N = 9;
+  for (let k = 0; k < N; k++) {
+    const f = 1 - k / N;
+    g.save(); g.translate(0, CL28 * f);
+    if (soil) { g.fillStyle = soil; for (const p of paths) g.fill(p, 'evenodd'); g.fillStyle = `rgba(52,24,6,${(.28 + .5 * f * f).toFixed(3)})`; }
+    else g.fillStyle = SOIL[Math.min(SOIL.length - 1, Math.floor((1 - f) * SOIL.length))];
     for (const p of paths) g.fill(p, 'evenodd');
     g.restore();
   }
-  // tops: wild ground is pale sand; an owner's island turns to grass washed with its colour
+  // tops
   if (!patterns.s28) patterns.s28 = texPattern(g, TEX.bf.sand, m, 150 * SC);
   if (!patterns.g28) patterns.g28 = texPattern(g, TEX.bf.grass, m, 110 * SC);
   const top = (path, r) => {
@@ -3619,29 +3657,42 @@ function renderStatic28(G, m, box, patterns) {
     let tex = own ? patterns.g28 : patterns.s28, sand = !own;
     const T28 = r && r.terr && TEX.terr28 && TEX.terr28[r.terr] && TEX.terr28[r.terr].naturalWidth ? TEX.terr28[r.terr] : null;
     if (T28) { const key = 'T_' + r.terr; if (!patterns[key]) patterns[key] = texPattern(g, T28, m, { grass: 115, rocks: 150, swamp: 135 }[r.terr] * SC); tex = patterns[key]; sand = false; }
-    else if (r && r.terr && TEX.terr[r.terr] && TEX.terr[r.terr].naturalWidth) { const key = 't_' + r.terr; if (!patterns[key]) patterns[key] = texPattern(g, TEX.terr[r.terr], m, 96 * SC); tex = patterns[key]; sand = false; }
     g.fillStyle = tex; g.fillRect(0, 0, W, H);
-    if (sand) { g.globalCompositeOperation = 'saturation'; g.globalAlpha = .45; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'screen'; g.globalAlpha = .22; g.fillStyle = '#fff1d6'; g.fillRect(0, 0, W, H); }
+    if (sand) { g.globalCompositeOperation = 'saturation'; g.globalAlpha = .5; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'screen'; g.globalAlpha = .3; g.fillStyle = '#fff0d2'; g.fillRect(0, 0, W, H); }
     if (own) { const F = FACTIONS[r.owner];
-      g.globalCompositeOperation = 'color'; g.globalAlpha = r.terr ? .45 : .7; g.fillStyle = F.color; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .4; g.fillRect(0, 0, W, H); }
+      g.globalCompositeOperation = 'color'; g.globalAlpha = r.terr ? .45 : .68; g.fillStyle = F.color; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .45; g.fillRect(0, 0, W, H); }
     g.restore(); worldTf(g);
+    // a gently domed top: darker towards the edge, brighter along the sunlit far rim
+    g.save(); g.clip(path, 'evenodd');
+    g.strokeStyle = 'rgba(70,40,10,.16)'; g.lineWidth = 26; g.stroke(path);
+    g.strokeStyle = 'rgba(70,40,10,.14)'; g.lineWidth = 10; g.stroke(path);
+    g.translate(0, 3); g.strokeStyle = 'rgba(255,250,228,.5)'; g.lineWidth = 3; g.stroke(path);
+    g.restore();
   };
   for (const r of R) top(isl.path[r.i], r);
   if (isl.sand) top(isl.sand, null);
-  // a sunlit lip, then the owner's rim glowing both ways over the edge
-  for (const r of R) {
-    const p = isl.path[r.i];
-    g.save(); g.clip(p, 'evenodd'); g.translate(0, 2.5); g.strokeStyle = 'rgba(255,248,225,.6)'; g.lineWidth = 4; g.stroke(p);
-    g.translate(0, -5); g.strokeStyle = 'rgba(60,30,8,.25)'; g.lineWidth = 6; g.stroke(p); g.restore();
-    if (r.owner !== 'neutral') {
-      const F = FACTIONS[r.owner];
-      g.save(); g.shadowColor = F.color; g.shadowBlur = 16 * m.s; g.strokeStyle = F.light; g.lineWidth = 4.5; g.stroke(p); g.stroke(p);
-      g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.6; g.stroke(p); g.restore();
-    }
+  // moss and grass hanging over every cliff lip
+  if (!patterns.moss) { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d');
+    q.fillStyle = '#5f9a1e'; q.fillRect(0, 0, 64, 64); for (let k = 0; k < 120; k++) { q.fillStyle = ['#7cbc2a', '#4f8a18', '#93cf3a', '#3f7612'][k % 4]; q.beginPath(); q.arc(Math.random() * 64, Math.random() * 64, 2 + Math.random() * 3, 0, 7); q.fill(); }
+    patterns.moss = g.createPattern(c, 'repeat'); }
+  const outside = new Path2D(); outside.rect(-4000, -4000, 9000, 9000);
+  for (const p of paths) {
+    const clip = new Path2D(outside); clip.addPath(p);
+    g.save(); g.clip(clip, 'evenodd'); g.translate(0, 2.5);
+    g.strokeStyle = 'rgba(30,50,5,.35)'; g.lineWidth = 12; g.setLineDash([9, 6, 4, 5]); g.stroke(p);
+    g.strokeStyle = patterns.moss; g.lineWidth = 10; g.stroke(p); g.setLineDash([]);
+    g.lineWidth = 6; g.stroke(p);
+    g.restore();
   }
-  const inBox = (x, y, pad) => !box || (x > box[0] - pad && x < box[2] + pad && y > box[1] - pad && y < box[3] + pad);
+  // the owner's neon rim, glowing on both sides of the lip
+  for (const r of R) if (r.owner !== 'neutral') {
+    const p = isl.path[r.i], F = FACTIONS[r.owner];
+    g.save(); g.clip(p, 'evenodd'); g.globalAlpha = .4; g.strokeStyle = F.color; g.lineWidth = 22; g.stroke(p); g.restore();
+    g.save(); g.shadowColor = F.color; g.shadowBlur = 16 * m.s; g.strokeStyle = F.light; g.lineWidth = 4; g.stroke(p); g.stroke(p);
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.6; g.stroke(p); g.restore();
+  }
   for (const b of G.map.bridges.concat(isl.bridges)) if (inBox(b.x0, b.y0, 140) || inBox(b.x1, b.y1, 140)) drawBridge(g, b);
   for (const d of G.map.decor.slice().sort((a, b) => a.y - b.y)) if (inBox(d.x, d.y, 60)) drawDecor(g, d);
 }
@@ -4554,7 +4605,7 @@ function startLevel(k) {
   for (const f of LV.enemies) lv[f] = Object.fromEntries(BUG_KINDS.map(b => [b, landLv]));
   S = newGame(LV, { lv }); fx = []; parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
   mode = 'play'; paused = false; setAim(null);
-  cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved(); Tilt.reset(progress.tilt === 1);
+  cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved(); Tilt.reset(progress.tilt === 1); $('fieldLight').hidden = false;
   show('menu', false); show('result', false); show('pause', false); show('hud', true);
   show('nav', false); show('journey', false); show('bugs', false); show('road', false); show('shop', false); show('daily', false);
   Snd.music('battle');
@@ -4600,7 +4651,7 @@ function setTab(t) {
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { Snd.init(); setTab(b.dataset.tab); });
 function toMenu() {
   mode = 'menu'; paused = false; resultTimer = 0; setAim(null);
-  cam.z = 1; cam.px = cam.py = 0; camMoved(); Tilt.apply();
+  cam.z = 1; cam.px = cam.py = 0; camMoved(); Tilt.apply(); $('fieldLight').hidden = true;
   show('hud', false); show('result', false); show('pause', false); show('abilities', false); show('nav', true);
   cv.classList.add('dim');
   $('hint').classList.add('gone'); $('toast').classList.add('gone'); $('abTip').classList.add('gone');
