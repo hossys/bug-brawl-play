@@ -2913,7 +2913,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v28.2';   // shown in Settings
+const BUILD = 'v28.3';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3150,6 +3150,10 @@ function zoomAt(sx, sy, z) {
 
 // v27 two-finger tilt: drag two fingers down together and the battlefield leans back like an arena seen from the stands;
 // drag them up and it lies flat again. The canvas gets a CSS projective transform; touches are mapped back through it.
+// v28.3 things that stand up (homes, flags, number tokens, plants) are stretched by 1/cos(tilt) about their foot,
+// so when the ground leans back they still stand upright instead of lying flat with it
+const upright = () => Tilt.t > .002 ? 1 / Math.cos(Tilt.t * Tilt.max * Math.PI / 180) : 1;
+let decorK = 1;
 const Tilt = {
   t: 0, goal: 0, held: false, max: 36, H: null, Hi: null,
   // plane point (canvas px) -> screen, for angle th about the island's near edge, then fitted into the play area
@@ -3190,7 +3194,11 @@ const Tilt = {
   },
   set(t) { t = Math.max(0, Math.min(1, t)); if (Math.abs(t - this.t) > 1e-4) { this.t = t; this.apply(); } },
   step(dt) {
-    if (this.held || Math.abs(this.goal - this.t) < 1e-3) { if (!this.held && this.t !== this.goal) this.set(this.goal); return; }
+    if (this.held || Math.abs(this.goal - this.t) < 1e-3) {
+      if (!this.held && this.t !== this.goal) this.set(this.goal);
+      if (!this.held && Math.abs(upright() - decorK) > .01) invalidate();   // plants in the ground layer stand up too
+      return;
+    }
     this.set(this.t + (this.goal - this.t) * (1 - Math.exp(-dt * (reduceMotion ? 60 : 9))));
   },
   release(dir) {
@@ -3509,7 +3517,7 @@ function renderStatic(G, m, box) {
 // by ~2.5 cells), a tall soil cliff under it, owned islands grow grass in their owner's colour with a bright rim,
 // and a plank bridge sits wherever a marching route steps from one island to the next. Drawing only: the rules,
 // routes and hit tests still use the full territories.
-const CL28 = 26, ISL_ER = 30, ISL_GROW = 9;
+const CL28 = 26, ISL_ER = 12, ISL_GROW = 4, ISL_HOME = 12;
 function ensureIslands(G) {
   const M = G.map; if (M.isl) return M.isl;
   // an "opening": erode deep, then grow back part of the way, so corners come out round like pebbles
@@ -3524,7 +3532,18 @@ function ensureIslands(G) {
     const me = er[j * GW + i]; if (me === -1) continue;
     for (const [di, dj] of grow) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < GW && b < GH && id[b * GW + a] === me) eid[b * GW + a] = me; }
   }
-  const loopsOf = v => marchLoops((a, b) => (a >= 0 && b >= 0 && a < GW && b < GH && eid[b * GW + a] === v) ? 1 : 0).map(l => chaikin(l, 3));
+  // the ground under a home always stays: everything near the home that is not right at the border
+  const thin = disk(2.1);
+  for (const r of M.regions) {
+    const ci = Math.floor(r.x / CELL), cj = Math.floor(r.y / CELL);
+    for (let dj = -ISL_HOME; dj <= ISL_HOME; dj++) for (let di = -ISL_HOME; di <= ISL_HOME; di++) {
+      if (di * di + dj * dj > ISL_HOME * ISL_HOME) continue;
+      const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= GW || j >= GH || id[j * GW + i] !== r.i) continue;
+      if (thin.every(([a, b]) => { const x = i + a, y = j + b; return x >= 0 && y >= 0 && x < GW && y < GH && id[y * GW + x] === r.i; })) eid[j * GW + i] = r.i;
+    }
+  }
+  const area = l => { let A = 0; for (let k = 0; k < l.length; k++) { const p = l[k], q = l[(k + 1) % l.length]; A += p[0] * q[1] - q[0] * p[1]; } return Math.abs(A / 2); };
+  const loopsOf = v => marchLoops((a, b) => (a >= 0 && b >= 0 && a < GW && b < GH && eid[b * GW + a] === v) ? 1 : 0).filter(l => area(l) > 900).map(l => chaikin(l, 3));   // no crumbs
   const isl = { path: M.regions.map((r, i) => loopsToPath(loopsOf(i))), bridges: [] };
   const sl = loopsOf(-2); isl.sand = sl.length ? loopsToPath(sl) : null;
   // bridges: where any ground route crosses straight from one territory into another
@@ -3566,6 +3585,7 @@ function ensureIslands(G) {
 }
 const SOIL = ['#4a2a12', '#5a3418', '#6b3f1d', '#7c4a23', '#8d562a', '#9c6232', '#a86a37', '#b2733c'];
 function renderStatic28(G, m, box, patterns) {
+  decorK = upright();
   const g = m.g, W = m.cv.width, H = m.cv.height, worldTf = g => g.setTransform(m.s, 0, 0, m.s, m.mx * m.s, m.my * m.s);
   const isl = ensureIslands(G);
   if (!patterns.w28) patterns.w28 = texPattern(g, TEX.bf.water, m, 230);
@@ -3659,7 +3679,7 @@ const DECOR28 = {
 };
 function decorPick(set, u) { const tot = set.reduce((t, q) => t + q[1], 0); let t = u * tot; for (const q of set) if ((t -= q[1]) < 0) return q; return set[0]; }
 function sticker28(g, q, x, y, sz) {
-  const it = TEX.bfDecor[q[0]], h = q[2] * sz, w = h * it.w / it.h;
+  const it = TEX.bfDecor[q[0]], w = q[2] * sz * it.w / it.h, h = q[2] * sz * decorK;
   if (!it.im.naturalWidth) return;
   ell(g, x + w * .05, y - h * .02, w * .42, h * .11, 'rgba(70,35,8,.22)');
   g.drawImage(it.im, x - w / 2, y - h * .94, w, h);
@@ -3746,9 +3766,10 @@ function drawCrown(g, r, t) {
   g.restore();
 }
 function drawBadge(g, r) {
-  if (r.boss) drawCrown(g, r, performance.now() / 1000);
+  const up = upright();
+  if (r.boss) { g.save(); g.translate(0, r.y + HOME_BASE); g.scale(1, up); g.translate(0, -(r.y + HOME_BASE)); drawCrown(g, r, performance.now() / 1000); g.restore(); }
   const F = FACTIONS[r.owner], bx = r.x + 27, by = r.y + 12, s = 1 + r.bump * .22;
-  g.save(); g.translate(bx, by); g.scale(s, s);
+  g.save(); g.translate(bx, by); g.scale(s, s * up);
   if (TEX.bf) {   // v28: a cream token in a ring of the owner's colour; the ring fills white as the next bug grows
     const own = r.owner !== 'neutral', T = TYPES[r.type], full = r.troops >= T.cap;
     ell(g, 1, 3, 20.5, 20.5, 'rgba(40,20,5,.35)');
@@ -4040,9 +4061,12 @@ function draw() {
   }
 
   // homes back to front; the beetle on its stump turns to aim
+  const up = upright();
   for (const r of R.slice().sort((a, b) => a.y - b.y)) {
+    if (up !== 1) { g.save(); g.translate(0, r.y + HOME_BASE); g.scale(1, up); g.translate(0, -(r.y + HOME_BASE)); }
     g.drawImage(homeSprite(r, S), r.x - HOME.ox, r.y - HOME.oy, HOME.w, HOME.h);
     homeOverlay(g, r, t);
+    if (up !== 1) g.restore();
   }
 
   for (const sh of S.shells) {
