@@ -2968,7 +2968,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v33.7';   // shown in Settings
+const BUILD = 'v33.8';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3091,8 +3091,20 @@ const Snd = {
       }
     }, 90);
   },
+  // v33.7 a frog's croak: a low buzzy saw through a throat-like band filter, pulsed fast, pitch sagging
+  croak(vol, delay, f0) {
+    const a = this.ac, t = a.currentTime + (delay || 0), d = .26, o = a.createOscillator(), bp = a.createBiquadFilter(), g = a.createGain(), am = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * .72, t + d);
+    bp.type = 'bandpass'; bp.frequency.value = 620; bp.Q.value = 2.2;
+    lfo.type = 'square'; lfo.frequency.value = 31; lg.gain.value = .5; am.gain.value = .5; lfo.connect(lg).connect(am.gain);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.setValueAtTime(vol, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(bp).connect(am).connect(g).connect(this.bus || a.destination);
+    o.start(t); lfo.start(t); o.stop(t + d + .02); lfo.stop(t + d + .02);
+  },
   play(kind) {
     try {
+      if (kind === 'croak' && this.ok(kind, 250)) this.croak(.3, 0, 140);
+      if (kind === 'croakSoft' && this.ok('croak', 250)) this.croak(.12, 0, 150);
       if (kind === 'coin' && this.ok(kind, 80)) { this.pluck(1568, .25, .12); this.pluck(2093, .35, .12, .07); }
       if (kind === 'send' && this.ok(kind, 90)) { this.noise(.14, .2, 1500); this.tone(420, .1, 'triangle', .07, 640); }
       if (kind === 'buzz' && this.ok(kind, 160)) { this.tone(190, .32, 'sawtooth', .035, 240); }
@@ -4417,15 +4429,19 @@ function drawShore(t) {
 }
 // v33.6 the near bank at the screen's foot (its grass carries on into the band below the page) and a frog on its flat rock
 const Frog = { next: 4, seq: null, start: 0, v: 0, box: null, im: null };
-function frogPlay(t, kind) {
-  Frog.v = Math.random() < .5 ? 0 : 1; Frog.start = t;
+function frogPlay(t, kind, loud) {
+  Frog.loud = !!loud; Frog.last = -1; Frog.v = Math.random() < .5 ? 0 : 1; Frog.start = t;
   Frog.seq = kind === 'blink' ? [[1, .16], [0, .22], [1, .13]]
     : [[2, .11], [3, .5], [2, .09], [0, .22], [2, .09], [3, .45], [2, .11]];
 }
 function frogFrame(t) {
   if (Frog.seq) {
     const e = t - Frog.start; let acc = 0;
-    for (const [f, d] of Frog.seq) { acc += d; if (e < acc) return f; }
+    for (let i = 0; i < Frog.seq.length; i++) {
+      const [f, d] = Frog.seq[i]; acc += d;
+      if (e < acc) { if (f === 3 && Frog.last !== i) Snd.play(Frog.loud ? 'croak' : 'croakSoft'); Frog.last = i; return f; }
+    }
+    Frog.last = -1;
     Frog.seq = null; Frog.next = t + 2.5 + Math.random() * 5;
   }
   if (t > Frog.next) frogPlay(t, Math.random() < .4 ? 'blink' : 'croak');
@@ -4434,6 +4450,9 @@ function frogFrame(t) {
 function drawNearShore(t) {
   const w = VW, h = w * SHORE2.sh / SHORE2.sw, y = VH - h;
   ctx.drawImage(SHORE.strip, 0, y, w, h);
+  // the last few pixels fade into the flat grass colour the phone shows below the page, so the two meet without a seam
+  const gr = ctx.createLinearGradient(0, VH - 14, 0, VH); gr.addColorStop(0, 'rgba(82,119,6,0)'); gr.addColorStop(1, '#527706');
+  ctx.fillStyle = gr; ctx.fillRect(0, VH - 14, w, 14);
   if (!Frog.im) Frog.im = SHORE2.frog.map(r => r.map(u => { const im = new Image(); im.src = u; return im; }));
   const fh = VW * .125, fw = fh * SHORE2.fw / SHORE2.fh, fx = SHORE2.rock[0] * w, fy = y + SHORE2.rock[1] * h;
   const im = Frog.im[Frog.v][frogFrame(t)];
@@ -4778,7 +4797,7 @@ function pinchState() {
 cv.addEventListener('pointerdown', e => {
   Snd.init();
   if (mode !== 'play' || paused || !S || S.over) return;
-  const fb = Frog.box; if (fb && pointers.size === 0 && e.clientX > fb[0] && e.clientX < fb[0] + fb[2] && e.clientY > fb[1] && e.clientY < fb[1] + fb[3]) { if (!Frog.seq) frogPlay(clock, 'croak'); return; }
+  const fb = Frog.box; if (fb && pointers.size === 0 && e.clientX > fb[0] && e.clientX < fb[0] + fb[2] && e.clientY > fb[1] && e.clientY < fb[1] + fb[3]) { if (!Frog.seq) frogPlay(clock, 'croak', true); return; }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   e.preventDefault();
@@ -4851,7 +4870,7 @@ function startLevel(k) {
   S = newGame(LV, { lv }); fx = []; parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
   mode = 'play'; paused = false; setAim(null);
   cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved(); Tilt.reset(progress.tilt === 1 && !S.map.board); $('fieldLight').hidden = false;
-  show('menu', false); show('result', false); show('pause', false); show('hud', true); setUnder(typeof SHORE2 !== 'undefined' ? `url(${SHORE2.tile}) 0 0 / 200px 13px repeat, #6aa52c` : '#5c5f2e');
+  show('menu', false); show('result', false); show('pause', false); show('hud', true); setUnder(typeof SHORE2 !== 'undefined' ? '#527706' : '#5c5f2e');
   show('nav', false); show('journey', false); show('bugs', false); show('road', false); show('shop', false); show('daily', false);
   Snd.music('battle');
   cv.classList.remove('dim');
