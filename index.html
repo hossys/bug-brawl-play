@@ -2969,7 +2969,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v34';   // shown in Settings
+const BUILD = 'v34.1';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -4932,8 +4932,8 @@ function drawHomeLife(t, dt) {
   // a little column of ants every few seconds; one in five walks out instead
   if (t > H.next) {
     const out = Math.random() < .2, n = out ? 1 : 2 + (Math.random() * 3 | 0);
-    for (let k = 0; k < n; k++) H.ants.push({ d: out ? end + k * 30 : -k * 30, v: (out ? -1 : 1) * (15 + Math.random() * 3), ph: Math.random() * 6 });
-    H.next = t + 4 + Math.random() * 4;
+    for (let k = 0; k < n; k++) H.ants.push({ d: out ? end + k * 30 : -k * 30, v: (out ? -1 : 1) * (40 + Math.random() * 4), ph: Math.random() * 6 });
+    H.next = t + 3 + Math.random() * 4;
   }
   const bugH = 30 * sc * 2.2;   // the painting's path is about 100 px wide; an ant is about a third of that
   for (const a of H.ants) a.d += a.v * dt;
@@ -4949,12 +4949,7 @@ function drawHomeLife(t, dt) {
   const vis = H.ants.filter(a => a.d >= 0).map(a => { const [x, y, ang] = homeAt(a.d); return { a, x, y, ang: a.v < 0 ? ang + Math.PI : ang }; }).sort((p, q) => p.y - q.y);
   for (const { a, x, y, ang } of vis) {
     const fade = Math.min(1, (end - a.d) / 14, (a.d + 2) / 12);
-    draw('ant', ox + x * sc, oy + y * sc, ang, (t * 9 + a.ph) | 0, Math.max(0, fade), bugH);
-  }
-  // the bee: a lazy loop over the flower bed on the left
-  if (bugReady.bee) {
-    const u = t * .55, bx = 215 + Math.cos(u) * 70, by = 930 + Math.sin(u * 2) * 26, ang = Math.atan2(Math.cos(u * 2) * 52, -Math.sin(u) * 70);
-    draw('bee', ox + bx * sc, oy + by * sc - 40 * sc, ang, (t * 22) | 0, 1, bugH * 1.7, 'sol');
+    draw('ant', ox + x * sc, oy + y * sc, ang, (t * 14 + a.ph) | 0, Math.max(0, fade), bugH);
   }
   g.globalAlpha = 1;
 }
