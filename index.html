@@ -2968,7 +2968,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v33.9';   // shown in Settings
+const BUILD = 'v33.10';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -4440,7 +4440,7 @@ function frogFrame(t) {
     const e = t - Frog.start; let acc = 0;
     for (let i = 0; i < Frog.seq.length; i++) {
       const [f, d] = Frog.seq[i]; acc += d;
-      if (e < acc) { if (f === 3 && Frog.last !== i) Snd.play(Frog.loud ? 'croak' : 'croakSoft'); Frog.last = i; return f; }
+      if (e < acc) { Frog.last = i; return f; }
     }
     Frog.last = -1;
     Frog.seq = null; Frog.next = t + 2.5 + Math.random() * 5;
