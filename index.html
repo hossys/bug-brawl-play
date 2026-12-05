@@ -2968,7 +2968,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v33.8';   // shown in Settings
+const BUILD = 'v33.9';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3034,11 +3034,12 @@ const Snd = {
     if (this.ac) return;
     try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ac = null; return; }
     // v24: everything goes through a soft compressor and a little room echo, so the chip tones sound rounder
-    const a = this.ac, comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.connect(a.destination);
+    const a = this.ac, comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+    const master = a.createGain(); master.gain.value = .45; comp.connect(master).connect(a.destination);   // v33.9: everything about half as loud
     this.bus = a.createGain(); this.bus.gain.value = .9; this.bus.connect(comp);
     const n = Math.floor(a.sampleRate * .9), ir = a.createBuffer(2, n, a.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
-    const rv = a.createConvolver(); rv.buffer = ir; const wet = a.createGain(); wet.gain.value = .16; this.bus.connect(rv); rv.connect(wet); wet.connect(comp);
+    const rv = a.createConvolver(); rv.buffer = ir; const wet = a.createGain(); wet.gain.value = .16; this.bus.connect(rv); rv.connect(wet); wet.connect(comp); this.comp = comp;
     this.mus = a.createGain(); this.mus.gain.value = 0; this.mus.connect(this.bus);
   },
   ok(key, gap) { if (!progress.sound || !this.ac) return false; const now = performance.now(); if (this.last[key] && now - this.last[key] < gap) return false; this.last[key] = now; if (this.ac.state === 'suspended') this.ac.resume().catch(() => {}); return true; },
@@ -3071,7 +3072,7 @@ const Snd = {
     if (!this.ac || !this.mus) return;
     const on = state && progress.sound && progress.music !== false && document.visibilityState !== 'hidden';
     const t = this.ac.currentTime;
-    this.mus.gain.cancelScheduledValues(t); this.mus.gain.setTargetAtTime(on ? (state === 'battle' ? .5 : .6) : 0, t, .4);
+    this.mus.gain.cancelScheduledValues(t); this.mus.gain.setTargetAtTime(on ? (state === 'battle' ? .32 : .42) : 0, t, .4);
     if (!on) { clearInterval(this.mTimer); this.mTimer = 0; return; }
     this.bpm = state === 'battle' ? 118 : 100;
     if (this.mTimer) return;
@@ -3095,16 +3096,16 @@ const Snd = {
   croak(vol, delay, f0) {
     const a = this.ac, t = a.currentTime + (delay || 0), d = .26, o = a.createOscillator(), bp = a.createBiquadFilter(), g = a.createGain(), am = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * .72, t + d);
-    bp.type = 'bandpass'; bp.frequency.value = 620; bp.Q.value = 2.2;
+    bp.type = 'bandpass'; bp.frequency.value = 850; bp.Q.value = 1.4;
     lfo.type = 'square'; lfo.frequency.value = 31; lg.gain.value = .5; am.gain.value = .5; lfo.connect(lg).connect(am.gain);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.setValueAtTime(vol, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(bp).connect(am).connect(g).connect(this.bus || a.destination);
+    o.connect(bp).connect(am).connect(g).connect(this.comp || this.bus || a.destination);   // straight in, no echo: a frog sits close
     o.start(t); lfo.start(t); o.stop(t + d + .02); lfo.stop(t + d + .02);
   },
   play(kind) {
     try {
-      if (kind === 'croak' && this.ok(kind, 250)) this.croak(.3, 0, 140);
-      if (kind === 'croakSoft' && this.ok('croak', 250)) this.croak(.12, 0, 150);
+      if (kind === 'croak' && this.ok(kind, 250)) { this.croak(1, 0, 210); this.croak(.8, .3, 250); }
+      if (kind === 'croakSoft' && this.ok('croak', 250)) this.croak(.55, 0, 220);
       if (kind === 'coin' && this.ok(kind, 80)) { this.pluck(1568, .25, .12); this.pluck(2093, .35, .12, .07); }
       if (kind === 'send' && this.ok(kind, 90)) { this.noise(.14, .2, 1500); this.tone(420, .1, 'triangle', .07, 640); }
       if (kind === 'buzz' && this.ok(kind, 160)) { this.tone(190, .32, 'sawtooth', .035, 240); }
