@@ -36,7 +36,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--sea);overflow:hidden;overscroll-behavior:none;
+html,body{height:100%;margin:0;background:var(--under,#73101f);overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
   font-family:var(--font-body);color:#fff}
 canvas#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -2966,7 +2966,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v33.4';   // shown in Settings
+const BUILD = 'v33.5';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -4806,6 +4806,8 @@ cv.addEventListener('pointercancel', e => endPointer(e, true));
 
 // ---------- screens ----------
 function show(id, on) { $(id).hidden = !on; }
+// v33.5: whatever the phone shows past the page's bottom edge takes the colour of what sits there (menu bar or shore)
+const setUnder = c => document.documentElement.style.setProperty('--under', c);
 function startLevel(k) {
   Snd.init();
   levelIdx = k;
@@ -4816,7 +4818,7 @@ function startLevel(k) {
   S = newGame(LV, { lv }); fx = []; parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
   mode = 'play'; paused = false; setAim(null);
   cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved(); Tilt.reset(progress.tilt === 1 && !S.map.board); $('fieldLight').hidden = false;
-  show('menu', false); show('result', false); show('pause', false); show('hud', true);
+  show('menu', false); show('result', false); show('pause', false); show('hud', true); setUnder('#5c5f2e');
   show('nav', false); show('journey', false); show('bugs', false); show('road', false); show('shop', false); show('daily', false);
   Snd.music('battle');
   cv.classList.remove('dim');
@@ -4851,7 +4853,7 @@ try { $('homeBg').style.backgroundImage = `url(${HOME_BG})`; } catch (e) {}
 let tab = 'home';
 function setTab(t) {
   tab = t; Snd.play('tap'); Stats.log('screen', { to: t });
-  show('menu', t === 'home'); show('journey', t === 'journey'); show('bugs', t === 'bugs'); show('road', t === 'road'); show('shop', t === 'shop');
+  setUnder('#73101f'); show('menu', t === 'home'); show('journey', t === 'journey'); show('bugs', t === 'bugs'); show('road', t === 'road'); show('shop', t === 'shop');
   if (t === 'shop') renderShop();
   if (t === 'home') Home.refresh();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -4863,7 +4865,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { Snd.in
 function toMenu() {
   mode = 'menu'; paused = false; resultTimer = 0; setAim(null);
   cam.z = 1; cam.px = cam.py = 0; camMoved(); Tilt.apply(); $('fieldLight').hidden = true;
-  show('hud', false); show('result', false); show('pause', false); show('abilities', false); show('nav', true);
+  show('hud', false); show('result', false); show('pause', false); show('abilities', false); show('nav', true); setUnder('#73101f');
   cv.classList.add('dim');
   $('hint').classList.add('gone'); $('toast').classList.add('gone'); $('abTip').classList.add('gone');
   selLevel = progress.unlocked - 1;
