@@ -1016,14 +1016,14 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #menu .av-lv{z-index:3}
 #menu .av-frame{position:absolute;inset:0;background:var(--u-avatar) center/contain no-repeat;pointer-events:none}
 #menu .av-lv{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 14px/1 var(--font-display);color:#fff;-webkit-text-stroke:1.3px var(--v34-ink);paint-order:stroke fill}
-#menu .home-top.v34 .res-bar{flex:1;display:flex;align-items:center;gap:7px;min-width:0;background:none;border:0;box-shadow:none;padding:0;height:auto}
+#menu .home-top.v34 .res-bar{flex:1;display:flex;align-items:center;gap:12px;min-width:0;background:none;border:0;box-shadow:none;padding:0 0 8px 6px;height:auto}
 #menu .home-top.v34 .res-bar::before,#menu .home-top.v34 .res-bar::after{display:none}
-#menu .cap{flex:1;min-width:0;position:relative;height:28px;display:flex;align-items:center;border:0 solid transparent;border-image:var(--u-capsule) 0 46% fill / 0 14px;padding:0 24px 0 20px;margin-left:13px}
-#menu .cap span{flex:1;text-align:right;font:400 14px/1 var(--font-display);color:#fff;-webkit-text-stroke:1.3px var(--v34-ink);paint-order:stroke fill;white-space:nowrap}
-#menu .cap-ico{position:absolute;left:-14px;top:50%;width:30px;height:30px;transform:translateY(-50%);background:var(--u) center/contain no-repeat;filter:drop-shadow(0 2px 1px rgba(40,0,60,.35))}
-#menu .cap-plus{position:absolute;right:2px;top:50%;width:21px;height:21px;transform:translateY(-50%);background:var(--u-plus) center/contain no-repeat;border:0;padding:0}
+#menu .cap{flex:1;min-width:0;position:relative;height:24px;display:flex;align-items:center;border:0 solid transparent;border-image:var(--u-capsule) 0 46% fill / 0 12px;padding:0 21px 0 25px;margin:0}
+#menu .cap span{flex:1;text-align:center;font:400 13px/1 var(--font-display);color:#fff;-webkit-text-stroke:1.2px var(--v34-ink);paint-order:stroke fill;white-space:nowrap;letter-spacing:-.2px}
+#menu .cap-ico{position:absolute;left:-4px;top:50%;width:28px;height:28px;transform:translateY(-52%);background:var(--u) center/contain no-repeat;filter:drop-shadow(0 2px 1px rgba(40,0,60,.35))}
+#menu .cap-plus{position:absolute;right:1px;top:50%;width:20px;height:20px;transform:translateY(-50%);background:var(--u-plus) center/contain no-repeat;border:0;padding:0}
 #menu .cap-plus:active{transform:translateY(-50%) scale(.9)}
-#menu .home-top.v34 .gear-btn{flex:none;width:36px;height:36px;margin-left:2px;background:var(--u-gear) center/contain no-repeat;border:0;box-shadow:none;padding:0}
+#menu .home-top.v34 .gear-btn{flex:none;width:34px;height:34px;margin-left:0;background:var(--u-gear) center/contain no-repeat;border:0;box-shadow:none;padding:0}
 #menu .home-top.v34 .gear-btn::before,#menu .home-top.v34 .gear-btn::after{display:none}
 #menu .ev{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 100px);width:96px;height:104px;background:var(--f) center/contain no-repeat;border:0;padding:0}
 #menu .ev-l{left:8px} #menu .ev-r{right:8px}
@@ -3022,7 +3022,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v34.6';   // shown in Settings
+const BUILD = 'v34.7';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
