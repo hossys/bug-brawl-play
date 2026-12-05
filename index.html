@@ -178,7 +178,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 
 /* ---------- bottom navigation ---------- */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;gap:4px;
-  padding:0 6px calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(#9c3763,var(--berry-d));
+  padding:0 6px calc(env(safe-area-inset-bottom) * .45 + 2px);background:linear-gradient(#9c3763,var(--berry-d));
   border-top:4px solid var(--gold2);box-shadow:0 -3px 0 var(--ink),0 -10px 24px rgba(0,0,0,.35)}
 .nav button{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:8px 0 2px;
   font-family:var(--font-display);font-size:13px;color:#ffe9b8;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;transition:transform .1s}
@@ -2968,7 +2968,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v33.6';   // shown in Settings
+const BUILD = 'v33.7';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
