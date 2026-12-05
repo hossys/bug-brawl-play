@@ -1016,7 +1016,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #menu .av-lv{z-index:3}
 #menu .av-frame{position:absolute;inset:0;background:var(--u-avatar) center/contain no-repeat;pointer-events:none}
 #menu .av-lv{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 14px/1 var(--font-display);color:#fff;-webkit-text-stroke:1.3px var(--v34-ink);paint-order:stroke fill}
-#menu .home-top.v34 .res-bar{flex:1;display:flex;align-items:center;gap:12px;min-width:0;background:none;border:0;box-shadow:none;padding:0 0 8px 6px;height:auto}
+#menu .home-top.v34 .res-bar{flex:1;display:flex;align-items:center;gap:12px;min-width:0;background:none;border:0;box-shadow:none;padding:0 0 8px 14px;height:auto}
 #menu .home-top.v34 .res-bar::before,#menu .home-top.v34 .res-bar::after{display:none}
 #menu .cap{flex:1;min-width:0;position:relative;height:24px;display:flex;align-items:center;border:0 solid transparent;border-image:var(--u-capsule) 0 46% fill / 0 12px;padding:0 21px 0 25px;margin:0}
 #menu .cap span{flex:1;text-align:center;font:400 13px/1 var(--font-display);color:#fff;-webkit-text-stroke:1.2px var(--v34-ink);paint-order:stroke fill;white-space:nowrap;letter-spacing:-.2px}
@@ -3022,7 +3022,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v34.8';   // shown in Settings
+const BUILD = 'v34.9';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
