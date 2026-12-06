@@ -3122,7 +3122,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.3';   // shown in Settings
+const BUILD = 'v35.4';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5383,7 +5383,7 @@ function drawAvatarDisc(c, kind) {   // a cut-out avatar on a soft sky disc, fil
       const P = pop.getContext('2d'), k = pop.width / (W / .82), B = W / .82;   // box size in disc pixels; the disc sits inset 9%
       const ox = .09 * B * k, oy = (.45 + .09) * B * k, s = k, cx = pop.width / 2, cy = oy + W / 2 * s, r = W / 2 * s;
       P.setTransform(1, 0, 0, 1, 0, 0); P.clearRect(0, 0, pop.width, pop.height); P.save();
-      P.beginPath(); P.ellipse(cx, cy - r * .9, r * .84, r * 2.2, 0, 0, 7); P.clip(); P.beginPath(); P.rect(0, 0, pop.width, cy - r * .3); P.clip();
+      P.beginPath(); P.rect(0, 0, pop.width, cy - r * .62); P.clip();   // everything above the ring's upper part: antennae whole, tips included
       P.drawImage(im, ox + (W - w) / 2 * s, oy + (bot - h) * s, w * s, h * s); P.restore();
     }
   };
