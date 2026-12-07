@@ -1280,6 +1280,26 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #profile.v35 .pv-bar{margin-left:20px}
 #profile.v35 .pv-shield{left:-22px}
 #profile.v35 .pv-btns{padding:0 2px}
+/* v35.17 */
+#profile.v35 .pv-banner{right:15%}
+#profile.v35 .pv-close{right:-5%;top:-19%}
+#profile.v35 .pv-bar{height:20px;margin-left:26px}
+#profile.v35 .pv-shield{left:-28px;width:24px;height:24px}
+#profile.v35 .pv-bar u{font-size:12.5px}
+#profile.v35 .pv-body{margin-top:10px}
+#profile.v35 .pv-grid div{display:grid;grid-template-rows:54px 16px auto;justify-items:center;gap:6px}
+#profile.v35 .pv-grid i{align-self:end}
+#profile.v35 .pv-rb b{font-size:12px;padding:3px 8px;bottom:-21px}
+#profile.v35 .pv-foot{margin-top:32px}
+#profile.v35 .pv-link small{font-size:11px}
+#profile.v35 .pv-link span{font-size:14px}
+#profile.v35 .pv-who{right:36%}
+#profile.v35 .pv-bar u{white-space:nowrap;font-size:12px}
+#profile.v35 .pv-tips{font-size:14.5px !important;padding:0 6px;min-width:0}
+#profile.v35 .pv-tips span{overflow:hidden;text-overflow:ellipsis}
+#profile.v35 .pv-banner{width:22%;right:14%}
+#profile.v35 .pv-who{right:37.5%}
+#profile.v35 .pv-tips{font-size:17px !important}
 </style>
 </head>
 <body>
@@ -1392,10 +1412,10 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
         <button class="pv-rb" id="setSound" role="switch" aria-label="Sound" style="--u:var(--v-b_sound)"><b></b></button>
         <button class="pv-rb" id="setMusic" role="switch" aria-label="Music" style="--u:var(--v-b_music)"><b></b></button>
         <button class="pv-rb" id="setVibe" role="switch" aria-label="Vibration" style="--u:var(--v-b_vibe)"><b></b></button>
-        <button class="pv-tips" id="setTips" aria-label="Show the game tips again"><i></i><span>Replay tips</span></button>
+        <button class="pv-tips" id="setTips" aria-label="Replay the tutorial and tips"><i></i><span>Tutorial</span></button>
       </div>
       <div class="pv-foot">
-        <button class="pv-link" id="setShare" role="switch"><i></i><span>Share play stats<small>Anonymous, only used to balance the game</small></span></button>
+        <button class="pv-link" id="setShare" role="switch"><i></i><span>Share play stats<small>Shared anonymously, only to balance the game</small></span></button>
         <button class="pv-link" id="setFull">Play full screen</button>
       </div>
       <p class="prof-ver" id="profVer"></p>
@@ -3274,7 +3294,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.16';   // shown in Settings
+const BUILD = 'v35.17';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5551,9 +5571,9 @@ function openProfile() {
   $('pvBarFill').style.width = (100 * cleared / LEVELS.length).toFixed(1) + '%';
   const honey = Math.max(st.honey || 0, progress.honey || 0);
   const won = st.wins || 0, played = st.played || 0, rate = played ? Math.round(100 * won / played) + '%' : '\u2013';
-  $('pvBarTxt').textContent = `${cleared} / ${LEVELS.length} stages`;
+  $('pvBarTxt').textContent = `${cleared}/${LEVELS.length} stages`;
   $('pvName').classList.toggle('long', (progress.name || '').length > 9);
-  $('profStats').innerHTML = [['s_trophy', 'Best Trophies', Math.max(progress.best || 0, progress.trophies)], ['s_swords', 'Battles Won', `${won} / ${played}`], ['%', 'Win Rate', rate],
+  $('profStats').innerHTML = [['s_trophy', 'Best Trophies', Math.max(progress.best || 0, progress.trophies)], ['s_swords', 'Battles Won', won], ['%', 'Win Rate', rate],
     ['s_star', 'Stars', `${stars} / ${LEVELS.length * 3}`], ['s_flag', 'Stages Cleared', `${cleared} / ${LEVELS.length}`], ['s_honey', 'Honey Earned', honey]]
     .map(([ic, l, v]) => `<div>${ic === '%' ? '<i class="rate">%</i>' : `<i style="--u:var(--v-${ic})"></i>`}<span>${l}</span><b>${typeof v === 'number' ? fmtN(v) : v}</b></div>`).join('');
   drawAvatarDisc($('profAvatar'), progress.avatar || 'ant');
@@ -5667,7 +5687,7 @@ $('fsGuide').onclick = e => { if (e.target === $('fsGuide')) show('fsGuide', fal
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFull(); setTimeout(layout, 60); });
 $('setMusic').onclick = () => { progress.music = progress.music === false; saveProgress(); syncSettings(); Snd.init(); Snd.play('tap'); Snd.music(Snd.want || (mode === 'play' ? 'battle' : 'menu')); };
 $('setShare').onclick = () => { progress.share = progress.share !== true; saveProgress(); syncSettings(); Snd.play('tap'); if (progress.share) Stats.log('consent', { yes: true, from: 'settings' }); };
-$('setTips').onclick = () => { progress.tips = {}; progress.tut = 0; saveProgress(); Snd.play('take'); toast('Tips will show again as you play', 1.8); };   // a plain action: the button never changes shape
+$('setTips').onclick = () => { progress.tips = {}; progress.tut = 0; saveProgress(); Snd.play('take'); toast('The tutorial and tips will play again', 1.8); };   // a plain action: the button never changes shape
 function syncSound() {
   for (const id of ['soundBtn']) { $(id).innerHTML = progress.sound ? ICON.soundOn : ICON.soundOff; $(id).setAttribute('aria-label', progress.sound ? 'Sound on' : 'Sound off'); }
 }
