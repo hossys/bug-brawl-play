@@ -1300,6 +1300,27 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #profile.v35 .pv-banner{width:22%;right:14%}
 #profile.v35 .pv-who{right:37.5%}
 #profile.v35 .pv-tips{font-size:17px !important}
+/* v35.19 alignment pass */
+#profile.v35 .pv-close{right:-2.5%;top:-14%}
+#profile.v35 .pv-banner{padding-top:10%}
+#profile.v35 .pv-banner b{margin-top:-2px}
+#profile.v35 .pv-pencil{left:2%;bottom:3%;width:26%}
+#profile.v35 .pv-bar{margin-left:30px}
+#profile.v35 .pv-shield{left:-30px}
+#profile.v35 .pv-bar u{padding-left:4px}
+#profile.v35 .pv-grid div{grid-template-rows:56px 16px 34px;gap:6px}
+#profile.v35 .pv-grid i{width:60px;height:56px;transform:scale(var(--k,1));transform-origin:50% 100%}
+#profile.v35 .pv-btns{align-items:center;gap:8px;padding:0 4px;margin-top:14px}
+#profile.v35 .pv-rb{margin-bottom:26px}
+#profile.v35 .pv-rb b{bottom:-24px}
+#profile.v35 .pv-tips{margin:0 0 26px 6px;height:50px}
+#profile.v35 .pv-foot{margin-top:10px;padding:0 8px 6px;align-items:center}
+#profile.v35 .pv-link{gap:8px;align-items:center}
+#profile.v35 .pv-link i{margin-top:0}
+#profile.v35 .pv-body{padding-bottom:18px}
+#profile.v35 .pv-bar u{padding-left:0;font-size:11.5px;letter-spacing:-.2px}
+#profile.v35 .pv-who{right:36%}
+#profile.v35 .pv-card{padding-top:54px !important}
 </style>
 </head>
 <body>
@@ -3294,7 +3315,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.18';   // shown in Settings
+const BUILD = 'v35.19';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5575,7 +5596,7 @@ function openProfile() {
   $('pvName').classList.toggle('long', (progress.name || '').length > 9);
   $('profStats').innerHTML = [['s_trophy', 'Best Trophies', Math.max(progress.best || 0, progress.trophies)], ['s_swords', 'Battles Won', won], ['s_medal', 'Win Rate', rate],
     ['s_star', 'Stars', `${stars} / ${LEVELS.length * 3}`], ['s_flag', 'Stages Cleared', `${cleared} / ${LEVELS.length}`], ['s_honey', 'Honey Earned', honey]]
-    .map(([ic, l, v]) => `<div>${ic === '%' ? '<i class="rate">%</i>' : `<i style="--u:var(--v-${ic})"></i>`}<span>${l}</span><b>${typeof v === 'number' ? fmtN(v) : v}</b></div>`).join('');
+    .map(([ic, l, v]) => `<div>${ic === '%' ? '<i class="rate">%</i>' : `<i style="--u:var(--v-${ic});--k:${({ s_trophy: .92, s_swords: .98, s_medal: 1.04, s_star: .9, s_flag: .9, s_honey: .92 })[ic] || 1}"></i>`}<span>${l}</span><b>${typeof v === 'number' ? fmtN(v) : v}</b></div>`).join('');
   drawAvatarDisc($('profAvatar'), progress.avatar || 'ant');
   syncSettings(); syncFull(); show('profile', true); setUnder('#0d0a24');   // the band below the page matches the dimmed screen
 }
