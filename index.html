@@ -1237,6 +1237,10 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #editProf .ep-in{padding:calc(var(--w) * .035) calc(var(--w) * .022) calc(var(--w) * .01) !important}
 #editProf .ep-grid.gems[hidden],#editProf .ep-grid[hidden]{display:none !important}
 #editProf .ep-panel{min-height:266px}   /* both tabs the same height: the popup never jumps */
+
+/* v35.13: the selection tick is one self-contained badge image (white rim, green disc, full check), so no browser can crop it */
+#editProf .ep-grid button.on::after{content:"" !important;inset:auto -3px -3px auto !important;width:26px !important;height:26px !important;border-radius:0 !important;box-shadow:none !important;
+  background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMTgiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxNSIgZmlsbD0iIzJmYjUyYSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTciIHI9IjEyIiBmaWxsPSIjNGZkMDNmIi8+PHBhdGggZD0iTTEyIDIwLjVsNS41IDUuNUwyOC41IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=") center/100% 100% no-repeat !important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));z-index:2}
 </style>
 </head>
 <body>
@@ -3231,7 +3235,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.12';   // shown in Settings
+const BUILD = 'v35.13';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
