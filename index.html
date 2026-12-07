@@ -1241,6 +1241,45 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 /* v35.13: the selection tick is one self-contained badge image (white rim, green disc, full check), so no browser can crop it */
 #editProf .ep-grid button.on::after{content:"" !important;inset:auto -3px -3px auto !important;width:26px !important;height:26px !important;border-radius:0 !important;box-shadow:none !important;
   background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMTgiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxNSIgZmlsbD0iIzJmYjUyYSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTciIHI9IjEyIiBmaWxsPSIjNGZkMDNmIi8+PHBhdGggZD0iTTEyIDIwLjVsNS41IDUuNUwyOC41IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=") center/100% 100% no-repeat !important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));z-index:2}
+
+/* v35.16 profile review: clear on/off states, a fixed Replay tips button, labelled progress, close away from the banner, no debug line */
+#profile.v35 .prof-ver{display:none}
+#profile.v35 .pv-close{right:-4%;top:-17%;width:48px;height:48px;background:none;display:flex;align-items:center;justify-content:center}
+#profile.v35 .pv-close::before{content:"";width:36px;height:36px;background:var(--v-p_close) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#profile.v35 .pv-close:active::before{transform:scale(.9)}
+#profile.v35 .pv-banner{right:12%}
+#profile.v35 .pv-pencil{width:28%;left:-1%;bottom:0}
+#profile.v35 .pv-who{right:38%;top:20%;gap:7px}
+#profile.v35 .pv-who b{font-size:24px;max-width:100%;unicode-bidi:plaintext;text-align:left}
+#profile.v35 .pv-who b.long{font-size:18px}
+#profile.v35 .pv-bar{height:18px;margin-left:16px}
+#profile.v35 .pv-shield{left:-18px;width:24px;height:24px}
+#profile.v35 .pv-bar u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;font:400 11px/1 var(--font-display);color:#fff;-webkit-text-stroke:1px #0b2a86;paint-order:stroke fill}
+#profile.v35 .pv-body{margin-top:2px;padding-top:36px}
+#profile.v35 .pv-grid{gap:12px 6px}
+#profile.v35 .pv-grid div{gap:5px}
+#profile.v35 .pv-grid i{height:52px}
+#profile.v35 .pv-grid span{min-height:14px;font-size:12px !important}
+#profile.v35 .pv-grid i.rate{display:flex;align-items:center;justify-content:center;width:50px;height:50px;margin-bottom:2px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff6c0,#f6c43a 45%,#d48a12);box-shadow:inset 0 -3px 0 rgba(150,80,0,.35),0 0 0 3px #fff1b0,0 3px 4px rgba(100,50,0,.3);
+  font:400 22px/1 var(--font-display);color:#fff;-webkit-text-stroke:1.6px #9a4a00;paint-order:stroke fill;font-style:normal}
+#profile.v35 .pv-btns{align-items:flex-start;gap:6px;margin-top:16px}
+#profile.v35 .pv-rb{width:56px;height:58px}
+#profile.v35 .pv-rb b{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);padding:2px 6px;border-radius:8px;white-space:nowrap;font:400 10.5px/1 var(--font-display);color:#fff;background:#3cb42a;box-shadow:0 0 0 1.5px #fff}
+#profile.v35 .pv-rb[aria-checked="false"] b{background:#8a93a6}
+#profile.v35 .pv-rb[aria-checked="false"] b::after{content:"OFF"}
+#profile.v35 .pv-rb[aria-checked="true"] b::after{content:"ON"}
+#profile.v35 .pv-tips{height:52px;margin-top:3px;font-size:17px;white-space:nowrap;padding:0 10px}
+#profile.v35 .pv-foot{margin-top:28px;padding:0 6px;align-items:flex-start}
+#profile.v35 .pv-link{text-align:left;align-items:flex-start}
+#profile.v35 .pv-link span{display:flex;flex-direction:column;gap:3px}
+#profile.v35 .pv-link small{font:600 10px/1.2 system-ui;color:#b8c8f0}
+#profile.v35 .pv-link i{flex:none;margin-top:-1px}
+#profile.v35 .pv-tips{font-size:16px !important;padding:0 8px}
+#profile.v35 .pv-tips i{width:22px;height:22px}
+#profile.v35 #setFull{white-space:nowrap;font-size:12px}
+#profile.v35 .pv-bar{margin-left:20px}
+#profile.v35 .pv-shield{left:-22px}
+#profile.v35 .pv-btns{padding:0 2px}
 </style>
 </head>
 <body>
@@ -1340,7 +1379,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
   <div class="pv-wrap" role="dialog" aria-label="Profile">
     <div class="pv-head">
       <button class="pv-av" id="pvAvBtn" aria-label="Edit profile"><canvas id="profAvatar" width="240" height="240" aria-hidden="true"></canvas><i class="pv-ring"></i><canvas class="av-pop" id="profPop" width="240" height="348" aria-hidden="true"></canvas><i class="pv-pencil"></i></button>
-      <div class="pv-who"><b id="pvName">Player</b><div class="pv-bar"><i class="pv-shield"></i><span><em id="pvBarFill"></em></span></div></div>
+      <div class="pv-who"><b id="pvName" dir="auto">Player</b><div class="pv-bar"><i class="pv-shield"></i><span><em id="pvBarFill"></em><u id="pvBarTxt">0 / 10 stages</u></span></div></div>
       <div class="pv-banner"><small>Level</small><b id="pvLevel">1</b></div>
       <button class="pv-close" id="profClose" aria-label="Close"></button>
     </div>
@@ -1350,13 +1389,13 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
         <div class="pv-grid" id="profStats"></div>
       </div>
       <div class="pv-btns">
-        <button class="pv-rb" id="setSound" role="switch" aria-label="Sound" style="--u:var(--v-b_sound)"></button>
-        <button class="pv-rb" id="setMusic" role="switch" aria-label="Music" style="--u:var(--v-b_music)"></button>
-        <button class="pv-rb" id="setVibe" role="switch" aria-label="Vibration" style="--u:var(--v-b_vibe)"></button>
-        <button class="pv-tips" id="setTips"><i></i><span>Tips</span></button>
+        <button class="pv-rb" id="setSound" role="switch" aria-label="Sound" style="--u:var(--v-b_sound)"><b></b></button>
+        <button class="pv-rb" id="setMusic" role="switch" aria-label="Music" style="--u:var(--v-b_music)"><b></b></button>
+        <button class="pv-rb" id="setVibe" role="switch" aria-label="Vibration" style="--u:var(--v-b_vibe)"><b></b></button>
+        <button class="pv-tips" id="setTips" aria-label="Show the game tips again"><i></i><span>Replay tips</span></button>
       </div>
       <div class="pv-foot">
-        <button class="pv-link" id="setShare" role="switch"><i></i><span>Share play stats</span></button>
+        <button class="pv-link" id="setShare" role="switch"><i></i><span>Share play stats<small>Anonymous, only used to balance the game</small></span></button>
         <button class="pv-link" id="setFull">Play full screen</button>
       </div>
       <p class="prof-ver" id="profVer"></p>
@@ -3235,7 +3274,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.15';   // shown in Settings
+const BUILD = 'v35.16';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5511,11 +5550,13 @@ function openProfile() {
   $('pvLevel').textContent = String(Math.max(1, progress.unlocked || 1));
   $('pvBarFill').style.width = (100 * cleared / LEVELS.length).toFixed(1) + '%';
   const honey = Math.max(st.honey || 0, progress.honey || 0);
-  $('profStats').innerHTML = [['s_trophy', 'Best Trophies', Math.max(progress.best || 0, progress.trophies)], ['s_swords', 'Battles Won', st.wins || 0], ['s_heart', 'Battles Played', st.played || 0],
-    ['s_star', 'Stars', `${stars} / ${LEVELS.length * 3}`], ['s_flag', 'Stages Cleared', cleared], ['s_honey', 'Honey Earned', honey]]
-    .map(([ic, l, v]) => `<div><i style="--u:var(--v-${ic})"></i><span>${l}</span><b>${typeof v === 'number' ? fmtN(v) : v}</b></div>`).join('');
+  const won = st.wins || 0, played = st.played || 0, rate = played ? Math.round(100 * won / played) + '%' : '\u2013';
+  $('pvBarTxt').textContent = `${cleared} / ${LEVELS.length} stages`;
+  $('pvName').classList.toggle('long', (progress.name || '').length > 9);
+  $('profStats').innerHTML = [['s_trophy', 'Best Trophies', Math.max(progress.best || 0, progress.trophies)], ['s_swords', 'Battles Won', `${won} / ${played}`], ['%', 'Win Rate', rate],
+    ['s_star', 'Stars', `${stars} / ${LEVELS.length * 3}`], ['s_flag', 'Stages Cleared', `${cleared} / ${LEVELS.length}`], ['s_honey', 'Honey Earned', honey]]
+    .map(([ic, l, v]) => `<div>${ic === '%' ? '<i class="rate">%</i>' : `<i style="--u:var(--v-${ic})"></i>`}<span>${l}</span><b>${typeof v === 'number' ? fmtN(v) : v}</b></div>`).join('');
   drawAvatarDisc($('profAvatar'), progress.avatar || 'ant');
-  $('setTips').querySelector('span').textContent = 'Tips';
   syncSettings(); syncFull(); show('profile', true); setUnder('#0d0a24');   // the band below the page matches the dimmed screen
 }
 // v35.9 edit profile: choices are staged and only kept when Save is pressed; Save is grey until something changes
@@ -5626,7 +5667,7 @@ $('fsGuide').onclick = e => { if (e.target === $('fsGuide')) show('fsGuide', fal
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFull(); setTimeout(layout, 60); });
 $('setMusic').onclick = () => { progress.music = progress.music === false; saveProgress(); syncSettings(); Snd.init(); Snd.play('tap'); Snd.music(Snd.want || (mode === 'play' ? 'battle' : 'menu')); };
 $('setShare').onclick = () => { progress.share = progress.share !== true; saveProgress(); syncSettings(); Snd.play('tap'); if (progress.share) Stats.log('consent', { yes: true, from: 'settings' }); };
-$('setTips').onclick = () => { progress.tips = {}; progress.tut = 0; saveProgress(); Snd.play('take'); $('setTips').querySelector('span').textContent = '\u2714 Tips on'; };
+$('setTips').onclick = () => { progress.tips = {}; progress.tut = 0; saveProgress(); Snd.play('take'); toast('Tips will show again as you play', 1.8); };   // a plain action: the button never changes shape
 function syncSound() {
   for (const id of ['soundBtn']) { $(id).innerHTML = progress.sound ? ICON.soundOn : ICON.soundOff; $(id).setAttribute('aria-label', progress.sound ? 'Sound on' : 'Sound off'); }
 }
