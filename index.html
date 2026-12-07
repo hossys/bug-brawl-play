@@ -1321,6 +1321,13 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #profile.v35 .pv-bar u{padding-left:0;font-size:11.5px;letter-spacing:-.2px}
 #profile.v35 .pv-who{right:36%}
 #profile.v35 .pv-card{padding-top:54px !important}
+/* v35.20: ribbon is its own row above the card, centred; level text centred in the banner's red shield */
+#profile.v35 .pv-body{padding-top:18px !important}
+#profile.v35 .pv-ribbon{position:relative !important;left:auto !important;top:auto !important;transform:none !important;width:84% !important;margin:0 auto 10px;display:flex}
+#profile.v35 .pv-card{padding-top:16px !important}
+#profile.v35 .pv-banner{padding-top:0 !important;justify-content:flex-start}
+#profile.v35 .pv-banner small{margin-top:24%}
+#profile.v35 .pv-banner b{margin-top:0 !important;font-size:28px}
 </style>
 </head>
 <body>
@@ -1425,8 +1432,8 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
       <button class="pv-close" id="profClose" aria-label="Close"></button>
     </div>
     <div class="pv-body">
+      <div class="pv-ribbon">My Stats</div>
       <div class="pv-card">
-        <div class="pv-ribbon">My Stats</div>
         <div class="pv-grid" id="profStats"></div>
       </div>
       <div class="pv-btns">
@@ -3315,7 +3322,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.19';   // shown in Settings
+const BUILD = 'v35.20';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
