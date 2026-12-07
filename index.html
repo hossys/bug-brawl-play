@@ -1506,6 +1506,14 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 .bi37-figs .chev{width:calc(var(--k) * 62);margin:0 calc(var(--k) * -12) calc(var(--k) * 100)}
 .bi37{--W:min(94vw,380px,calc((100vh - 76px - env(safe-area-inset-top)) / 1.9))}
 @supports (height:100dvh){.bi37{--W:min(94vw,380px,calc((100dvh - 76px - env(safe-area-inset-top)) / 1.9))}}
+/* v37.3: the Lv pills own a top band; the bugs stay below it and are smaller */
+.bi37-pill{top:calc(var(--k) * 60)}
+.bi37-figs{padding:calc(var(--k) * 124) calc(var(--k) * 40) calc(var(--k) * 52)}
+.bi37-figs img{height:calc(var(--k) * 168);max-width:36%}
+.bi37-figs img.big{height:calc(var(--k) * 212);max-width:46%}
+.bi37-figs img.solo{height:calc(var(--k) * 212);max-width:60%}
+.bi37-figs .chev{width:calc(var(--k) * 56);height:calc(var(--k) * 54);margin:0 calc(var(--k) * 6) calc(var(--k) * 70)}
+.bi37-figs .spark{top:calc(var(--k) * 140)}
 </style>
 </head>
 <body>
@@ -3504,7 +3512,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v37.2';   // shown in Settings
+const BUILD = 'v37.3';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
