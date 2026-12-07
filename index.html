@@ -1523,6 +1523,9 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 .bi37-rib{display:block;padding:0;font-size:calc(var(--k) * 46)}
 .bi37-rib span{position:absolute;left:19%;right:19%;top:57%;transform:translateY(-50%);display:block;text-align:center;line-height:1;white-space:nowrap;overflow:visible;padding-top:.06em}
 .bi37-rib span{left:23%;right:23%}
+/* v37.6: smaller title, more room from the folds */
+.bi37-rib{font-size:calc(var(--k) * 38)}
+.bi37-rib span{left:26%;right:26%}
 </style>
 </head>
 <body>
@@ -3521,7 +3524,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v37.5';   // shown in Settings
+const BUILD = 'v37.6';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5698,6 +5701,7 @@ function biSetTitle(t) {
   const r = $('biTitle'); r.innerHTML = '<span><i style="font-style:normal"></i></span>'; const sp = r.firstChild, w = sp.firstChild; w.textContent = t;
   let f = parseFloat(getComputedStyle(sp).fontSize), n = 0;
   while (w.getBoundingClientRect().width > sp.clientWidth && f > 8 && n++ < 40) sp.style.fontSize = (f *= .94) + 'px';
+  if (document.fonts && !biSetTitle.wait) { biSetTitle.wait = 1; document.fonts.ready.then(() => biSetTitle(w.textContent)); }   // refit once the title font has loaded
 }
 function openBug(kind) {
   Snd.init(); Snd.play('tap');
