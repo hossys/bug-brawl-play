@@ -3235,7 +3235,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.13';   // shown in Settings
+const BUILD = 'v35.14';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5706,7 +5706,7 @@ function drawPortrait(c, kind) {
 // Ring hole (frame art 291x300): centre (145.5, 125), radius 95 -> in this 86x98 canvas (CSS px) centre (42.9, 53.7), radius 24.
 const AV_IMG = {};
 // how wide (in ring radii) the band over the ring's top may be for each avatar: wide enough for its antenna tips, narrow enough to keep shells and wings inside; the beetle has no antennae
-const AV_BAND = { ant: .82, termite: .8, mosquito: .62, bee: .45, ladybug: .82, wasp: .45 };
+const AV_BAND = { ant: .82, termite: .8, mosquito: .62, bee: 1.2, ladybug: .82, wasp: 1.2 };
 const avPops = kind => kind !== 'beetle';
 function drawAvatar() {
   const kind = progress.avatar || 'ant', c = $('avatarCv');
@@ -5723,7 +5723,7 @@ function drawAvatar() {
     const bg = gb.createRadialGradient(cx, cy - r * .3, r * .1, cx, cy, r * 1.05); bg.addColorStop(0, '#cfe9ff'); bg.addColorStop(1, '#7fb6ee');
     gb.fillStyle = bg; gb.fillRect(cx - r - 2 * k, cy - r - 2 * k, 2 * r + 4 * k, 2 * r + 4 * k); gb.drawImage(im, x, y, w, h); gb.restore();
     // only the very top (antennae, crown of the head) rises over the ring, never the sides
-    if (avPops(kind)) { g.save(); g.beginPath(); g.rect(0, 0, c.width, cy - r * 1.2); g.rect(cx - r * (AV_BAND[kind] || .5), 0, 2 * r * (AV_BAND[kind] || .5), cy - r * .55); g.clip(); g.drawImage(im, x, y, w, h); g.restore(); }   // one smooth shape over the ring's top, so the antennae run unbroken across the gold
+    if (avPops(kind)) { g.save(); g.beginPath(); g.rect(0, 0, c.width, cy - r * 1.2); g.rect(cx - r * (AV_BAND[kind] || .5), 0, 2 * r * (AV_BAND[kind] || .5), cy - r * (kind === 'bee' || kind === 'wasp' ? .72 : .55)); g.clip(); g.drawImage(im, x, y, w, h); g.restore(); }   // one smooth shape over the ring's top, so the antennae run unbroken across the gold
   };
   if (im.complete && im.naturalWidth) paint(); else im.addEventListener('load', paint, { once: true });
 }
