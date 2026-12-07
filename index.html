@@ -1377,6 +1377,13 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 .bg36-stats{flex-direction:column;align-items:center;gap:3px;font-size:12px}
 .bg36-sub{font-size:13.5px;max-width:360px}
 .bg36-fig{height:88px}
+/* v36.1: info button clear of the ribbon, honey pot clear of the text */
+.bg36-title{width:min(62vw,270px) !important}
+.bg36-head{padding:0 50px}
+.bg36-info{top:50% !important;transform:translateY(-50%)}
+.bg36-info:active{transform:translateY(-50%) scale(.92) !important}
+.bg36-sub{max-width:340px !important;margin:2px 6px 0 !important}
+.bg36-wallet{margin:20px 0 14px !important}
 </style>
 </head>
 <body>
@@ -3372,7 +3379,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v36';   // shown in Settings
+const BUILD = 'v36.1';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
