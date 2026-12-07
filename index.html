@@ -2785,11 +2785,12 @@ function turretTick(S, r, dt) {
   r.cd = T.reload * (wild ? 2 : 1); r.recoil = 1;
   S.events.push({ type: 'fire', x: mx, y: my, i: r.i });
 }
+// v38: the stump's cannon, the nest's hornet strike and the guard bee's sting grow with their bug's level, like the bugs themselves
 function explode(S, sh) {
   const T = TYPES.beetle; let k = 0;
   for (const u of S.units) {
     if (u.dead || !hostile(S, sh.owner, u.owner)) continue;
-    if (Math.hypot(u.x - sh.x1, u.y - sh.y1) < T.splash + (u.air ? 6 : 0)) { hurt(S, u, T.dmg, 'turret', sh.owner); if (++k >= T.maxHits) break; }
+    if (Math.hypot(u.x - sh.x1, u.y - sh.y1) < T.splash + (u.air ? 6 : 0)) { hurt(S, u, T.dmg * lvMul(S, sh.owner, 'beetle'), 'turret', sh.owner); if (++k >= T.maxHits) break; }
   }
   S.events.push({ type: 'boom', x: sh.x1, y: sh.y1 - (sh.air ? AIR_ALT : 0), kills: k });
 }
@@ -2810,7 +2811,7 @@ function strikeHit(S, m) {
   const r = S.regions[m.to]; let lost = 0;
   if (hostile(S, m.owner, r.owner)) { lost = Math.floor(r.troops * STRIKE.dmg); r.troops -= lost; for (const k in r.guests) { const q = Math.floor(r.guests[k] * STRIKE.dmg); lost += q; r.guests[k] -= q; if (!r.guests[k]) delete r.guests[k]; } r.dmg = 0; r.flash = .8; r.bump = 1; }
   let kills = 0;
-  for (const u of S.units) if (!u.dead && hostile(S, m.owner, u.owner) && Math.hypot(u.x - m.x1, u.y - m.y1) < STRIKE.blast) { hurt(S, u, STRIKE.unitDmg, 'strike', m.owner); if (u.dead) kills++; }
+  for (const u of S.units) if (!u.dead && hostile(S, m.owner, u.owner) && Math.hypot(u.x - m.x1, u.y - m.y1) < STRIKE.blast) { hurt(S, u, STRIKE.unitDmg * lvMul(S, m.owner, 'wasp'), 'strike', m.owner); if (u.dead) kills++; }
   S.events.push({ type: 'blast', x: m.x1, y: m.y1, lost, kills, owner: m.owner, victim: r.owner, i: r.i });
 }
 function sendGuard(S, f, to) {
@@ -2839,7 +2840,7 @@ function guardTick(S, d, dt) {
   d.ang = angLerp(d.ang, Math.atan2(best.y - d.y, best.x - d.x), Math.min(1, dt * 10));
   if (d.cd > 0) return;
   d.cd = GUARD.reload;
-  S.projs.push({ kind: 'stinger', owner: d.owner, x0: d.x, y0: d.y - GUARD.alt, target: best, t: 0, dur: .22, dmg: 1, src: 'guard' });
+  S.projs.push({ kind: 'stinger', owner: d.owner, x0: d.x, y0: d.y - GUARD.alt, target: best, t: 0, dur: .22, dmg: lvMul(S, d.owner, 'bee'), src: 'guard' });
 }
 
 function factionAlive(S, f) {
@@ -3527,7 +3528,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v37.7';   // shown in Settings
+const BUILD = 'v38.0';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
