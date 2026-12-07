@@ -1328,6 +1328,8 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #profile.v35 .pv-banner{padding-top:0 !important;justify-content:flex-start}
 #profile.v35 .pv-banner small{margin-top:24%}
 #profile.v35 .pv-banner b{margin-top:0 !important;font-size:28px}
+/* v35.21: every stat icon the same height (width follows its own shape) */
+#profile.v35 .pv-grid i{width:86px !important;height:54px !important;transform:none !important;background-size:auto 100% !important;background-position:center bottom !important}
 </style>
 </head>
 <body>
@@ -3322,7 +3324,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v35.20';   // shown in Settings
+const BUILD = 'v35.21';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
