@@ -1526,6 +1526,9 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 /* v37.6: smaller title, more room from the folds */
 .bi37-rib{font-size:calc(var(--k) * 38)}
 .bi37-rib span{left:26%;right:26%}
+/* v37.7: title smaller still */
+.bi37-rib{font-size:calc(var(--k) * 31)}
+.bi37-rib span{left:28%;right:28%;top:58%}
 </style>
 </head>
 <body>
@@ -3524,7 +3527,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v37.6';   // shown in Settings
+const BUILD = 'v37.7';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
