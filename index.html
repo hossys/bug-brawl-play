@@ -3600,7 +3600,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v38.5';   // shown in Settings
+const BUILD = 'v38.6';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3765,9 +3765,10 @@ const Snd = {
 function safeInsets() { const cs = getComputedStyle($('safe')); return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 }; }
 // A home-screen web app on iPhone is told its window is one status bar shorter than the screen, which left
 // a band at the bottom. There the real size is the screen; the page and everything pinned to it stretch to fill it.
+const isHomeApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 function appHeight() {
   let h = innerHeight;
-  const app = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  const app = isHomeApp();
   if (app) {
     const p = $('vhProbe'), q = $('lvhProbe'); if (p) h = Math.max(h, p.offsetHeight); if (q) h = Math.max(h, q.offsetHeight);
     {   // v38.4: a home-screen app fills the whole screen even when iOS no longer sets navigator.standalone (the page stopped one status bar short)
@@ -3780,7 +3781,9 @@ function appHeight() {
 function fitPage() {
   const h = appHeight(), root = document.documentElement;
   if (!window.__bootDims) window.__bootDims = `i${innerHeight} s${screen.height} h${h}`;
-  root.classList.toggle('tall', h > innerHeight + 1); root.style.setProperty('--appH', h + 'px');
+  // v38.6: a home-screen app always pins the page to the full screen height. Before, the pin depended on innerHeight at that moment,
+  // and iOS sometimes reports the full height for a moment and then the short one without a resize, so the page fell back a status bar short
+  root.classList.toggle('tall', isHomeApp() ? h > 0 : h > innerHeight + 1); root.style.setProperty('--appH', h + 'px');
   return h;
 }
 // The island, homes on top included: the camera frames this, not the whole sea around it.
@@ -6070,6 +6073,10 @@ $('avatarBtn').onclick = openProfile;
 $('gearBtn').onclick = openProfile;
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && S && !S.over && !paused) { paused = true; drag = null; setAim(null); show('pause', true); } });
 addEventListener('resize', layout);
+// v38.6: iOS can change the reported height without a resize event (coming back to the app, after the status bar settles); re-check now and then
+{ const recheck = () => { const h = appHeight(), body = Math.round(document.body.getBoundingClientRect().height); if (h !== VH || Math.abs(body - h) > 2) layout(); };
+  addEventListener('pageshow', recheck); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(recheck, 300); });
+  addEventListener('orientationchange', () => setTimeout(recheck, 400)); setInterval(recheck, 1500); }
 
 function drawBug(c, kind) {
   const g = c.getContext('2d'), A = UNIT_ART[kind];
