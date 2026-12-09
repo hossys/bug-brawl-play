@@ -3607,7 +3607,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v38.9';   // shown in Settings
+const BUILD = 'v38.10';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3658,7 +3658,7 @@ try { document.documentElement.style.setProperty('--home-bg', `url(${HOME_BG})`)
 for (const k in UI23) document.documentElement.style.setProperty('--u_' + k, `url(${UI23[k]})`);
 document.documentElement.style.setProperty('--t_grass', `url(${TERRAIN_TILE.grass})`);   // v23 kit: result card, road, buttons
 $('pauseBtn').innerHTML = ICON.pause;
-{ const L = $('logoImg'), ok = () => { L.classList.add('ok'); $('splash').classList.add('ready'); setTimeout(() => leaveSplash(), Math.max(300, 2000 - performance.now())); };   // v38.7: reveal the splash once the logo is there
+{ const L = $('logoImg'), ok = () => { L.classList.add('ok'); $('splash').classList.add('ready'); setTimeout(() => leaveSplash(), Math.max(300, 3000 - performance.now())); };   // v38.7: reveal the splash once the logo is there
   L.onload = ok; L.onerror = ok; L.src = UI_ART.logo; if (L.complete && L.naturalWidth) ok(); }
 document.querySelectorAll('.ico-trophy').forEach(e => e.outerHTML = ICON.trophy);
 document.querySelectorAll('.ico-honey').forEach(e => e.outerHTML = UIMG('i_honey'));
