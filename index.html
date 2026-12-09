@@ -44,7 +44,8 @@ canvas#game.dim{filter:blur(2.5px) saturate(.85)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 [hidden]{display:none!important}
-#vhProbe{position:absolute;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none}
+#vhProbe,#lvhProbe{position:absolute;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none}
+#lvhProbe{height:100lvh}
 @media (display-mode: standalone){html{min-height:calc(100% + env(safe-area-inset-top))}}
 html.tall,html.tall body{height:var(--appH)}
 html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
@@ -686,7 +687,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .consent-card .btn{width:100%}
 
 /* ---------- v21: full screen ---------- */
-.prof-ver{margin:12px 0 0;text-align:center;font-size:11px;font-weight:700;color:rgba(122,42,20,.55)}
+.prof-ver{user-select:text;-webkit-user-select:text;margin:12px 0 0;text-align:center;font-size:11px;font-weight:700;color:rgba(122,42,20,.55)}
 #fsGuide{z-index:40}
 .fs-card{width:min(94vw,380px);padding:58px 20px 22px;text-align:left}
 .fs-card .ribbon.sk{left:50%;transform:translateX(-50%)}
@@ -1593,7 +1594,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 <body>
 <canvas id="game" aria-label="Battlefield"></canvas>
 <div id="fieldLight" aria-hidden="true" hidden></div>
-<div id="safe"></div><div id="vhProbe"></div>
+<div id="safe"></div><div id="vhProbe"></div><div id="lvhProbe"></div>
 
 <div id="hud" hidden>
   <button class="icon-btn sk sk-gold sk-btn" id="pauseBtn" aria-label="Pause"></button>
@@ -3599,7 +3600,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v38.3';   // shown in Settings
+const BUILD = 'v38.4';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3768,8 +3769,8 @@ function appHeight() {
   let h = innerHeight;
   const app = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
   if (app) {
-    const p = $('vhProbe'); if (p) h = Math.max(h, p.offsetHeight);
-    if (navigator.standalone !== undefined) {
+    const p = $('vhProbe'), q = $('lvhProbe'); if (p) h = Math.max(h, p.offsetHeight); if (q) h = Math.max(h, q.offsetHeight);
+    {   // v38.4: a home-screen app fills the whole screen even when iOS no longer sets navigator.standalone (the page stopped one status bar short)
       const lo = Math.min(screen.width, screen.height), hi = Math.max(screen.width, screen.height);
       if (Math.abs(innerWidth - lo) < 2) h = Math.max(h, hi); else if (Math.abs(innerWidth - hi) < 2) h = Math.max(h, lo);
     }
@@ -5987,7 +5988,7 @@ function syncFull() {
   const m = fsMode(), on = !!(document.fullscreenElement || document.webkitFullscreenElement);
   $('setFull').hidden = m === 'app' || m === 'none';
   $('setFull').textContent = on ? 'Leave full screen' : 'Play full screen';
-  $('profVer').textContent = `Bug Brawl ${BUILD} \u00b7 ${innerWidth}\u00d7${VH}` + (m === 'app' ? ` \u00b7 app ${innerHeight}/${$('vhProbe').offsetHeight}/${screen.height}` : '');
+  { const si = safeInsets(); $('profVer').textContent = `Bug Brawl ${BUILD} \u00b7 ${innerWidth}\u00d7${VH} \u00b7 ${m} \u00b7 i${innerHeight} v${$('vhProbe').offsetHeight} l${$('lvhProbe') ? $('lvhProbe').offsetHeight : 0} s${screen.width}x${screen.height} n${navigator.standalone} t${si.top} b${si.bottom}`; }
 }
 $('setFull').onclick = () => {
   Snd.play('tap');
