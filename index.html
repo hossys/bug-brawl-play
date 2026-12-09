@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>/* v38.7: pin a home-screen app to the full screen height before the big game script loads, so the first frame has no band at the bottom */
+(function(){try{var a=navigator.standalone===true||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;if(!a)return;
+var lo=Math.min(screen.width,screen.height),hi=Math.max(screen.width,screen.height),h=Math.max(innerHeight,Math.abs(innerWidth-lo)<2?hi:Math.abs(innerWidth-hi)<2?lo:0),r=document.documentElement;
+r.classList.add('tall');r.style.setProperty('--appH',h+'px');}catch(e){}})();</script>
 <title>Bug Brawl</title>
 <meta name="description" content="Bug Brawl: a cute insect army strategy game. Capture the garden colony by colony.">
 <meta name="theme-color" content="#b5121f">
@@ -701,7 +705,11 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .fs-card .btn{width:100%}
 
 /* splash with the logo */
-#splash{z-index:40;justify-content:center;gap:4vh;background:#2c4a22;isolation:isolate;cursor:pointer}
+#splash{z-index:40;justify-content:center;gap:4vh;background:linear-gradient(#5fa8ec,#9fd0f6 55%,#c9e6fb);isolation:isolate;cursor:pointer}
+/* v38.7: until the logo has loaded, the splash shows only the sky and a spinner (no broken-image box, no early "Tap to play") */
+#splash img:not(.ok){visibility:hidden}
+#splash:not(.ready) p{visibility:hidden}
+#splash:not(.ready)::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
 #splash::before{content:"";position:absolute;inset:-30px;z-index:-1;background:var(--home-bg) center 62%/cover;filter:blur(3px) brightness(.8)}
 #splash img{width:min(92vw,460px);height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45));animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
 #splash p{margin:0;font-family:var(--font-display);font-size:24px;color:#fff;-webkit-text-stroke:2px #3a1d0c;paint-order:stroke fill;
@@ -3600,7 +3608,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v38.6';   // shown in Settings
+const BUILD = 'v38.7';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3651,7 +3659,8 @@ try { document.documentElement.style.setProperty('--home-bg', `url(${HOME_BG})`)
 for (const k in UI23) document.documentElement.style.setProperty('--u_' + k, `url(${UI23[k]})`);
 document.documentElement.style.setProperty('--t_grass', `url(${TERRAIN_TILE.grass})`);   // v23 kit: result card, road, buttons
 $('pauseBtn').innerHTML = ICON.pause;
-$('logoImg').src = UI_ART.logo;
+{ const L = $('logoImg'), ok = () => { L.classList.add('ok'); $('splash').classList.add('ready'); };   // v38.7: reveal the splash once the logo is there
+  L.onload = ok; L.onerror = ok; L.src = UI_ART.logo; if (L.complete && L.naturalWidth) ok(); }
 document.querySelectorAll('.ico-trophy').forEach(e => e.outerHTML = ICON.trophy);
 document.querySelectorAll('.ico-honey').forEach(e => e.outerHTML = UIMG('i_honey'));
 document.querySelectorAll('.ico-gem').forEach(e => e.outerHTML = ICON.gem);
