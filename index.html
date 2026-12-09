@@ -1303,7 +1303,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
   background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMTgiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxNSIgZmlsbD0iIzJmYjUyYSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTciIHI9IjEyIiBmaWxsPSIjNGZkMDNmIi8+PHBhdGggZD0iTTEyIDIwLjVsNS41IDUuNUwyOC41IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=") center/100% 100% no-repeat !important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));z-index:2}
 
 /* v35.16 profile review: clear on/off states, a fixed Replay tips button, labelled progress, close away from the banner, no debug line */
-#profile.v35 .prof-ver{display:none}
+#profile.v35 .prof-ver{display:block;margin:10px 0 0;font:600 11px/1.3 system-ui;color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.6)}   /* v38.5: shown again; the screen-size line helps fix iPhone layout */
 #profile.v35 .pv-close{right:-4%;top:-17%;width:48px;height:48px;background:none;display:flex;align-items:center;justify-content:center}
 #profile.v35 .pv-close::before{content:"";width:36px;height:36px;background:var(--v-p_close) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 #profile.v35 .pv-close:active::before{transform:scale(.9)}
@@ -3600,7 +3600,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v38.4';   // shown in Settings
+const BUILD = 'v38.5';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -3779,6 +3779,7 @@ function appHeight() {
 }
 function fitPage() {
   const h = appHeight(), root = document.documentElement;
+  if (!window.__bootDims) window.__bootDims = `i${innerHeight} s${screen.height} h${h}`;
   root.classList.toggle('tall', h > innerHeight + 1); root.style.setProperty('--appH', h + 'px');
   return h;
 }
@@ -5988,7 +5989,7 @@ function syncFull() {
   const m = fsMode(), on = !!(document.fullscreenElement || document.webkitFullscreenElement);
   $('setFull').hidden = m === 'app' || m === 'none';
   $('setFull').textContent = on ? 'Leave full screen' : 'Play full screen';
-  { const si = safeInsets(); $('profVer').textContent = `Bug Brawl ${BUILD} \u00b7 ${innerWidth}\u00d7${VH} \u00b7 ${m} \u00b7 i${innerHeight} v${$('vhProbe').offsetHeight} l${$('lvhProbe') ? $('lvhProbe').offsetHeight : 0} s${screen.width}x${screen.height} n${navigator.standalone} t${si.top} b${si.bottom}`; }
+  { const si = safeInsets(); $('profVer').textContent = `Bug Brawl ${BUILD} \u00b7 ${innerWidth}\u00d7${VH} \u00b7 ${m} \u00b7 i${innerHeight} v${$('vhProbe').offsetHeight} l${$('lvhProbe') ? $('lvhProbe').offsetHeight : 0} s${screen.width}x${screen.height} n${navigator.standalone} t${si.top} b${si.bottom} \u00b7 body ${Math.round(document.body.getBoundingClientRect().height)} tall ${document.documentElement.classList.contains('tall') ? 1 : 0} \u00b7 boot ${window.__bootDims || ''}`; }
 }
 $('setFull').onclick = () => {
   Snd.play('tap');
