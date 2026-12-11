@@ -3821,7 +3821,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v40.3';   // shown in Settings
+const BUILD = 'v40.4';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6465,7 +6465,7 @@ const ABILITY_CARD = {
 };
 const RULE_CARDS = {
   send: { t: 'You send half', x: 'The number on a colony is <b>how many bugs are inside</b>. Each drag sends <b>half</b> of them, so 20 inside sends 10.', pic: [['h:anthill', 20], ['arrow', 10], ['h:termite', 6]] },
-  capture: { t: 'Take a home', x: 'Beat every bug inside and it is yours. The bugs of yours that are still alive <b>move in and become its bugs</b>: ants that take a beetle stump become beetles.', pic: [['b:ant'], ['arrow'], ['h:beetle']] },
+  capture: { t: 'Take a home', x: 'Beat every bug inside and it is yours. Your bugs that get there <b>move in and become its bugs</b>, counted by strength: a beetle is as tough as 3 ants, so <b>9 ants become 3 beetles</b>.', pic: [['b:ant'], ['arrow'], ['h:beetle']] },
   defend: { t: 'Defenders come out', x: 'When you attack, the bugs inside run out to fight. While you drag, a box shows <b>your bugs against theirs</b>. If it turns <b>red</b>, you are too weak: wait and grow first.', pic: [['h:termite', 12], ['arrow', 6], ['h:anthill', 9]] },
   guest: { t: 'Help your own colony', x: 'Send bugs to <b>your own</b> colony of another kind and they <b>stay what they are</b> and help defend it. They are the first to leave when you send from there.', pic: [['b:ant'], ['arrow'], ['h:termite']] },
 };
