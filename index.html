@@ -3821,7 +3821,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v40.2';   // shown in Settings
+const BUILD = 'v40.3';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -4880,6 +4880,9 @@ function drawBadge(g, r) {
 
 // ---------- frame ----------
 let lastTs = 0, clock = 0, simAcc = 0;
+// v40.3: battles play 12% slower (a playtester found them too fast to follow). Only the clock is scaled: the rules, the
+// bot tests and every timer (star target, abilities, wind) stay in game seconds, so nothing needed rebalancing.
+const PACE = 0.88;
 // The rules advance in fixed SIM_DT steps (same as the Node tests); drawing slides each bug between its last two
 // steps so motion stays smooth at 60 or 120 frames a second.
 function snapPositions() {
@@ -4919,7 +4922,7 @@ function frame(ts) {
     stepZoom(dt); if (mode === 'play') Tilt.step(dt);
     if (tut) tutTick();
     if (S && mode === 'play' && !paused && !(tut && tut.hold)) {
-      simAcc += dt; let n = 0; const s0 = performance.now();
+      simAcc += dt * PACE; let n = 0; const s0 = performance.now();
       while (simAcc >= SIM_DT && n < 6) { snapPositions(); update(S, SIM_DT); simAcc -= SIM_DT; n++; }
       frame.sim = performance.now() - s0;
       if (n === 6) simAcc = 0;                 // a long stall: drop the backlog instead of fast-forwarding
