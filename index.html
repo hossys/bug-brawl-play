@@ -3710,7 +3710,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v39';   // shown in Settings
+const BUILD = 'v39.1';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5738,7 +5738,7 @@ function openStage(k) {
   const items = [['Win the battle', ''], [`Win in under ${fmt(L.par)}`, r && r.t < 1e9 ? 'best ' + fmt(r.t) : ''], [`Lose ${STARS.maxLost} patches or fewer`, r && r.lost < 99 ? 'best ' + r.lost : '']];
   $('sgCrit').innerHTML = items.map(([txt, note], i) => `<li class="${ok(i) ? 'ok' : ''}"><img src="${UI23.check}" alt="${ok(i) ? 'done' : 'not yet'}" draggable="false"><span>${txt}</span><em>${note}</em></li>`).join('');
   $('sgPlay').textContent = done ? 'Play again' : 'Play';
-  const pick = new Set();
+  const pick = new Set((progress.boostPick || []).filter(b => progress.boosts[b] > 0));   // v39.1: remembers your last choice and anything you just bought
   const drawPick = () => {
     $('sgBoost').innerHTML = BOOSTS.map(b => { const n = progress.boosts[b.id];
       return `<button class="sgb${pick.has(b.id) ? ' on' : ''}${n ? '' : ' none'}" data-b="${b.id}" aria-pressed="${pick.has(b.id)}"><img src="${SHOP39[b.art]}" alt="" draggable="false">` +
@@ -5750,7 +5750,7 @@ function openStage(k) {
     };
   };
   drawPick();
-  $('sgPlay').onclick = () => { show('stage', false); startLevel(k, [...pick]); };
+  $('sgPlay').onclick = () => { show('stage', false); progress.boostPick = [...pick]; startLevel(k, [...pick]); };
   show('stage', true);
   Stats.log('screen', { to: 'stage', stage: L.n });
 }
@@ -6335,6 +6335,7 @@ $('consentNo').onclick = () => answerConsent(false);
 let tut = null;
 const HAND = new Path2D('M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z');
 function tutStart() {
+  if (progress.tut === undefined && progress.stars && progress.stars[0]) { progress.tut = 1; saveProgress(); }   // v39.1: won level 1 before the tutorial existed
   if (!S || S.L.n !== 1 || progress.tut) return;
   tut = { step: -1, hold: false, from: -1, to: -1, tap: false, until: 0 };
   for (const f of S.L.enemies) if (S.ai[f]) S.ai[f].t += 20;   // the enemy gives you time while you learn
@@ -6527,7 +6528,7 @@ function dealsToday() {
   const b = BOOSTS[dayNo() % BOOSTS.length], all = BOOSTS.reduce((a, x) => a + x.cost, 0), off = c => Math.round(c * .7);
   return [
     { id: 'crate', art: 'crate', nm: 'Honey crate', sub: '650 honey', was: 50, cost: 35, give: () => giveHoney(650) },
-    { id: 'b1', art: b.art, nm: b.name, sub: 'One booster', was: b.cost, cost: off(b.cost), give: () => { progress.boosts[b.id]++; } },
+    { id: 'b1', art: b.art, nm: b.name, sub: 'One booster', was: b.cost, cost: off(b.cost), give: () => { progress.boosts[b.id]++; progress.boostPick = [...new Set([...(progress.boostPick || []), b.id])]; } },
     { id: 'pack', art: 'b_pack', nm: 'Booster pack', sub: 'One of each booster', was: all, cost: off(all), give: () => { for (const x of BOOSTS) progress.boosts[x.id]++; } },
   ];
 }
@@ -6542,7 +6543,8 @@ function renderShop() {
     (o.lock ? '' : `<button data-s="${sec}" data-q="${q}"${o.sold || o.off || progress.gems < o.cost ? ' disabled' : ''}>${o.sold ? 'Bought' : UIMG('i_gem') + o.cost}</button>`) + '</div>';
   const D = progress.deals && progress.deals.day === dayNo() ? progress.deals : (progress.deals = { day: dayNo(), got: [] });
   const deals = dealsToday().map(o => Object.assign(o, { tag: '-30%', sold: D.got.includes(o.id) }));
-  const boosts = BOOSTS.map(b => ({ art: b.art, nm: b.name, sub: b.sub, cost: b.cost, own: progress.boosts[b.id], give: () => { progress.boosts[b.id]++; } }));
+  const want = id => { progress.boostPick = [...new Set([...(progress.boostPick || []), id])]; };
+  const boosts = BOOSTS.map(b => ({ art: b.art, nm: b.name, sub: b.sub, cost: b.cost, own: progress.boosts[b.id], give: () => { progress.boosts[b.id]++; want(b.id); } }));
   const fill = potFull() - potAmount();
   const honey = [
     { art: 'jar', nm: '120', cost: 10, give: () => giveHoney(120), key: 'honey120' },
@@ -6584,7 +6586,7 @@ function boot(seed) {
 window.claude?.hot?.snapshot?.(() => ({ progress }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
-window.__tw = { perf, Tilt, regionAt, sendTroops, get S() { return S; }, startLevel, toMenu, showResult, LEVELS, setPaused: v => paused = v, setAim, cam, zoomAt, clampCam };
+window.__tw = { perf, Tilt, regionAt, sendTroops, get S() { return S; }, startLevel, toMenu, showResult, LEVELS, setPaused: v => paused = v, setAim, cam, zoomAt, clampCam, Stats };
 
 // v26.1 public site only: a home-screen app or the CDN can keep serving an old page for a while.
 // When version.json names a newer build, reload with a fresh address (never mid-battle, at most once per build).
