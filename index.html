@@ -1004,6 +1004,30 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .ob-nav .dots i.on{background:radial-gradient(circle at 40% 35%,#fff3a0,#f0a010);box-shadow:0 0 0 2px #c07008}
 @media (max-height:800px){.ob-hero{width:40%}.ob-row{padding:1px 0}.ob-row img{width:28px;height:28px}.ob-row{grid-template-columns:28px auto 1fr}.ob-chips span{font-size:12px}.ob-chips span img{width:28px;height:28px}
   .ob-pic img{aspect-ratio:16/10}.ob-text{font-size:13.5px}}
+/* v40.5 bug compare table, bug cards from the Bugs tab, hold a colony in battle to see its bug */
+#intro{z-index:20}
+.cmp-row.unk{position:relative}
+.cmp-row.unk::before{content:'?';position:absolute;left:6px;top:50%;width:58px;transform:translateY(-50%);z-index:1;text-align:center;font:400 34px/1 var(--font-display);color:#fff;-webkit-text-stroke:2px #5a2a18;paint-order:stroke fill}
+.cmp-open{display:flex;align-items:center;gap:8px;margin:-4px auto 12px;padding:8px 18px 9px 10px;border:0;border-radius:20px;cursor:pointer;
+  background:linear-gradient(#8a2ab8,#5e1388);box-shadow:inset 0 0 0 2.5px #f2b21b,0 3px 4px rgba(0,0,0,.3);font:400 17px/1 var(--font-display);color:#ffd52e;-webkit-text-stroke:1.2px #3a0620;paint-order:stroke fill}
+.cmp-open i{width:30px;height:30px;background:var(--o-s_atk) center/contain no-repeat}
+.bg36-card .bg36-i{position:absolute;right:4px;top:4px;z-index:3;width:28px;height:28px;border:0;border-radius:50%;padding:0;cursor:pointer;
+  background:radial-gradient(circle at 40% 35%,#6aa8ff,#2456c8);box-shadow:0 0 0 2px #fff,0 2px 3px rgba(0,0,0,.3);font:400 17px/28px var(--font-display);color:#fff}
+.cmp-list{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.cmp-row{display:grid;grid-template-columns:58px 1fr 58px;align-items:center;gap:8px;padding:5px 6px;border-radius:14px;background:#f6e6cc;box-shadow:inset 0 0 0 2px #e8cfa6;cursor:pointer;text-align:left}
+.cmp-row img.h{width:58px;height:58px;border-radius:12px;object-fit:cover;object-position:50% 18%;box-shadow:0 0 0 2px #f2b21b}
+.cmp-row.unk img.h{filter:brightness(0) opacity(.45)}
+.cmp-row b{font:400 16px/1 var(--font-display);color:#4a1a14}
+.cmp-row b small{font:800 11px/1 inherit;color:#8a4a30;margin-left:4px}
+.cmp-bars{display:grid;grid-template-columns:16px 1fr 16px 1fr;gap:3px 5px;align-items:center;margin-top:4px}
+.cmp-bars img{width:16px;height:16px}
+.cmp-bars span{height:8px;border-radius:5px;background:#e0c8a8;overflow:hidden}
+.cmp-bars span i{display:block;height:100%;border-radius:5px;background:linear-gradient(#8ef05a,#3fb51e)}
+.cmp-w{display:flex;flex-direction:column;align-items:center;font:400 18px/1 var(--font-display);color:#b8350f}
+.cmp-w small{font:800 9.5px/1.1 inherit;color:#8a4a30;text-align:center;margin-top:2px}
+.cmp-unk{grid-column:2 / 4;font-weight:800;font-size:13px;color:#8a4a30}
+.cmp-note{margin:2px 4px 18px;font-weight:800;font-size:12.5px;line-height:1.3;color:#5a2a18;text-align:center}
+@media (max-height:800px){.cmp-row{grid-template-columns:46px 1fr 52px;padding:3px 5px}.cmp-row img.h{width:46px;height:46px}.cmp-list{gap:4px}.cmp-row.unk::before{width:46px;left:5px;font-size:28px}}
 /* v38.3 daily window, after the owner's ChatGPT mock: 4-column gift calendar with a big day-7 chest, task cards with badges and claim states */
 #daily .dl-x{position:absolute;z-index:5;right:-10px;top:30px;width:50px;height:50px;border:0;padding:0;background:var(--v-p_close) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 #daily .dl-card{padding-top:48px;padding-bottom:4px}
@@ -1792,6 +1816,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
   </div>
   <p class="bg36-sub">Win battles to earn honey. Spend it to make a bug stronger: +5% health and bite per level.</p>
   <div class="bg36-wallet"><i></i><span id="bugsHoney">0</span><button id="bugsHoneyPlus" aria-label="Get more honey"></button></div>
+  <button class="cmp-open" id="cmpOpen"><i></i>Compare bugs</button>
   <div class="bg36-grid" id="legend"></div>
   <p class="bg36-note"><i></i><span>More bugs join on the Trophy road.</span></p>
 </section>
@@ -3821,7 +3846,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v40.4';   // shown in Settings
+const BUILD = 'v40.5';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5675,6 +5700,9 @@ cv.addEventListener('pointerdown', e => {
   // only your own colonies can send, so a press that lands just off one of yours (on a neighbour's edge) still picks yours
   if (!aim && (r == null || S.regions[r].owner !== 'tide')) { const o = ownNear(w, 70); if (o != null) r = o; }
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: w.x, y: w.y, moved: false, sources: [], hover: r, r0: r, pan: false, cpx: cam.px, cpy: cam.py };
+  { const d0 = drag, rr = regionAt(w);   // v40.5: hold a colony to see the card of the bug it raises (the battle waits)
+    if (rr != null) d0.lp = setTimeout(() => { if (drag !== d0 || d0.moved || pointers.size !== 1 || paused || !S || S.over) return;
+      d0.lpDone = true; drag = null; tapSel = null; paused = true; vibe(10); showIntro([{ bug: TYPES[S.regions[rr].type].unit, view: true }], () => { paused = false; }); }, 550); }
   const ownHere = !aim && r != null && S.regions[r].owner === 'tide';
   if (ownHere && (cam.z <= 1.01 || homeAt(w) === r)) drag.sources.push(r);   // zoomed in, own ground away from the home pans
   else if (cam.z > 1.01) drag.pan = true;
@@ -5689,7 +5717,7 @@ cv.addEventListener('pointermove', e => {
     return;
   }
   if (!drag || e.pointerId !== drag.id) return;
-  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 10) { drag.moved = true; tapSel = null; }
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 10) { drag.moved = true; tapSel = null; clearTimeout(drag.lp); }
   if (drag.pan) { if (drag.moved && !zoomAnim) { cam.px = drag.cpx + e.clientX - drag.sx; cam.py = drag.cpy + e.clientY - drag.sy; clampCam(); camMoved(); } return; }
   const w = toWorld(e); drag.x = w.x; drag.y = w.y;
   const r = regionAt(w), h = homeAt(w); drag.hover = r;
@@ -5700,7 +5728,7 @@ function endPointer(e, cancel) {
   pointers.delete(e.pointerId);
   if (pinch) { if (pointers.size < 2) { if (pinch.tilt) Tilt.release(pinch.dir || 0); pinch = null; } drag = null; return; }
   if (!drag || e.pointerId !== drag.id) return;
-  const d = drag; drag = null;
+  const d = drag; drag = null; clearTimeout(d.lp);
   if (cancel || !S || S.over) return;
   if (d.pan && d.moved) return;
   const w = toWorld(e), r = regionAt(w);
@@ -5775,7 +5803,7 @@ const ROAD = [
 const roadFloor = t => ROAD.reduce((f, r) => (t >= r.t ? r.t : f), 0);
 // v34 home kit: every piece as a CSS variable (--u-<name>), the bar icons as plain images
 if (typeof UI34 !== 'undefined') for (const k in UI34) document.documentElement.style.setProperty('--u-' + k, `url(${UI34[k]})`);
-if (typeof ONB40 !== 'undefined') for (const k of ['rib', 'close', 'leafL', 'leafR', 'prev', 'next', 'pill']) document.documentElement.style.setProperty('--o-' + k, `url(${ONB40[k]})`);
+if (typeof ONB40 !== 'undefined') for (const k of ['rib', 'close', 'leafL', 'leafR', 'prev', 'next', 'pill', 's_atk']) document.documentElement.style.setProperty('--o-' + k, `url(${ONB40[k]})`);
 if (typeof SHOP39 !== 'undefined') for (const k of ['title', 'sec', 'timer', 'tag', 'ribbon']) document.documentElement.style.setProperty('--s-' + k, `url(${SHOP39[k]})`);
 { const nv = (n, old) => typeof UI34 !== 'undefined' && UI34[n] ? `<img src="${UI34[n]}" alt="">` : UIMG(UI_ART[n] ? n : old);   // v28.2 painted nav icons, the old kit as fallback
   $('navBugs').innerHTML = nv('n_bugs', 'i_ant'); $('navRoad').innerHTML = nv('n_road', 'i_trophy_leaf'); $('navHome').innerHTML = nv('n_home', 'i_anthill'); $('navMap').innerHTML = nv('n_map', 'i_map'); $('navShop').innerHTML = nv('n_shop', 'i_shop'); }
@@ -6029,11 +6057,13 @@ function renderBugs() {
       `<b class="bg36-name">${BUG_NAME[kind]}</b><div class="bg36-stats"><span>❤️ HP ${st.hp}</span><span>⚔️ ${UNITS[kind].melee ? 'Bite' : 'Hit'} ${st.dmg}</span></div>` +
       `<button class="bg36-buy${max ? ' max' : poor ? ' poor' : ''}" aria-label="${max ? 'Top level' : `Upgrade for ${cost} honey`}">${max ? 'MAX' : `<i></i>${cost}`}</button>`;
     c.onclick = () => openBug(kind);
+    if (typeof ONB40 !== 'undefined') { const ib = document.createElement('button'); ib.className = 'bg36-i'; ib.textContent = 'i'; ib.setAttribute('aria-label', BUG_NAME[kind] + ' card'); ib.onclick = ev => { ev.stopPropagation(); Snd.play('tap'); showIntro([{ bug: kind, view: true }]); }; c.appendChild(ib); }
     c.querySelector('.bg36-buy').onclick = ev => { ev.stopPropagation(); openBug(kind); };
     grid.appendChild(c);
   }
   syncWallet();
 }
+$('cmpOpen').onclick = () => { Snd.init(); Snd.play('tap'); showIntro([{ compare: true }]); };
 $('bugsInfo').onclick = () => { Snd.play('tap'); toast('Every level gives <b>+5% health and bite</b>, and your bug gets a new look up to level 10.', 3); };
 $('bugsHoneyPlus').onclick = () => { Snd.play('tap'); setTab('shop'); };
 // The level-up window: what you have, what the next level gives, and every look you can reach.
@@ -6465,7 +6495,7 @@ const ABILITY_CARD = {
 };
 const RULE_CARDS = {
   send: { t: 'You send half', x: 'The number on a colony is <b>how many bugs are inside</b>. Each drag sends <b>half</b> of them, so 20 inside sends 10.', pic: [['h:anthill', 20], ['arrow', 10], ['h:termite', 6]] },
-  capture: { t: 'Take a home', x: 'Beat every bug inside and it is yours. Your bugs that get there <b>move in and become its bugs</b>, counted by strength: a beetle is as tough as 3 ants, so <b>9 ants become 3 beetles</b>.', pic: [['b:ant'], ['arrow'], ['h:beetle']] },
+  capture: { t: 'Take a home', x: 'Beat every bug inside and it is yours. Your bugs that get there <b>move in and become its bugs</b>, counted by toughness: a beetle is as tough as 3⅓ ants, so <b>10 ants become 3 beetles</b>.', pic: [['b:ant'], ['arrow'], ['h:beetle']] },
   defend: { t: 'Defenders come out', x: 'When you attack, the bugs inside run out to fight. While you drag, a box shows <b>your bugs against theirs</b>. If it turns <b>red</b>, you are too weak: wait and grow first.', pic: [['h:termite', 12], ['arrow', 6], ['h:anthill', 9]] },
   guest: { t: 'Help your own colony', x: 'Send bugs to <b>your own</b> colony of another kind and they <b>stay what they are</b> and help defend it. They are the first to leave when you send from there.', pic: [['b:ant'], ['arrow'], ['h:termite']] },
 };
@@ -6516,6 +6546,21 @@ function statRows(kind) {
   return '<div class="ob-stats">' + row('s_hp', 'Health', U.hp / mx(k => UNITS[k].hp)) + row('s_atk', 'Attack', dps(kind) / mx(dps)) +
     row('s_spd', 'Speed', U.speed / mx(k => UNITS[k].speed)) + row('s_egg', 'Build speed', build(kind) / mx(build)) + '</div>';
 }
+const DEBUT_OF = k => BUG_DEBUT[HOME_OF[k]] || 1;
+const knowsBug = k => !!(progress.seen && progress.seen['b_' + k]) || (progress.unlocked || 1) > DEBUT_OF(k) || k === 'ant';
+function worthTxt(x) { const F = [[1 / 3, '⅓'], [2 / 3, '⅔'], [1, '1'], [4 / 3, '1⅓'], [5 / 3, '1⅔'], [2, '2'], [7 / 3, '2⅓'], [8 / 3, '2⅔'], [3, '3'], [10 / 3, '3⅓'], [11 / 3, '3⅔'], [4, '4']]; return F.reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a)[1]; }
+function compareHtml() {
+  const dps = k => { const W = UNITS[k].melee || UNITS[k].gun; return W.dmg * (W.burst || 1) / W.cd; }, mx = f => Math.max(...BUG_KINDS.map(f)), build = k => 1 / TYPES[HOME_OF[k]].period;
+  const bar = (ic, v) => `<img src="${ONB40[ic]}" alt=""><span><i style="width:${Math.round(12 + 88 * Math.min(1, v))}%"></i></span>`;
+  const rows = BUG_KINDS.map(k => {
+    if (!knowsBug(k)) return `<div class="cmp-row unk"><img class="h" src="${ONB40['bug_' + k]}" alt=""><span class="cmp-unk">Joins on stage ${DEBUT_OF(k)}</span></div>`;
+    const lv = bugLv(k), m = 1 + LEVEL_STEP * (lv - 1), U = UNITS[k];
+    return `<div class="cmp-row" data-k="${k}" role="button"><img class="h" src="${ONB40['bug_' + k]}" alt=""><div><b>${U.name}<small>Lv ${lv}</small></b><div class="cmp-bars">` +
+      bar('s_hp', U.hp * m / mx(q => UNITS[q].hp)) + bar('s_atk', dps(k) * m / mx(dps)) + bar('s_spd', U.speed / mx(q => UNITS[q].speed)) + bar('s_egg', build(k) / mx(build)) +
+      `</div></div><span class="cmp-w">${worthTxt(U.hp / UNITS.ant.hp)}<small>ant${U.hp / UNITS.ant.hp > 1.2 ? 's' : ''}<br>tough</small></span></div>`;
+  }).join('');
+  return `<div class="cmp-list">${rows}</div><p class="cmp-note">Tap a bug for its card. When your bugs take a home they become its bug, counted by toughness (the number on the right): <b>10 ants make 3 beetles</b>.</p>`;
+}
 function showIntro(cards, done) {
   introQ = cards; introDone = done; let i = 0;
   const finish = () => { show('intro', false); const d = introDone; introDone = null; if (d) d(); };
@@ -6523,13 +6568,17 @@ function showIntro(cards, done) {
     const c = introQ[i], box = $('inCard'); box.innerHTML = '';
     const nav = introQ.length > 1 ? `<div class="ob-nav"><button class="prev" aria-label="Back"${i ? '' : ' disabled'}></button><span class="dots">${introQ.map((_, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span><button class="nx" aria-label="Next"></button></div>` : '';
     if (c.bug) {
-      progress.seen['b_' + c.bug] = 1;
-      $('inTitle').textContent = 'NEW BUG!';
+      if (!c.view) progress.seen['b_' + c.bug] = 1;
+      $('inTitle').textContent = c.view ? 'BUG INFO' : 'NEW BUG!';
       box.innerHTML = `<div class="ob-top"><img class="ob-hero" src="${ONB40['bug_' + c.bug]}" alt="" draggable="false"><div class="ob-side"><b class="ob-name">${UNITS[c.bug].name}</b><span class="hm"></span>` +
         `<p class="ob-from">Made in:<br>${TYPES[HOME_OF[c.bug]].name}</p></div></div>` + statRows(c.bug) +
         `<div class="ob-chips">${CHIPS[c.bug].map(([ic, t]) => `<span><img src="${ONB40[ic]}" alt="">${t}</span>`).join('')}</div>` +
         (ABILITY_CARD[c.bug] ? `<p class="ob-ab"><b>${ABILITY_CARD[c.bug][0]}:</b> ${ABILITY_CARD[c.bug][1]}</p>` : '') + nav;
       box.querySelector('.hm').replaceWith(homeCanvas(HOME_OF[c.bug], ''));
+    } else if (c.compare) {
+      $('inTitle').textContent = 'COMPARE';
+      box.innerHTML = compareHtml();
+      for (const el of box.querySelectorAll('.cmp-row[data-k]')) el.onclick = () => { Snd.play('tap'); const k = el.dataset.k; show('intro', false); const d = introDone; introDone = null; showIntro([{ bug: k, view: true }], () => showIntro([{ compare: true }], d)); };
     } else {
       let pic, badges = [], title, text;
       if (c.rule) { progress.seen['r_' + c.rule] = 1; const R = RULE_CARDS[c.rule]; [pic, badges = []] = RULE_PIC[c.rule]; title = R.t; text = R.x; $('inTitle').textContent = 'HOW IT WORKS'; }
@@ -6547,7 +6596,7 @@ function showIntro(cards, done) {
   $('inNext').onclick = () => { Snd.play('tap'); if (++i < introQ.length) draw(); else finish(); };
   $('inSkip').onclick = () => { Snd.play('tap'); for (const c of introQ) { if (c.bug) progress.seen['b_' + c.bug] = 1; if (c.rule) progress.seen['r_' + c.rule] = 1; } saveProgress(); finish(); };
   draw(); show('intro', true);
-  Stats.log('intro', { cards: cards.map(c => c.bug || c.rule || c.ability) });
+  if (!cards.some(c => c.view || c.compare)) Stats.log('intro', { cards: cards.map(c => c.bug || c.rule || c.ability) });
 }
 // ---------- level 1 hand guide ----------
 // The first time you play level 1 a hand shows three moves (drag, drag again, tap-tap) and the battle waits for each.
