@@ -920,6 +920,39 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .sgb.none img{filter:saturate(.4) brightness(.95);opacity:.75}
 .sgb.none i{background:linear-gradient(#8be65f,#3aa52a);-webkit-text-stroke:1px #1f5a0a}
 .sgb.on{background:linear-gradient(#fff3a8,#ffc93a);box-shadow:inset 0 0 0 3px #f28a00,0 0 0 3px #fff,0 0 14px 4px rgba(255,210,60,.9);transform:translateY(-3px) scale(1.04)}
+/* v40 onboarding cards: a new bug before the level it first appears in, a rule per early level, and pause tips in battle */
+.in-box .rs-card{padding:40px 16px 44px;text-align:center;color:#4a1a14}
+.in-box .dl-title.long{font-size:23px;white-space:nowrap}
+.in-box{width:min(92vw,350px)}
+.in-pic{position:relative;width:150px;height:150px;margin:0 auto 4px}
+.in-pic img.por{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 5px #f2b21b,0 0 0 8px #7a2a10,0 6px 10px rgba(0,0,0,.35)}
+.in-pic canvas.home{position:absolute;right:-26px;bottom:-12px;width:78px;height:78px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.in-name{font:400 30px/1 var(--font-display);color:#5a1a10;margin:6px 0 0}
+.in-from{font-weight:800;font-size:13px;color:#8a4a30;margin:2px 0 8px}
+.in-stats{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;margin:0 6px 8px;text-align:left}
+.in-stats b{font:400 15px/1 var(--font-display);color:#5a1a10}
+.in-bar{display:flex;gap:3px}
+.in-bar i{flex:1;height:13px;border-radius:4px;background:#e2c9a5;box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+.in-bar i.on{background:linear-gradient(#ffd24a,#f08a12);box-shadow:inset 0 -2px 0 rgba(150,60,0,.35),0 0 0 1px #c66a08}
+.in-chips{display:flex;flex-direction:column;gap:6px;margin:4px 0 6px}
+.in-chips span{display:block;padding:7px 10px;border-radius:12px;background:#fff3dc;box-shadow:inset 0 0 0 2px #e8c28a;font-weight:800;font-size:14px;line-height:1.25;color:#5a2a18;text-align:left}
+.in-chips span b{color:#b8350f}
+.in-rule-pic{position:relative;height:130px;margin:8px auto 10px;display:flex;align-items:center;justify-content:center;gap:4px}
+.in-rule-pic > div{position:relative;width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+.in-rule-pic canvas{width:110px;height:110px}
+.in-rule-pic .arrow b{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:400 18px/1 var(--font-display);color:#fff;padding:2px 8px;border-radius:12px;background:linear-gradient(#ff9a3a,#e05a10);-webkit-text-stroke:0;box-shadow:0 0 0 2px #fff}
+.in-rule-pic .num{position:absolute;top:6px;min-width:40px;padding:3px 8px;border-radius:14px;font:400 20px/1 var(--font-display);color:#fff;background:linear-gradient(#5ccf3a,#2e8f1d);box-shadow:0 0 0 2px #fff,0 3px 4px rgba(0,0,0,.3)}
+.in-rule-pic .arrow{position:relative;font:400 40px/1 var(--font-display);color:#f08a12;-webkit-text-stroke:2px #7a3a08;paint-order:stroke fill}
+.in-rule-t{font:400 24px/1.05 var(--font-display);color:#5a1a10;margin:0 0 6px}
+.in-rule-x{font-weight:800;font-size:15px;line-height:1.35;color:#6a3020;margin:0 4px 6px}
+.in-rule-x b{color:#b8350f}
+.in-dots{display:flex;justify-content:center;gap:7px;margin:8px 0 2px}
+.in-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.45)}
+.in-dots i.on{background:#ffd24a;box-shadow:0 0 0 2px #7a3a08}
+@media (max-height:800px){#intro .rs-box{padding-top:54px}.in-box .rs-card{padding:34px 14px 40px}.in-pic{width:104px;height:104px}.in-pic canvas.home{width:60px;height:60px;right:-20px}
+  .in-name{font-size:25px}.in-from{margin-bottom:5px}.in-stats{gap:3px 8px}.in-bar i{height:10px}.in-chips{gap:4px}.in-chips span{padding:5px 9px;font-size:12.5px}
+  .in-rule-pic{height:112px}.in-rule-pic > div,.in-rule-pic canvas{width:94px;height:94px}.in-rule-x{font-size:14px}}
+#intro{overflow-y:auto}
 /* v38.3 daily window, after the owner's ChatGPT mock: 4-column gift calendar with a big day-7 chest, task cards with badges and claim states */
 #daily .dl-x{position:absolute;z-index:5;right:-10px;top:30px;width:50px;height:50px;border:0;padding:0;background:var(--v-p_close) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 #daily .dl-card{padding-top:48px;padding-bottom:4px}
@@ -1838,6 +1871,14 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
   </div>
 </section>
 
+<section id="intro" class="screen modal" hidden>
+  <div class="rs-box dl-box in-box" role="dialog" aria-labelledby="inTitle">
+    <img class="rs-rib" id="inRib" alt="" draggable="false"><b class="dl-title" id="inTitle">NEW BUG!</b>
+    <div class="rs-card in-card" id="inCard"></div>
+    <div class="in-dots" id="inDots"></div>
+    <div class="rs-btns"><button class="rs-btn green" id="inNext">Got it!</button></div>
+  </div>
+</section>
 <section id="stage" class="screen modal" hidden>
   <div class="rs-box dl-box sg-box" role="dialog" aria-labelledby="sgTitle">
     <img class="rs-rib" id="sgRib" alt="" draggable="false"><b class="dl-title" id="sgTitle">LEVEL 1</b>
@@ -3710,7 +3751,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v39.1';   // shown in Settings
+const BUILD = 'v40';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5450,7 +5491,7 @@ function updateHud() {
   for (const [id, kind, label] of [['abStrike', 'strike', 'Hornet'], ['abGuard', 'guard', 'Guard bee']]) {
     const b = $(id), a = abilityState(kind);
     b.hidden = !a.show; any = any || a.show;
-    if (a.show && !S.over && !progress.tips['ab_' + kind]) { progress.tips['ab_' + kind] = 1; saveProgress(); abTip(kind); }
+    if (a.show && !S.over && !progress.tips['ab_' + kind]) { progress.tips['ab_' + kind] = 1; saveProgress(); paused = true; showIntro([{ ability: kind === 'guard' ? 'bee' : 'wasp' }], () => { paused = false; abTip(kind); }); }
     b.querySelector('.cd').textContent = !a.ready && a.secs != null ? a.secs : '';
     b.style.setProperty('--p', Math.min(1, a.c).toFixed(3));
     b.classList.toggle('ready', a.ready);
@@ -5638,9 +5679,11 @@ function startLevel(k, boost) {
   buildHud();
   progress.tries = progress.tries || {}; progress.tries[k] = (progress.tries[k] || 0) + 1; saveProgress();
   Stats.log('game_start', { stage: S.L.n, attempt: progress.tries[k], lv: progress.lv || {}, trophies: progress.trophies });
-  tut = null; tutStart();
+  tut = null;
+  const cards = introCardsFor(LV, S);
+  if (cards.length) { paused = true; showIntro(cards, () => { paused = false; tutStart(); }); } else tutStart();
   if (S.L.boss) setTimeout(() => toast(`<b>${S.L.boss.name}</b> (crown): her home is ${S.L.boss.hp}× as tough, holds ${S.L.boss.cap} and raises bugs faster.`, 5.5), 900);
-  if (S.L.n === 6 && !progress.tips.newbugs) { progress.tips.newbugs = 1; saveProgress(); setTimeout(() => toast('<b>New bugs at the Stream Bank!</b> Mosquito ponds, wasp nests and beehives. Their flyers cross water, and nests and hives give you special attacks.', 7), 1800); }
+  if (false && S.L.n === 6 && !progress.tips.newbugs) { progress.tips.newbugs = 1; saveProgress(); setTimeout(() => toast('<b>New bugs at the Stream Bank!</b> Mosquito ponds, wasp nests and beehives. Their flyers cross water, and nests and hives give you special attacks.', 7), 1800); }
   if (S.map.hasTerr && !progress.tips.terrain) { progress.tips.terrain = 1; saveProgress(); setTimeout(() => toast('<b>Swamp, tall grass and rocky lands</b> slow your walking bugs. Flyers pass right over them.', 6), 2500); }
 }
 // The trophy road: ten lands. Reaching one is a gate (trophies never fall below it) and pays its reward.
@@ -6330,6 +6373,98 @@ function answerConsent(yes) {
 $('consentYes').onclick = () => answerConsent(true);
 $('consentNo').onclick = () => answerConsent(false);
 
+// ---------- v40 onboarding: cards before a level, pause cards in battle ----------
+// A friend's test: nobody could tell what the number means, why half the bugs leave, what happens after a capture,
+// how strong each bug is or that the hornet strike exists. Each answer now gets a card the first time it matters.
+const HOME_OF = { ant: 'anthill', termite: 'termite', beetle: 'beetle', mosquito: 'pond', wasp: 'wasp', bee: 'hive' };
+const BUG_INFO = {
+  ant: ['Raised fastest of all', 'Can’t hit flying bugs'],
+  termite: ['Tough: twice the bites of an ant', 'Chews through a home 3× faster', 'Can’t hit flying bugs'],
+  beetle: ['Toughest bug, slow to raise', 'Machine gun: <b>hits flying bugs too</b>', 'Its stump has a cannon that shoots nearby enemies'],
+  mosquito: ['<b>Flies over water</b> on a straight line', 'Throws spears from a distance', 'Ants and termites can’t touch it'],
+  wasp: ['<b>Flies over water</b>', 'Fast stinger shots', 'Its nest powers the <b>Hornet strike</b> (see below)'],
+  bee: ['<b>Flies over water</b>', 'Cheap and quick to raise', 'Its hive powers the <b>Guard bee</b>'],
+};
+const ABILITY_CARD = {
+  wasp: ['Hornet strike', 'Your Wasp nest fills a ring at the bottom. When it is full, <b>tap it, then tap an enemy colony</b>: a hornet dives in and hits every bug there.'],
+  bee: ['Guard bee', 'Your Beehive fills a ring at the bottom. When it is full, <b>tap it, then tap one of your colonies</b>: a bee hovers there and shoots attackers.'],
+};
+const RULE_CARDS = {
+  send: { t: 'You send half', x: 'The number on a colony is <b>how many bugs are inside</b>. Each drag sends <b>half</b> of them, so 20 inside sends 10.', pic: [['h:anthill', 20], ['arrow', 10], ['h:termite', 6]] },
+  capture: { t: 'Take a home', x: 'Beat every bug inside and it is yours. The bugs of yours that are still alive <b>move in and become its bugs</b>: ants that take a beetle stump become beetles.', pic: [['b:ant'], ['arrow'], ['h:beetle']] },
+  defend: { t: 'Defenders come out', x: 'When you attack, the bugs inside run out to fight. While you drag, a box shows <b>your bugs against theirs</b>. If it turns <b>red</b>, you are too weak: wait and grow first.', pic: [['h:termite', 12], ['arrow', 6], ['h:anthill', 9]] },
+  guest: { t: 'Help your own colony', x: 'Send bugs to <b>your own</b> colony of another kind and they <b>stay what they are</b> and help defend it. They are the first to leave when you send from there.', pic: [['b:ant'], ['arrow'], ['h:termite']] },
+};
+const RULES_AT = { 1: ['send', 'capture'], 2: ['defend'], 3: ['guest'] };
+function pips(v, max) { const n = Math.max(1, Math.min(5, Math.round(v / max * 5))); return '<span class="in-bar">' + [0, 1, 2, 3, 4].map(i => `<i${i < n ? ' class="on"' : ''}></i>`).join('') + '</span>'; }
+function bugStats(kind) {
+  const U = UNITS[kind], dps = k => { const W = UNITS[k].melee || UNITS[k].gun; return W.dmg * (W.burst || 1) / W.cd; };
+  const mx = f => Math.max(...BUG_KINDS.map(f));
+  const build = k => 1 / TYPES[HOME_OF[k]].period;
+  return `<div class="in-stats"><b>Health</b>${pips(U.hp, mx(k => UNITS[k].hp))}<b>Attack</b>${pips(dps(kind), mx(dps))}` +
+    `<b>Speed</b>${pips(U.speed, mx(k => UNITS[k].speed))}<b>Raised</b>${pips(build(kind), mx(build))}</div>`;
+}
+function homeCanvas(type, cls) {
+  const c = document.createElement('canvas'); c.width = c.height = 160; c.className = cls || 'home';
+  if (ART.h[type]) { const g = c.getContext('2d'), { W, H } = homeArtBox(type), k = Math.min(150 / W, 150 / H); g.translate(80, 80); g.scale(k, k); g.translate(0, H / 2 - HOME_BASE); try { drawHomeArt(g, type, 'tide'); } catch (e) {} }
+  return c;
+}
+let introQ = [], introDone = null;
+function introCardsFor(L, S0) {
+  progress.seen = progress.seen || {};
+  if (progress.seen.v40 === undefined && progress.stars && progress.stars.some(x => x)) {   // players from before v40 only get what they have not met yet
+    progress.seen.v40 = 1; const won = progress.stars.filter(x => x).length;
+    for (const r of ['send', 'capture', 'defend', 'guest']) progress.seen['r_' + r] = won >= 3 ? 1 : 0;
+    for (const [k, n] of [['ant', 1], ['termite', 1], ['beetle', 6], ['mosquito', 6], ['bee', 6], ['wasp', 7]]) if (won >= n) progress.seen['b_' + k] = 1; }
+  progress.seen.v40 = 1;
+  const out = [];
+  for (const r of RULES_AT[L.n] || []) if (!progress.seen['r_' + r]) out.push({ rule: r });
+  if (L.n > 1) {
+    const kinds = new Set(S0.regions.map(r => TYPES[r.type].unit));
+    for (const k of BUG_KINDS) if (kinds.has(k) && !progress.seen['b_' + k]) out.push({ bug: k });
+  }
+  return out;
+}
+function showIntro(cards, done) {
+  introQ = cards; introDone = done; let i = 0;
+  const draw = () => {
+    const c = introQ[i], box = $('inCard'); box.innerHTML = '';
+    $('inRib').src = UI23.rib_blank || UI23.rib_win;
+    if (c.bug) {
+      progress.seen['b_' + c.bug] = 1;
+      $('inTitle').textContent = 'NEW BUG!';
+      const pic = document.createElement('div'); pic.className = 'in-pic';
+      pic.innerHTML = `<img class="por" src="${PORTRAITS[c.bug]}" alt="" draggable="false">`; pic.appendChild(homeCanvas(HOME_OF[c.bug]));
+      box.appendChild(pic);
+      box.insertAdjacentHTML('beforeend', `<p class="in-name">${UNITS[c.bug].name}</p><p class="in-from">Raised in: ${TYPES[HOME_OF[c.bug]].name}</p>` + bugStats(c.bug) +
+        `<div class="in-chips">${BUG_INFO[c.bug].map(t => `<span>${t}</span>`).join('')}${ABILITY_CARD[c.bug] ? `<span><b>${ABILITY_CARD[c.bug][0]}:</b> ${ABILITY_CARD[c.bug][1]}</span>` : ''}</div>`);
+    } else if (c.rule) {
+      progress.seen['r_' + c.rule] = 1;
+      const R = RULE_CARDS[c.rule]; $('inTitle').textContent = 'HOW IT WORKS';
+      const pic = document.createElement('div'); pic.className = 'in-rule-pic';
+      for (const [p, n] of R.pic) {
+        if (p === 'arrow') { pic.insertAdjacentHTML('beforeend', `<span class="arrow">\u279c${n ? `<b>${n}</b>` : ''}</span>`); continue; }
+        const wrap = document.createElement('div');
+        if (p[0] === 'b') wrap.innerHTML = `<img src="${PORTRAITS[p.slice(2)]}" alt="" draggable="false" style="width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 4px #f2b21b">`;
+        else wrap.appendChild(homeCanvas(p.slice(2), ''));
+        if (n) wrap.insertAdjacentHTML('beforeend', `<i class="num" style="left:50%;transform:translateX(-50%);top:-8px">${n}</i>`);
+        pic.appendChild(wrap);
+      }
+      box.appendChild(pic);
+      box.insertAdjacentHTML('beforeend', `<p class="in-rule-t">${R.t}</p><p class="in-rule-x">${R.x}</p>`);
+    } else if (c.ability) {
+      const A = ABILITY_CARD[c.ability]; $('inTitle').textContent = A[0].toUpperCase() + '!';
+      box.insertAdjacentHTML('beforeend', `<div class="in-pic"><img class="por" src="${PORTRAITS[c.ability]}" alt="" draggable="false"></div><p class="in-rule-t">${A[0]} is ready</p><p class="in-rule-x">${A[1]}</p>`);
+    }
+    $('inTitle').classList.toggle('long', $('inTitle').textContent.length > 9);
+    $('inDots').innerHTML = introQ.length > 1 ? introQ.map((_, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('') : '';
+    $('inNext').textContent = i < introQ.length - 1 ? 'Next' : 'Got it!';
+    saveProgress();
+  };
+  $('inNext').onclick = () => { Snd.play('tap'); if (++i < introQ.length) draw(); else { show('intro', false); const d = introDone; introDone = null; if (d) d(); } };
+  draw(); show('intro', true);
+  Stats.log('intro', { cards: cards.map(c => c.bug || c.rule || c.ability) });
+}
 // ---------- level 1 hand guide ----------
 // The first time you play level 1 a hand shows three moves (drag, drag again, tap-tap) and the battle waits for each.
 let tut = null;
