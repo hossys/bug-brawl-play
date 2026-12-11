@@ -3893,7 +3893,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.1';   // shown in Settings
+const BUILD = 'v41.2';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5023,7 +5023,7 @@ function handleEvents() {
       if (!progress.tips.wind) { progress.tips.wind = 1; saveProgress(); toast('<b>Wind is coming!</b> Bugs moving with it run faster, against it slower. Flyers get blown sideways.', 5); }
     } else if (e.type === 'queen') {
       const r = S.regions[e.i];
-      burst(r.x, r.y - 40, '#ffd24a', reduceMotion ? 8 : 30, 170); shake = Math.max(shake, 10);
+      burst(r.x, r.y - 40, '#ffd24a', reduceMotion ? 8 : 30, 170); if (!reduceMotion) shake = Math.max(shake, .7);   // v41.2: was 10 (ten seconds of heavy shaking)
       fx.push({ k: 'float', x: r.x, y: r.y - 60, txt: 'Queen down!', col: '#ffd24a', t: 0, life: 2.2 });
       if (e.owner === 'tide') toast(`<b>${S.L.boss.name}</b> has fallen! Finish off her colonies.`, 3.5);
     } else if (e.type === 'capture') {
