@@ -4161,7 +4161,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.18';   // shown in Settings
+const BUILD = 'v41.19';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5682,7 +5682,7 @@ function drawShore(t) {
 // ---------- v41.18 living water on painted boards ----------
 // A low-res water mask is read once from the painting (blue pond or dark green stream, minus islands, cliffs, bridges and
 // plants). Twinkles sit only on open water; rings leave each island's shore and are clipped to the water by that mask.
-const WFX = {};
+const WFX = {}, WFX_ON = false;   // v41.19 off until painted sprites replace the code-drawn ones
 const WFX_CALM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 function waterFx(name) {
   if (WFX[name]) return WFX[name];
@@ -5719,7 +5719,7 @@ function waterFx(name) {
   return WFX[name] = { mask, layer, spots, rings, star, tw, ph: ih * A.k, oy: A.oy, stream };
 }
 function drawWaterFx(g, t) {
-  if (WFX_CALM) return;
+  if (WFX_CALM || !WFX_ON) return;
   const W = waterFx(S.map.board); if (!W || W.none) return;
   // twinkles: each lives 1.6–2.8 s, swells and fades, then jumps to a new spot of open water
   if (W.spots.length) {
