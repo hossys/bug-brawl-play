@@ -1068,6 +1068,21 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .rd41 .rd2-card{left:90px}
 .rd41 .rd2-card .rd2-land,.rd41 .rd2-row.claim .rd2-card .rd2-land{left:-12px}
 @media (max-width:370px){.rd41 .rd2-card{left:90px}.rd41 .rd2-card .rd2-land,.rd41 .rd2-row.claim .rd2-card .rd2-land{left:-12px}}
+/* v41.13 coach bubble: compact, so it fits above a colony */
+.co-bub{width:min(80vw,300px);padding:10px 12px 10px;border-radius:18px}
+.co-pic{flex:0 0 48px;height:48px}.co-pic canvas,.co-pic img{width:48px;height:48px}
+.co-t{font-size:19px}
+.co-tag{font-size:11px;padding:3px 8px 4px}
+.co-body{margin-top:6px;font-size:13.5px;line-height:1.25}
+.co-body .co-raise{padding:5px 7px;gap:7px}.co-body .co-raise img{width:38px;height:38px;flex-basis:38px}
+.co-body p{margin:5px 0 0}
+.co-chips{margin-top:6px;gap:4px}.co-chips span{font-size:11px;padding:2px 7px 2px 3px}.co-chips img{width:17px;height:17px}
+.co-foot{margin-top:8px}.co-go{flex:0 0 40%;font-size:16px}
+/* v41.13 the wind chip hangs just under the red and gold bar, on the field, bigger: easy to notice; the timer stays */
+#hud .wind-chip{top:calc(100% + 34px);font-size:17px;padding:3px 12px 3px 5px;border-width:2.5px;box-shadow:0 3px 0 #0d3f86,0 4px 10px rgba(0,0,0,.35)}
+#hud .wind-cloud{width:34px;height:24px}
+#hud .wind-arrow{width:20px;height:20px}
+#hud.windy #timer{visibility:visible}
 /* v41.3 shop: both wallets stay on screen; a purchase squeezes the card, takes the gems off, shows what you got, then flies it home */
 .sh-wallets{position:relative;z-index:6;display:flex;justify-content:center;gap:18px;margin:6px 0 18px;padding:0 10px}   /* v41.4: not sticky, clear of the Daily deals ribbon */
 .sh-wallet{transform-origin:center}
@@ -4129,7 +4144,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.12';   // shown in Settings
+const BUILD = 'v41.13';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5177,13 +5192,14 @@ function drawBadge(g, r) {
     g.fillStyle = '#4a2208'; g.fillText(n, 0, 1.5);
     const gn = r.guests ? guestN(r) : 0;
     if (gn) {   // v31 guests inside: a small tag under the token with the guest bug and how many
-      const gk = GUEST_ORDER.find(k => r.guests[k]), t2 = '+' + gn; g.font = `12px ${FONT}`; const tw = g.measureText(t2).width, w = tw + 26;
-      g.fillStyle = 'rgba(40,20,5,.35)'; rr(g, -w / 2 + 1, 18, w, 17, 8.5); g.fill();
-      g.fillStyle = '#3a1d0c'; rr(g, -w / 2, 16, w, 17, 8.5); g.fill();
-      g.fillStyle = '#fff6e3'; rr(g, -w / 2 + 1.5, 17.5, w - 3, 14, 7); g.fill();
-      const A = UNIT_ART[gk]; g.save(); g.translate(-w / 2 + 10, 24.5); g.scale(.42, .42); if (!A.draw || !UNITS[gk].air) g.rotate(-Math.PI / 2);
+      // v41.13: half again as big, so the guests are readable at a glance
+      const gk = GUEST_ORDER.find(k => r.guests[k]), t2 = '+' + gn; g.font = `18px ${FONT}`; const tw = g.measureText(t2).width, w = tw + 38, y0 = 16, hh = 25;
+      g.fillStyle = 'rgba(40,20,5,.35)'; rr(g, -w / 2 + 1, y0 + 2, w, hh, hh / 2); g.fill();
+      g.fillStyle = '#3a1d0c'; rr(g, -w / 2, y0, w, hh, hh / 2); g.fill();
+      g.fillStyle = '#fff6e3'; rr(g, -w / 2 + 2, y0 + 2, w - 4, hh - 4, hh / 2 - 2); g.fill();
+      const A = UNIT_ART[gk]; g.save(); g.translate(-w / 2 + 15, y0 + hh / 2); g.scale(.62, .62); if (!A.draw || !UNITS[gk].air) g.rotate(-Math.PI / 2);
       g.drawImage(unitSprite(gk, r.owner, 0, 1), -A.ox * A.k, -A.oy * A.k, A.w * A.k, A.h * A.k); g.restore();
-      g.fillStyle = '#4a2208'; g.textAlign = 'left'; g.fillText(t2, -w / 2 + 19, 25.5);
+      g.fillStyle = '#4a2208'; g.textAlign = 'left'; g.fillText(t2, -w / 2 + 28, y0 + hh / 2 + 1.5);
     }
     g.restore(); return;
   }
@@ -5952,12 +5968,16 @@ function coachStep(i) {
   box.querySelector('.co-body').innerHTML = it.body;
   box.querySelector('.co-n').textContent = coachQ.length > 1 ? `${i + 1} / ${coachQ.length}` : '';
   box.classList.toggle('hand', typeof ICON41 !== 'undefined'); box.hidden = false;
-  const bub = box.querySelector('.co-bub'), bw = bub.offsetWidth, bh = bub.offsetHeight, gap = 64;
-  const room = { up: t.y - t.r - gap - bh - TOP, down: innerHeight - (t.y + t.r + gap + bh) - 12 };
+  // v41.13: the bubble goes on the side with room (above first) close to the ring; the hand points from the OTHER side, so the bubble never covers it
+  const bub = box.querySelector('.co-bub'), bw = bub.offsetWidth, bh = bub.offsetHeight, handH = 80;
+  let gap = 18; const room = { up: t.y - t.r - gap - bh - TOP, down: innerHeight - (t.y + t.r + gap + bh) - 12 };
   const below = it.below != null ? it.below : room.up < 0 && room.down > room.up;
+  if (!below ? t.y + t.r + handH > innerHeight - 4 : t.y - t.r - handH < 4) gap = 70;   // no room for the hand on the far side: it goes between, so leave it space
   const bx = Math.max(10, Math.min(innerWidth - bw - 10, t.x - bw / 2));
-  const by = Math.max(8, Math.min(innerHeight - bh - 8, below ? t.y + t.r + gap : t.y - t.r - gap - bh));
-  box.style.setProperty('--bx', bx + 'px'); box.style.setProperty('--by', by + 'px'); box.classList.toggle('below', below);
+  const by = Math.max(TOP, Math.min(innerHeight - bh - 8, below ? t.y + t.r + gap : t.y - t.r - gap - bh));
+  // hand on the far side from the bubble; if that runs off the screen (a button at the bottom), it sits between them
+  let handBelow = !below; if (handBelow && t.y + t.r + handH > innerHeight - 4) handBelow = false; if (!handBelow && below && t.y - t.r - handH < 4) handBelow = true;
+  box.style.setProperty('--bx', bx + 'px'); box.style.setProperty('--by', by + 'px'); box.classList.toggle('below', handBelow);
   for (const el of box.querySelectorAll('.co-bub,.co-dim,.co-ring,.co-point')) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
   Snd.play('reveal'); vibe(12);
   const t0 = performance.now(), next = e => { if (e) e.stopPropagation(); if (performance.now() - t0 < 500) return; Snd.play('tap'); coachStep(i + 1); };
@@ -5977,8 +5997,8 @@ function colonyCoach(L) {
     return {
       seen: 'h_' + r.type, title: T.name, pic: homeCanvas(r.type, ''),
       tag: own ? 'Yours' : r.owner === 'neutral' ? 'Nobody’s yet' : 'Enemy', tagCls: own ? 'tide' : r.owner === 'neutral' ? 'neutral' : 'foe',
-      body: `<div class="co-raise"><img src="${ONB40['bug_' + U]}" alt=""><span>Raises <b>${PLURAL[U]}</b>: a new one every <b>${secs} s</b>, up to ${T.cap}.</span></div>` +
-        (own ? '<p>The number on it is how many are inside. Drag from it to send half of them.</p>' : `<p>Take it and it raises ${PLURAL[U]} for you.</p>`) +
+      body: `<div class="co-raise"><img src="${ONB40['bug_' + U]}" alt=""><span>Raises <b>${PLURAL[U]}</b>, one every <b>${secs} s</b>, up to ${T.cap}${own ? '' : `. Take it and they are yours`}.</span></div>` +
+        (own ? '<p>The number is how many are inside. Drag from it to send half.</p>' : '') +
         (T.turret ? '<p>Its cannon shoots enemy bugs that come close.</p>' : '') + (ab ? `<p>While it is yours it charges your <b>${ab}</b>.</p>` : '') +
         `<div class="co-chips">${CHIPS[U].filter(c => c[0] !== 't_ability' && c[0] !== 't_cannon').map(([ic, tx]) => `<span><img src="${ONB40[ic]}" alt="">${tx}</span>`).join('')}</div>`,
       target: () => { const p = worldToScreen(r.x, r.y - 22), q = worldToScreen(r.x + 50, r.y - 22); return { x: p.x, y: p.y, r: Math.max(42, Math.hypot(q.x - p.x, q.y - p.y)) }; },
