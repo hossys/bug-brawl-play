@@ -4129,7 +4129,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.11';   // shown in Settings
+const BUILD = 'v41.12';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6261,7 +6261,7 @@ function openStage(k) {
   const L = levelAt(k), stars = progress.stars[k] || 0, r = (progress.rec || {})[k], done = stars > 0;
   $('sgRib').src = UI23.rib_blank || UI23.rib_win;
   $('sgTitle').textContent = 'LEVEL ' + L.n;
-  $('sgLand').textContent = landName(L) + (L.boss ? ' · ' + L.boss.name : '');
+  $('sgLand').textContent = landName(L) + (L.boss ? ' · ' + L.boss.name : '') + (done ? ' · your best here' : ' · new level');   // v41.12: so this card is not read as the result of the battle just won
   $('sgStars').innerHTML = [0, 1, 2].map(i => `<img class="rs-star${i < stars ? ' on' : ''}" src="${UI23[i < stars ? 'star_on' : 'star_off']}" alt="${i < stars ? 'star' : 'no star'}" draggable="false" style="animation:none">`).join('');
   const ok = i => r && r.c ? !!r.c[i] : stars === 3 || (i === 0 && done);
   const items = [['Win the battle', ''], [`Win in under ${fmt(L.par)}`, r && r.t < 1e9 ? 'best ' + fmt(r.t) : ''], [`Lose ${STARS.maxLost} patches or fewer`, r && r.lost < 99 ? 'best ' + r.lost : '']];
