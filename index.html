@@ -1064,6 +1064,10 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .rd41 .rd2-card{left:86px;padding-left:58px}
 .rd41 .rd2-card .rd2-land,.rd41 .rd2-row.claim .rd2-card .rd2-land{position:absolute;left:-12px;top:50%;width:64px;height:64px;margin-top:-34px;z-index:2}
 @media (max-width:370px){.rd41 .rd2-card{left:82px;padding-left:52px}.rd41 .rd2-card .rd2-land,.rd41 .rd2-row.claim .rd2-card .rd2-land{left:-12px;width:58px;height:58px;margin-top:-31px}}
+/* v41.10 same 8px gap from medallion (right edge 70px) to land picture on every row and both sizes */
+.rd41 .rd2-card{left:90px}
+.rd41 .rd2-card .rd2-land,.rd41 .rd2-row.claim .rd2-card .rd2-land{left:-12px}
+@media (max-width:370px){.rd41 .rd2-card{left:90px}.rd41 .rd2-card .rd2-land,.rd41 .rd2-row.claim .rd2-card .rd2-land{left:-12px}}
 /* v41.3 shop: both wallets stay on screen; a purchase squeezes the card, takes the gems off, shows what you got, then flies it home */
 .sh-wallets{position:relative;z-index:6;display:flex;justify-content:center;gap:18px;margin:6px 0 18px;padding:0 10px}   /* v41.4: not sticky, clear of the Daily deals ribbon */
 .sh-wallet{transform-origin:center}
@@ -4125,7 +4129,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.9';   // shown in Settings
+const BUILD = 'v41.10';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6404,7 +6408,8 @@ function renderRoad() {
   const tr = progress.trophies, n = ROAD.length, RH = 96, PAD = 24;
   $('rdTr').textContent = fmtN(tr); $('rdGems').textContent = fmtN(progress.gems);
   let cur = 0; ROAD.forEach((r, i) => { if (tr >= r.t) cur = i; });
-  const H = n * RH + PAD * 2, mx = i => 38 + Math.round(6 * Math.sin(i * 1.15 + .6)), my = i => H - PAD - RH / 2 - i * RH;
+  // v41.10: every medallion in one column, so the gap to its land picture is the same on every row (the path still swings out between them)
+  const H = n * RH + PAD * 2, mx = () => 38, my = i => H - PAD - RH / 2 - i * RH;
   let d = `M${mx(0)} ${my(0) + RH / 2}L${mx(0)} ${my(0)}`;
   for (let i = 1; i < n; i++) { const x0 = mx(i - 1), y0 = my(i - 1), x1 = mx(i), y1 = my(i), bx = Math.min(x0, x1) - 34;
     d += ` C${bx} ${y0 - RH * .2} ${bx} ${y1 + RH * .2} ${x1} ${y1}`; }
