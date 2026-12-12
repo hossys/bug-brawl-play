@@ -1051,7 +1051,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .rd41 .rd2-card .rw img{width:36px;height:36px}
 .rd41 .rd2-card .tx b{font-size:16px}
 .rd41 .rd2-card .nums{gap:7px;font-size:15px}
-.rd41 .rd2-row.reached .rd2-card .nums .tr{display:none}
+.rd41 .rd2-row.claim .rd2-card .nums .tr{display:none}   /* v41.11: trophies on every row; only a row with a Claim button drops them for room */
 .rd41 .rd2-row.claim .rd2-card .tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rd41 .rd2-row.claim .rd2-card .nums{flex-wrap:nowrap}
 .rd41 .rd2-card .rd-claim{flex:0 0 70px;width:70px;font-size:15px}
@@ -4129,7 +4129,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.10';   // shown in Settings
+const BUILD = 'v41.11';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6173,7 +6173,7 @@ function startLevel(k, boost) {
 }
 // The trophy road: ten lands. Reaching one is a gate (trophies never fall below it) and pays its reward.
 const ROAD = [   // v41.7: every reward is something the game has today (bugs that are not built yet are not promised)
-  { t: 0,    name: 'The Garden',    gems: 0,   item: '', got: true },
+  { t: 0,    name: 'The Garden',    gems: 0,   item: '100 honey to start', rw: { honey: 100, art: 'jar' }, got: true },   // the starting gift every player already has
   { t: 300,  name: 'Stream Bank',   gems: 20,  item: '2 Extra troops', rw: { boost: 'troops', n: 2, art: 'b_troops' } },
   { t: 700,  name: 'Greenhouse',    gems: 30,  item: '650 honey', rw: { honey: 650, art: 'crate' } },
   { t: 1200, name: 'The Park',      gems: 40,  item: '2 Guard bees', rw: { boost: 'guard', n: 2, art: 'b_guard' } },
@@ -6416,13 +6416,13 @@ function renderRoad() {
   list.style.height = H + 'px';   // room under the first land so the bottom bar never covers it
   list.innerHTML = `<svg class="rd2-path" width="100" height="${H}" viewBox="0 0 100 ${H}" aria-hidden="true"><path d="${d}" class="o"/><path d="${d}" class="d"/><path d="${d}" class="g"/><path d="${d}" class="h"/></svg>`;
   ROAD.forEach((r, i) => {
-    const reached = tr >= r.t, claimable = reached && (r.gems || r.rw) && !progress.road.includes(i), row = document.createElement('div');
-    row.className = 'rd-row rd2-row' + (reached ? ' reached' : ' locked') + (i === cur ? ' cur' : '') + (claimable ? ' claim' : reached && i > 0 ? ' claimed' : '');
+    const reached = tr >= r.t, claimable = reached && !r.got && (r.gems || r.rw) && !progress.road.includes(i), row = document.createElement('div');
+    row.className = 'rd-row rd2-row' + (reached ? ' reached' : ' locked') + (i === cur ? ' cur' : '') + (claimable ? ' claim' : reached ? ' claimed' : '');   // v41.11: every land you have and took the reward of looks the same, the Garden too
     row.style.top = (my(i) - RH / 2) + 'px';
     const med = `<span class="rd2-med" style="left:${mx(i) - 31}px">${reached ? '' : `<img class="lk" src="${typeof ICON41 !== 'undefined' ? ICON41.lock : SHOP39.lock}" alt="">`}<b>${i + 1}</b></span>`;
     const nums = `<span class="tr">${UIMG('i_trophy')}${fmtN(r.t)}</span>` + (r.gems ? `<span class="gm">${UIMG('i_gem')}${r.gems}</span>` : '');
     const rwMini = r.rw ? `<span class="rwm"><img src="${rwArt(r.rw)}" alt="">${r.rw.n || r.rw.pack ? '\u00d7' + (r.rw.n || r.rw.pack) : ''}</span>` : '';
-    const rw = r.rw ? `<span class="rw" title="${r.item}"><img src="${rwArt(r.rw)}" alt="${r.item}">${r.rw.n || r.rw.pack ? `<i>\u00d7${r.rw.n || r.rw.pack}</i>` : ''}</span>` : '';
+    const rw = r.rw ? `<span class="rw" title="${r.item}"><img src="${rwArt(r.rw)}" alt="${r.item}">${r.rw.n || r.rw.pack ? `<i>\u00d7${r.rw.n || r.rw.pack}</i>` : r.rw.honey ? `<i>${fmtN(r.rw.honey)}</i>` : ''}</span>` : '';
     row.innerHTML = med + `<div class="rd2-card"><i class="tip"></i><img class="rd2-land" src="${typeof ROAD41 !== 'undefined' ? ROAD41[i] : ''}" alt=""><div class="tx"><b>${r.name}</b><div class="nums">${nums}${rwMini}</div></div>${rw}</div>`;
     if (claimable) {
       const b = document.createElement('button'); b.className = 'rd-claim'; b.textContent = 'Claim'; row.querySelector('.rd2-card').appendChild(b);
