@@ -4161,7 +4161,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.17';   // shown in Settings
+const BUILD = 'v41.18';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5424,6 +5424,7 @@ function draw() {
   ctx.drawImage(m.cv, 0, 0);
   worldTf(ctx, sx, sy); TF[0] = K() * DPR; TF[1] = (OX + cam.px + sx) * DPR; TF[2] = (OY + cam.py + sy) * DPR;
   const g = ctx, R = S.regions, t = clock;
+  if (S.map.board) drawWaterFx(g, t);   // v41.18 living water: twinkles and shore rings
 
   for (const r of R) if (r.flash > 0) { g.globalAlpha = r.flash * .55; g.fillStyle = '#fff'; g.fill(r.path, 'evenodd'); g.globalAlpha = 1; }
   const srcSet = new Set(drag && drag.sources ? drag.sources : []); if (tapSel != null) srcSet.add(tapSel);
@@ -5677,6 +5678,74 @@ function drawShore(t) {
   if (SHORE.strip && SHORE.strip.naturalWidth) drawNearShore(t);
   else { const [bx, by, bw, bH] = place(B, pBot - pH * .115, VH + 6); ctx.drawImage(B, bx, by - sw, bw, bH); }
   ctx.restore();
+}
+// ---------- v41.18 living water on painted boards ----------
+// A low-res water mask is read once from the painting (blue pond or dark green stream, minus islands, cliffs, bridges and
+// plants). Twinkles sit only on open water; rings leave each island's shore and are clipped to the water by that mask.
+const WFX = {};
+const WFX_CALM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+function waterFx(name) {
+  if (WFX[name]) return WFX[name];
+  const b = boardArt(name); if (!b) return null;
+  const src = b.cv, iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height; if (!iw) return null;
+  const A = b.A, MW = 256, MH = Math.round(MW * ih / iw), q = MW / WORLD_W;   // mask cell = 620/256 ≈ 2.4 world px
+  const c = document.createElement('canvas'); c.width = MW; c.height = MH; const g = c.getContext('2d');
+  g.drawImage(src, 0, 0, MW, MH);
+  let d; try { d = g.getImageData(0, 0, MW, MH); } catch (e) { return WFX[name] = { none: true }; }
+  const D = d.data, wet = new Uint8Array(MW * MH), stream = /^s/.test(name);
+  for (let i = 0; i < MW * MH; i++) {
+    const r = D[i * 4], gg = D[i * 4 + 1], bb = D[i * 4 + 2], lum = .3 * r + .59 * gg + .11 * bb;
+    wet[i] = stream ? (gg > r + 18 && bb > r + 8 && lum < 125 ? 1 : 0) : (bb > r + 25 && bb > gg * .85 ? 1 : 0);
+  }
+  const erode = (m, n) => { let a = m; for (let k = 0; k < n; k++) { const o = new Uint8Array(a.length);
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const i = y * MW + x;
+      o[i] = a[i] && a[i - 1] && a[i + 1] && a[i - MW] && a[i + MW] ? 1 : 0; } a = o; } return a; };
+  const clear = erode(wet, 1), deep = erode(wet, 4);   // rings may touch the shore; twinkles keep well away from it
+  const md = g.createImageData(MW, MH);
+  for (let i = 0; i < MW * MH; i++) md.data[i * 4 + 3] = clear[i] ? 255 : 0;
+  const mask = document.createElement('canvas'); mask.width = MW; mask.height = MH; mask.getContext('2d').putImageData(md, 0, 0);
+  const spots = [], rowH = ih * A.k / MH;   // the painting is drawn at world (0, A.oy, WORLD_W, ih * A.k)
+  for (let y = 2; y < MH - 2; y += 2) for (let x = 2; x < MW - 2; x += 2) if (deep[y * MW + x]) spots.push([x / q, A.oy + y * rowH]);
+  const rings = A.poly.map((pl, k) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [x, y] of pl) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const w = x1 - x0, h = y1 - y0; return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + h * .1, rx: w * .5, ry: h * .6, ph: (k * .37) % 1 }; });
+  const layer = document.createElement('canvas'); layer.width = MW * 2; layer.height = MH * 2;   // rings drawn at twice the mask's detail
+  const star = document.createElement('canvas'); star.width = star.height = 64; { const s = star.getContext('2d'), col = stream ? '255,244,170' : '255,255,255';
+    const gl = s.createRadialGradient(32, 32, 0, 32, 32, 22); gl.addColorStop(0, `rgba(${col},.75)`); gl.addColorStop(.35, `rgba(${col},.25)`); gl.addColorStop(1, `rgba(${col},0)`);
+    s.fillStyle = gl; s.fillRect(0, 0, 64, 64); s.fillStyle = `rgba(${col},1)`;
+    s.beginPath(); s.moveTo(32, 4); s.lineTo(35, 32); s.lineTo(32, 60); s.lineTo(29, 32); s.closePath(); s.fill();
+    s.beginPath(); s.moveTo(6, 32); s.lineTo(32, 29); s.lineTo(58, 32); s.lineTo(32, 35); s.closePath(); s.fill(); }
+  const tw = []; for (let k = 0; k < (spots.length ? 22 : 0); k++) tw.push({ t0: -Math.random() * 3, life: 1.6 + Math.random() * 1.2, i: 0, s: 0 });
+  return WFX[name] = { mask, layer, spots, rings, star, tw, ph: ih * A.k, oy: A.oy, stream };
+}
+function drawWaterFx(g, t) {
+  if (WFX_CALM) return;
+  const W = waterFx(S.map.board); if (!W || W.none) return;
+  // twinkles: each lives 1.6–2.8 s, swells and fades, then jumps to a new spot of open water
+  if (W.spots.length) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const p of W.tw) {
+      let k = (t - p.t0) / p.life;
+      if (k >= 1 || k < 0 || !p.s) { p.t0 = t - (k > 1 && p.s ? 0 : Math.random() * p.life); p.life = 1.6 + Math.random() * 1.2; p.i = Math.random() * W.spots.length | 0; p.s = 9 + Math.random() * 9; k = (t - p.t0) / p.life; }
+      const [x, y] = W.spots[p.i], a = Math.pow(Math.sin(Math.PI * k), 2) * .85, s = p.s * (.6 + .4 * Math.sin(Math.PI * k));
+      g.globalAlpha = a; g.drawImage(W.star, x - s, y - s, s * 2, s * 2);
+    }
+    g.restore();
+  }
+  // shore rings: two per island, 3.6 s apart, grow from the waterline and fade; the water mask hides any part over land
+  const L = W.layer, lg = L.getContext('2d'), sc = L.width / WORLD_W, ys = L.height / W.ph;
+  lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, L.width, L.height);
+  lg.setTransform(sc, 0, 0, ys, 0, -W.oy * ys);
+  const P = 3.6, col = W.stream ? '235,255,210' : '255,255,255';
+  for (const r of W.rings) for (let j = 0; j < 2; j++) {
+    const k = ((t / P + r.ph + j * .5) % 1);
+    lg.globalAlpha = Math.pow(1 - k, 1.6) * (W.stream ? .8 : .6);
+    lg.strokeStyle = `rgb(${col})`; lg.lineWidth = 2 + 3 * (1 - k);
+    const e = W.stream ? 8 : 2; lg.beginPath(); lg.ellipse(r.x, r.y + e, r.rx + e + 30 * k, r.ry + e + 26 * k, 0, 0, 7); lg.stroke();
+  }
+  lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalAlpha = 1; lg.globalCompositeOperation = 'destination-in';
+  lg.drawImage(W.mask, 0, 0, L.width, L.height); lg.globalCompositeOperation = 'source-over';
+  g.save(); g.globalAlpha = 1; g.drawImage(L, 0, W.oy, WORLD_W, W.ph); g.restore();
 }
 // v33.6 the near bank at the screen's foot (its grass carries on into the band below the page) and a frog on its flat rock
 const Frog = { next: 4, seq: null, start: 0, v: 0, box: null, im: null };
