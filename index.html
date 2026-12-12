@@ -907,6 +907,50 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .sh-card .lk{position:absolute;top:44%;left:5px;width:26px;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .sh-card .soon{position:absolute;z-index:3;top:6px;right:-6px;width:96%;aspect-ratio:400/132;background:var(--s-ribbon) center/100% 100% no-repeat;transform:rotate(-6deg);
   font:400 11px/1 var(--font-display);color:#fff;-webkit-text-stroke:1px #6e0a12;paint-order:stroke fill;display:flex;align-items:center;justify-content:center;padding-bottom:2px;white-space:nowrap}
+/* v41.3 shop: both wallets stay on screen; a purchase squeezes the card, takes the gems off, shows what you got, then flies it home */
+.sh-wallets{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:flex;justify-content:center;gap:18px;margin:4px 0 -6px;padding:0 10px}
+.sh-wallet{transform-origin:center}
+.sh-wallet .sh-honey{width:40px;height:36px;margin:-4px 0 -4px -10px;background:var(--u-honey) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.sh-wallet.hit{animation:wHit .4s ease-out}
+.sh-wallet.spend{animation:wSpend .45s ease-out}
+@keyframes wHit{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes wSpend{0%,100%{transform:none}20%{transform:translateX(-5px) scale(.94)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+.sh-card button:not(:disabled):active{transform:scale(.92)}
+.sh-card.bought{animation:cardBuy .5s ease-out}
+@keyframes cardBuy{0%{transform:scale(1)}25%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.sh-card .own.hit{animation:ownHit .5s ease-out}
+@keyframes ownHit{0%{transform:scale(1)}35%{transform:scale(1.7);filter:brightness(1.5)}100%{transform:scale(1)}}
+.pot-pop.minus{color:#ff7a6a;-webkit-text-stroke-color:#4a0610;font-size:24px;animation:minusFall 1.1s ease-out forwards}
+@keyframes minusFall{0%{transform:translate(-50%,-6px) scale(.6);opacity:0}15%{transform:translate(-50%,4px) scale(1.15);opacity:1}100%{transform:translate(-50%,40px) scale(1);opacity:0}}
+.gi{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(24,6,34,.78);animation:giIn .25s ease-out;overflow:hidden}
+.gi[hidden]{display:none}
+@keyframes giIn{from{opacity:0}to{opacity:1}}
+.gi.out{animation:giOut .22s ease-in forwards}
+@keyframes giOut{to{opacity:0}}
+.gi-rays{position:absolute;left:50%;top:46%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,226,110,.30) 0 9deg,rgba(255,226,110,0) 9deg 22.5deg);
+  -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 14%,transparent 34%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 14%,transparent 34%);animation:spin 16s linear infinite}
+.gi-box{position:relative;display:flex;flex-direction:column;align-items:center;width:min(88vw,340px);margin-top:-6vh}
+.gi-rib{width:100%;aspect-ratio:640/156;background:var(--o-rib) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:5%;
+  filter:drop-shadow(0 5px 4px rgba(0,0,0,.4));animation:giDrop .5s cubic-bezier(.2,1.6,.4,1) both}
+.gi-rib b{font:400 clamp(24px,8vw,32px)/1 var(--font-display);color:#ffd52e;-webkit-text-stroke:2px #3a0610;paint-order:stroke fill;letter-spacing:.5px}
+@keyframes giDrop{from{transform:translateY(-60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.gi-stage{position:relative;width:64%;aspect-ratio:1;margin:6px 0 2px;display:flex;align-items:center;justify-content:center}
+.gi-glow{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,160,.95) 0,rgba(255,200,60,.55) 32%,rgba(255,180,40,0) 68%);animation:giPulse 1.6s ease-in-out infinite}
+@keyframes giPulse{50%{transform:scale(1.08);opacity:.85}}
+.gi-art{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 6px rgba(40,0,20,.45));animation:giPop .7s cubic-bezier(.2,1.5,.35,1) .12s both,giFloat 2.4s ease-in-out .9s infinite}
+@keyframes giPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes giFloat{50%{transform:translateY(-7px)}}
+.gi-count{position:absolute;right:2%;bottom:6%;font:400 34px/1 var(--font-display);color:#fff;-webkit-text-stroke:2.5px #3a0610;paint-order:stroke fill;animation:giPop .5s cubic-bezier(.2,1.6,.4,1) .45s both}
+.gi-count:empty{display:none}
+.gi-sp{position:absolute;left:50%;top:50%;width:0;height:0}
+.gi-sp i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);background:#fff6b0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  filter:drop-shadow(0 0 4px #ffd84a);animation:spark .9s ease-out var(--d) both}
+.gi-name{font:400 clamp(26px,8.5vw,34px)/1.05 var(--font-display);color:#ffd52e;-webkit-text-stroke:2.5px #3a0610;paint-order:stroke fill;text-align:center;animation:giUp .4s ease-out .35s both}
+.gi-sub{margin:6px 0 0;max-width:92%;font-weight:800;font-size:15px;line-height:1.25;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);text-align:center;animation:giUp .4s ease-out .45s both}
+@keyframes giUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.gi-go{flex:0 0 auto;width:58%;max-width:200px;margin-top:16px;font-size:22px;animation:giUp .35s ease-out .45s both}
+.fly-ic{position:fixed;left:0;top:0;z-index:75;width:58px;height:58px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
 @media (max-width:370px){.sh-card .nm{font-size:12px}.four .sh-card .nm{font-size:14px}.sh-card button{font-size:15px}.sh-card .sub{font-size:9.5px}}
 /* v39 booster picker in the stage popup: tap to take one into the battle; with none in stock it opens the shop */
 .sgb-t{margin:8px 0 2px;font:400 17px/1 var(--font-display);color:#5a1a10;text-align:center}
@@ -1866,13 +1910,25 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 </section>
 
 <section id="shop" class="screen sheet paper sh39" hidden>
-  <div class="sh-top"><div class="sh-title"><b>Shop</b></div><p>Trade gems for honey and battle boosters</p>
-    <div class="sh-wallet"><i class="sh-gem"></i><b id="shopGems">0</b></div></div>
+  <div class="sh-top"><div class="sh-title"><b>Shop</b></div><p>Trade gems for honey and battle boosters</p></div>
+  <div class="sh-wallets"><div class="sh-wallet" id="shGemW"><i class="sh-gem"></i><b id="shopGems">0</b></div><div class="sh-wallet hy" id="shHoneyW"><i class="sh-honey"></i><b id="shopHoney">0</b></div></div>
   <div class="sh-sec"><div class="sh-head"><b>Daily deals</b><span class="sh-timer"><b id="shTimer">New in 0h 0m</b></span></div><div class="sh-row" id="shDeals"></div></div>
   <div class="sh-sec"><div class="sh-head"><b>Battle boosters</b></div><div class="sh-row" id="shBoost"></div><p class="sh-note">Pick them before a battle. Each one lasts one battle.</p></div>
   <div class="sh-sec"><div class="sh-head"><b>Honey</b></div><div class="sh-row four" id="shopGrid"></div></div>
   <div class="sh-sec"><div class="sh-head"><b>Gems</b></div><div class="sh-row" id="shGems"></div></div>
 </section>
+
+<!-- v41.3: what you just bought pops up big, then flies to where it is kept -->
+<div id="gotIt" class="gi" hidden>
+  <div class="gi-rays"></div>
+  <div class="gi-box" role="dialog" aria-label="You got">
+    <div class="gi-rib"><b>YOU GOT</b></div>
+    <div class="gi-stage"><i class="gi-glow"></i><img id="giArt" class="gi-art" alt="" draggable="false"><div id="giSp" class="gi-sp"></div><b id="giCount" class="gi-count"></b></div>
+    <b class="gi-name" id="giName"></b>
+    <p class="gi-sub" id="giSub"></p>
+    <button class="rs-btn gi-go" id="giGo">Collect</button>
+  </div>
+</div>
 
 <section id="daily" class="screen modal" hidden>
   <div class="rs-box dl-box" role="dialog" aria-label="Daily gifts and tasks">
@@ -3893,7 +3949,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.2';   // shown in Settings
+const BUILD = 'v41.3';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -4050,6 +4106,8 @@ const Snd = {
       if (kind === 'guard' && this.ok(kind, 300)) { this.tone(300, .5, 'sawtooth', .04, 360); }
       if (kind === 'sting' && this.ok(kind, 80)) { this.tone(1500, .04, 'square', .025, 1000); }
       if (kind === 'tap' && this.ok(kind, 60)) { this.pluck(1320, .12, .08); }
+      if (kind === 'buy' && this.ok(kind, 120)) { this.noise(.05, .18, 3000); this.pluck(1175, .2, .14, .03); this.pluck(1568, .3, .14, .09); }   // v41.3: a till 'ka-ching'
+      if (kind === 'reveal' && this.ok(kind, 300)) { [784, 988, 1175, 1568].forEach((f, k) => this.pluck(f, .4, .13, k * .07)); this.pluck(2093, .9, .08, .3); }
       if (kind === 'win') { [523, 659, 784, 1046].forEach((f, k) => this.pluck(f, .5, .18, k * .12)); [523, 659, 784].forEach(f => this.pluck(f, 1.6, .1, .5)); this.tone(1046, .9, 'triangle', .05, null, .5); }
       if (kind === 'lose') { [392, 311, 262, 196].forEach((f, k) => this.pluck(f, .7, .16, k * .2)); }
     } catch (e) {}
@@ -6867,8 +6925,43 @@ function dealsToday() {
 }
 function shTimer() { const d = new Date(), m = Math.max(1, Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 6e4)); $('shTimer').textContent = `New in ${Math.floor(m / 60)}h ${m % 60}m`; }
 setInterval(() => { if (!$('shop').hidden) shTimer(); }, 30000);
-function renderShop() {
+// v41.3 purchase feedback: helpers
+function countTo(el, from, to, ms = 550) {
+  const t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / ms); el.textContent = fmtN(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function bumpEl(el, cls = 'hit') { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function popUnder(el, txt) { const r = el.getBoundingClientRect(), p = document.createElement('div'); p.className = 'pot-pop minus'; p.textContent = txt; p.style.left = (r.left + r.width / 2) + 'px'; p.style.top = (r.bottom - 4) + 'px'; document.body.appendChild(p); setTimeout(() => p.remove(), 1300); }
+function flyIcon(src, from, toEl, delay, done) {
+  const r = toEl.getBoundingClientRect(), im = document.createElement('img'); im.src = src; im.className = 'fly-ic'; im.alt = ''; document.body.appendChild(im);
+  const x0 = from.x - 29, y0 = from.y - 29, x1 = r.left + r.width / 2 - 29, y1 = r.top + r.height / 2 - 29;
+  const mx = (x0 + x1) / 2 + (x1 > x0 ? -50 : 50) + (Math.random() - .5) * 40, my = Math.min(y0, y1) - 60 - Math.random() * 40;
+  if (reduceMotion) { im.remove(); setTimeout(() => done && done(), delay); return; }
+  const a = im.animate([{ transform: `translate(${x0}px,${y0}px) scale(1.5)`, opacity: 0 }, { transform: `translate(${x0}px,${y0}px) scale(1.5)`, opacity: 1, offset: .08 },
+    { transform: `translate(${mx}px,${my}px) scale(1.1)`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) scale(.55)`, opacity: 1 }],
+    { duration: 620, delay, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'both' });
+  a.onfinish = () => { im.remove(); done && done(); };
+}
+// big reveal of what was bought; tap Collect (or anywhere once it has landed) and it flies to its counter
+function showGot(o, onCollect) {
+  $('giArt').src = o.art; $('giName').textContent = o.name; $('giSub').innerHTML = o.sub || ''; $('giCount').textContent = o.count || '';
+  const sp = $('giSp'); sp.innerHTML = '';
+  if (!reduceMotion) for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + Math.random() * .3, d = 90 + Math.random() * 70, i = document.createElement('i');
+    i.style.cssText = `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--s:${10 + Math.random() * 12}px;--d:${.15 + Math.random() * .25}s`; sp.appendChild(i); }
+  const box = $('gotIt'); box.classList.remove('out'); box.hidden = false; Snd.play('reveal'); vibe([15, 40, 20]);
+  const t0 = performance.now();
+  const go = () => {
+    if (performance.now() - t0 < 500) return;
+    box.onclick = null; $('giGo').onclick = null; Snd.play('tap');
+    const r = $('giArt').getBoundingClientRect(), from = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out'); }, 220);
+    onCollect(from);
+  };
+  $('giGo').onclick = e => { e.stopPropagation(); go(); }; box.onclick = go;
+}
+function renderShop(hold) {
   $('shopGems').textContent = fmtN(progress.gems); shTimer();
+  $('shopHoney').textContent = fmtN(hold && hold.honey != null ? hold.honey : progress.honey);
   const card = (o, q, sec) => `<div class="sh-card${o.sold ? ' sold' : ''}${o.lock ? ' locked' : ''}">${o.tag ? `<i class="tg">${o.tag}</i>` : ''}` +
     (o.lock ? `<img class="lk" src="${SHOP39.lock}" alt="" draggable="false"><i class="soon">Coming soon</i>` : '') +
     (o.own !== undefined ? `<i class="own"${o.own ? '' : ' hidden'}>${o.own}</i>` : '') +
@@ -6877,7 +6970,8 @@ function renderShop() {
   const D = progress.deals && progress.deals.day === dayNo() ? progress.deals : (progress.deals = { day: dayNo(), got: [] });
   const deals = dealsToday().map(o => Object.assign(o, { tag: '-30%', sold: D.got.includes(o.id) }));
   const want = id => { progress.boostPick = [...new Set([...(progress.boostPick || []), id])]; };
-  const boosts = BOOSTS.map(b => ({ art: b.art, nm: b.name, sub: b.sub, cost: b.cost, own: progress.boosts[b.id], give: () => { progress.boosts[b.id]++; want(b.id); } }));
+  const owned = id => hold && hold.own && hold.own[id] != null ? hold.own[id] : progress.boosts[id];
+  const boosts = BOOSTS.map(b => ({ id: b.id, art: b.art, nm: b.name, sub: b.sub, cost: b.cost, own: owned(b.id), give: () => { progress.boosts[b.id]++; want(b.id); } }));
   const fill = potFull() - potAmount();
   const honey = [
     { art: 'jar', nm: '120', cost: 10, give: () => giveHoney(120), key: 'honey120' },
@@ -6893,13 +6987,36 @@ function renderShop() {
   $('shGems').innerHTML = gems.map(o => card(o, 0, 'g')).join('');
   for (const el of $('shop').querySelectorAll('.sh-card button')) el.onclick = () => {
     const sec = el.dataset.s, o = SEC[sec][+el.dataset.q];
-    if (!o || o.sold || o.off || progress.gems < o.cost) return;
+    if (!o || o.sold || o.off || progress.gems < o.cost || !$('gotIt').hidden) return;
+    // v41.3: the card squeezes, the gems come off with a red -N, a big "you got" shows the prize, then it flies to its counter
+    const card = el.closest('.sh-card'), cardArt = card.querySelector('.art').getAttribute('src');
+    const g0 = progress.gems, h0 = progress.honey, own0 = Object.assign({}, progress.boosts);
+    bumpEl(card, 'bought'); Snd.play('buy'); vibe(15);
     progress.gems -= o.cost; o.give();
     if (sec === 'd') D.got.push(o.id);
-    if (sec !== 'h') { Snd.play('coin'); vibe(12); }
     saveProgress(); syncWallet();
     Stats.log('shop_buy', { item: sec === 'h' ? o.key : sec === 'd' ? 'deal_' + o.id : 'boost_' + BOOSTS[+el.dataset.q].id, gems: o.cost });
-    renderShop();
+    bumpEl($('shGemW'), 'spend'); popUnder($('shGemW'), '-' + o.cost); countTo($('shopGems'), g0, progress.gems, 450);
+    const hold = { honey: h0, own: own0 }; renderShop(hold); $('shopGems').textContent = fmtN(g0);
+    const gotHoney = progress.honey - h0, gotB = BOOSTS.filter(b => progress.boosts[b.id] > own0[b.id]);
+    const name = sec === 'h' ? (o.key === 'pot' ? 'Queen\u2019s pot' : 'Honey') : o.nm;
+    const info = gotHoney > 0 ? { art: cardArt, name: '+' + fmtN(gotHoney) + ' honey', sub: `You have <b>${fmtN(progress.honey)}</b> honey. Spend it on your bugs.` }
+      : gotB.length > 1 ? { art: cardArt, name, sub: 'One of each booster. Pick them before a battle.' }
+      : { art: cardArt, name: gotB[0].name, count: '\u00d71', sub: `You have <b>${progress.boosts[gotB[0].id]}</b>. It is ready for your next battle.` };
+    setTimeout(() => showGot(info, from => {
+      if (gotHoney > 0) {
+        const W = $('shHoneyW'), n = 6; let landed = 0;
+        for (let k = 0; k < n; k++) flyIcon(UI34.honey, from, W, k * 70, () => { Snd.play('coin'); bumpEl(W);
+          if (++landed === n) { countTo($('shopHoney'), h0, progress.honey); vibe(12); } });
+      } else {
+        const cards = [...$('shBoost').querySelectorAll('.sh-card')];
+        const go = () => gotB.forEach((b, k) => { const c = cards[BOOSTS.indexOf(b)], badge = c.querySelector('.own');
+          flyIcon(SHOP39[b.art], from, c.querySelector('.art'), k * 120, () => { Snd.play('take'); vibe(12);
+            badge.textContent = progress.boosts[b.id]; badge.hidden = false; bumpEl(badge); bumpEl(c, 'bought'); }); });
+        const r = $('shBoost').getBoundingClientRect();
+        if (r.top < 60 || r.bottom > innerHeight - 110) { $('shBoost').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); setTimeout(go, 420); } else go();
+      }
+    }), 380);
   };
 }
 
