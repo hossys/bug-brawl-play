@@ -4271,7 +4271,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.33';   // shown in Settings
+const BUILD = 'v41.34';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5732,7 +5732,7 @@ function draw() {
     else if (f.k === 'flash') { g.globalAlpha = (1 - k) * .9; ell(g, f.x, f.y, 90, 60, '#fffbe6'); }
     else if (f.k === 'shock') { g.globalAlpha = 1 - k; g.lineWidth = 10 * (1 - k) + 1; g.strokeStyle = '#fff'; g.beginPath(); g.ellipse(f.x, f.y, 20 + 110 * k, (20 + 110 * k) * .55, 0, 0, 7); g.stroke(); }
     else if (f.k === 'venom') { const s = Math.sin(Math.min(1, k * 2.2) * Math.PI * .5); g.globalAlpha = 1 - k * k; ell(g, f.x, f.y - 10 * k, 46 * s, 32 * s, '#e6a92a'); ell(g, f.x, f.y - 16 * k, 32 * s, 22 * s, '#ffd23f'); ell(g, f.x, f.y - 20 * k, 18 * s, 12 * s, '#fff6c8'); }
-    else if (f.k === 'splash' && floodIm('splash', 0)) { const n = FLOOD41.splash.length, i = Math.min(n - 1, Math.floor(k * n)), im = floodIm('splash', i), w = 34, h = w * im.height / im.width; g.globalAlpha = k > .8 ? (1 - k) / .2 : 1; g.drawImage(im, f.x - w / 2, f.y - h * .6, w, h); }
+    else if (f.k === 'splash') { const n = FLOOD41.splash.length, im = floodIm('splash', Math.min(n - 1, Math.floor(k * n))); if (im) { const w = 34, h = w * im.height / im.width; g.globalAlpha = k > .8 ? (1 - k) / .2 : 1; g.drawImage(im, f.x - w / 2, f.y - h * .6, w, h); } }
     else if (f.k === 'float') { g.globalAlpha = Math.min(1, (1 - k) * 2); g.font = `24px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = '#10283a'; g.strokeText(f.txt, f.x, f.y - 30 * k); g.fillStyle = f.col; g.fillText(f.txt, f.x, f.y - 30 * k); }
     g.globalAlpha = 1;
   }
@@ -6446,6 +6446,7 @@ function startLevel(k, boost) {
   if (cards.length) { paused = true; showIntro(cards, afterCards); } else afterCards();
   if (S.L.boss) setTimeout(() => toast(`<b>${S.L.boss.name}</b> (crown): her home is ${S.L.boss.hp}× as tough, holds ${S.L.boss.cap} and raises bugs faster.`, 5.5), 900);
   if (false && S.L.n === 6 && !progress.tips.newbugs) { progress.tips.newbugs = 1; saveProgress(); setTimeout(() => toast('<b>New bugs at the Stream Bank!</b> Mosquito ponds, wasp nests and beehives. Their flyers cross water, and nests and hives give you special attacks.', 7), 1800); }
+  if (S.flood && typeof FLOOD41 !== 'undefined') for (const set of ['gauge', 'splash']) FLOOD41[set].forEach((_, i) => floodIm(set, i));   // v41.34 decode them now, not mid-flood
   if (S.flood && !progress.tips.flood2) { progress.tips.flood2 = 1; saveProgress(); setTimeout(() => toast('<b>Rope bridges</b> sink when the stream rises. When the gauge by the bridge fills, bugs still on it are washed away. Flyers are safe.', 8), 2500); }
   if (S.map.hasTerr && !progress.tips.terrain) { progress.tips.terrain = 1; saveProgress(); setTimeout(() => toast('<b>Swamp, tall grass and rocky lands</b> slow your walking bugs. Flyers pass right over them.', 6), 2500); }
 }
