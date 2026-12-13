@@ -3286,6 +3286,17 @@ function update(S, dt) {
     const a = S.ai[f]; a.t -= dt;
     if (a.t <= 0) { a.t = a.P.interval + (S.rnd() - .5) * 2 * a.P.jitter; if (factionAlive(S, f)) aiTick(S, f, a.P); }
   }
+  // v41.35 a side with no colony left has 8 s for its last bugs to take one back; after that they scatter and it is out
+  // (a lone mosquito pecking at a termite tower, which cannot hit flyers, kept a won match going for ever)
+  if (!S.over) for (const f of S.factions) {
+    S.noHome = S.noHome || {};
+    if (R.some(r => r.owner === f)) { S.noHome[f] = 0; continue; }
+    S.noHome[f] = (S.noHome[f] || 0) + dt;
+    if (S.noHome[f] >= 8) {
+      for (const u of S.units) if (!u.dead && u.owner === f) { u.dead = true; S.events.push({ type: 'die', x: u.x, y: u.y, owner: f }); }
+      S.streams = S.streams.filter(st => st.owner !== f);
+    }
+  }
   if (!S.over) {
     const pAlive = factionAlive(S, 'tide'), eAlive = S.L.enemies.some(f => factionAlive(S, f));
     if (!pAlive || !eAlive) {
@@ -4271,7 +4282,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.34';   // shown in Settings
+const BUILD = 'v41.35';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
