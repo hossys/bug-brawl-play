@@ -2664,9 +2664,12 @@ function finishMap(L, seed, rnd, geo) {
 
   // Starts: player at the bottom; enemies far from the player first, then far from each other.
   const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const player = regions.reduce((a, b) => b.y > a.y ? b : a);
+  // v41.25 islands painted as grass, swamp or rocks are never a start: the opening stays fair
+  const PT = (geo.board && typeof BOARDS !== 'undefined' && (BOARDS[geo.board.replace('~', '')] || {}).terr) || {}, painted = r => PT[r.i] !== undefined;
+  const firm = regions.filter(r => !painted(r));
+  const player = firm.reduce((a, b) => b.y > a.y ? b : a);
   const k = L.enemies.length, farP = Math.max(...regions.map(r => D(r, player)));
-  const cands = regions.filter(r => r !== player && D(r, player) >= farP * (k >= 3 ? .5 : k === 2 ? .7 : 0));
+  const cands = firm.filter(r => r !== player && D(r, player) >= farP * (k >= 3 ? .5 : k === 2 ? .7 : 0));
   let enemies = null, bestSc = -1;
   const pick = (from, chosen) => {
     if (chosen.length === k) {
@@ -2720,6 +2723,13 @@ function finishMap(L, seed, rnd, geo) {
     const spots = others.filter(o => o.type === 'anthill' || o.type === 'termite')
       .sort((a, b) => (backyard.has(a) - backyard.has(b)) || ((a.type === 'termite') - (b.type === 'termite')) || (Math.min(...starts.map(q => D(b, q))) - Math.min(...starts.map(q => D(a, q)))));
     for (const o of spots) { if (others.filter(r => r.type === 'beetle').length >= 2) break; o.type = 'beetle'; }
+  }
+  // v41.25 a pond is lost among a swamp's own puddles and a wasp nest's leaves among tall grass: swap such a home with
+  // one on firm ground, else make it an anthill
+  const clash = r => (PT[r.i] === 'swamp' && r.type === 'pond') || (PT[r.i] === 'grass' && r.type === 'wasp');
+  for (const r of others) if (clash(r)) {
+    const o = others.filter(q => !painted(q) && q.type !== r.type).sort((a, b) => D(a, r) - D(b, r))[0];
+    if (o) [o.type, r.type] = [r.type, o.type]; else r.type = 'anthill';
   }
   for (const r of others) {
     const t = L.fair ? Math.min(1, Math.min(...starts.map(s => D(r, s))) / (far * .45)) : Math.min(1, D(r, player) / far);
@@ -4172,7 +4182,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.24';   // shown in Settings
+const BUILD = 'v41.25';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -7017,6 +7027,9 @@ const STATS_KEYS = ['sb_publishable_K1KW5vyTegzzGzFarQ3yqQ_swd8NZfZ',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzYWpndnRyYWZ5Y3ZvbnF4bWJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NTA1MDMsImV4cCI6MjExMTAyNjUwM30.fmlCiycVqksg5mXxGqpgnrfZFZZ6Y3Zu1o5napxgq4c'];
 const Stats = (() => {
   const rid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
+  // v41.25 every event carries its own id; the table skips a second copy when a batch is sent again after a lost reply
+  const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
   let q = [], timer = 0, busy = false, keyIx = 0, matches = 0;
   try { q = JSON.parse(localStorage.getItem('bugbrawl.statq') || '[]'); } catch (e) { q = []; }
   const session = rid(), t0 = Date.now();
@@ -7024,7 +7037,7 @@ const Stats = (() => {
   const keep = () => { try { localStorage.setItem('bugbrawl.statq', JSON.stringify(q.slice(-400))); } catch (e) {} };
   function log(name, props) {
     if (progress.share !== true) return;
-    q.push({ device: device(), session, name, build: BUILD, client_ts: new Date().toISOString(), props: props || {} });
+    q.push({ eid: uuid(), device: device(), session, name, build: BUILD, client_ts: new Date().toISOString(), props: props || {} });
     if (q.length > 400) q.splice(0, q.length - 400);
     keep();
     if (!timer) timer = setTimeout(flush, 12000);
@@ -7032,6 +7045,7 @@ const Stats = (() => {
   function flush(leaving) {
     clearTimeout(timer); timer = 0;
     if (busy || progress.share !== true || !q.length || navigator.onLine === false) return;
+    for (const e of q) if (!e.eid) e.eid = uuid();   // events queued before v41.25
     const batch = q.slice(0, 80), key = STATS_KEYS[keyIx], headers = { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
     if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
     busy = true;
