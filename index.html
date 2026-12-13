@@ -3120,11 +3120,11 @@ function lowSpans(S, path) {
   S.nextSpan = (S.nextSpan || 0); for (const o of out) o.key = ++S.nextSpan;
   return (path._low = out);
 }
-// a walker at a low bridge: while the gauge fills and while the water is up it waits at the bank, three abreast; on a dry
-// bridge it always goes (crossing in time is the player's call). True when it moved the bug.
+// a walker at a low bridge: only while the water is over it does it wait at the bank, three abreast. A dry bridge, also
+// while the gauge fills, is always open: crossing in time is the player's call. True when it moved the bug.
 function floodGate(S, u, dt) {
   const F = S.flood;
-  if (F.state === 'dry') { u.qk = null; return false; }
+  if (F.state !== 'wet') { u.qk = null; return false; }
   for (const sp of lowSpans(S, u.path)) {
     if (u.s >= sp.s0 - 4) continue;   // on the planks, or already past: carry on
     if (sp.s0 - u.s > 240) return false;
@@ -3140,8 +3140,8 @@ function floodRisk(S, s, t) {
   const F = S.flood; if (!F || unitOf(s).air) return false;
   const sp = lowSpans(S, routeOf(S, s.i, t.i, false)); if (!sp.length) return false;
   const v = unitOf(s).speed, eta = sp[0].s0 / v, cross = (sp[0].s1 - sp[0].s0 + 10) / v;
-  if (F.state !== 'dry') return eta < (F.state === 'warn' ? F.t + FLOOD.wet : F.t) + 1;
-  return (eta < F.t && eta + cross > F.t + FLOOD.warn - .5) || (eta >= F.t && eta < F.t + FLOOD.warn + FLOOD.wet + 1);
+  const ws = F.state === 'dry' ? F.t + FLOOD.warn : F.state === 'warn' ? F.t : 0, we = F.state === 'wet' ? F.t : ws + FLOOD.wet;
+  return (eta < ws && eta + cross > ws - .5) || (eta >= ws && eta < we + 1);   // caught on the planks, or a long wait at the bank
 }
 function hurt(S, u, d, by, who) {   // by/who: what dealt the blow (bug kind, 'turret', 'strike', 'guard') and for whom; used by the test reports
   if (u.dead) return;
@@ -4271,7 +4271,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.31';   // shown in Settings
+const BUILD = 'v41.32';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5855,7 +5855,7 @@ function drawGauges(g) {
   const F = S.flood, n = typeof FLOOD41 !== 'undefined' ? FLOOD41.gauge.length : 0; if (!n) return;
   const fr = F.state === 'dry' ? 0 : F.state === 'wet' ? n - 1 : Math.min(n - 1, 1 + Math.floor((1 - F.t / FLOOD.warn) * (n - 1)));
   const im = floodIm('gauge', fr); if (!im) return;
-  const pulse = F.state === 'warn' ? 1 + .06 * Math.sin(clock * 12) : 1, w = 44 * pulse, h = w * im.height / im.width;
+  const w = 44, h = w * im.height / im.width;
   for (const b of S.map.low) { const r = S.map.bridges[b.q], x = (r.x0 + r.x1) / 2, y = Math.min(r.y0, r.y1) - 8; g.drawImage(im, x - w / 2, y - h, w, h); }
 }
 function drawFlood(g) {
