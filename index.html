@@ -2388,7 +2388,7 @@ const LEVELS = [
     boss: { owner: 'ember', name: 'Red Queen', troops: 40, hp: 2.5, prod: .55, cap: 70 }, neutral: [4, 9], channels: .45,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp'] },
   // ---- Land 2: Stream Bank (v41.29). Rope bridges sag low and the stream rises over them now and then. ----
-  { n: 11, land: 2, seed: 11317, board: 's7r', regions: 7, enemies: ['violet'], ai: 'normal', par: 200, playerStart: 14, enemyStart: 8, neutral: [3, 8], channels: .4, fair: true, floodFirst: [9, 12],
+  { n: 11, land: 2, seed: 11317, board: 's7r', regions: 7, enemies: ['violet'], ai: 'normal', par: 200, playerStart: 14, enemyStart: 9, enemyMore: 1, neutral: [3, 8], channels: .4, fair: true, floodFirst: [9, 12],
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond'] },
 ];
 // v40: when each home first appears in the campaign. Never two new bugs in one stage, with room between them
@@ -2702,6 +2702,10 @@ function finishMap(L, seed, rnd, geo) {
   if (!enemies) return null;
   player.owner = 'tide'; player.troops = L.playerStart;
   enemies.forEach((e, q) => { e.owner = L.enemies[q]; e.troops = (L.enemyStarts && L.enemyStarts[e.owner]) || L.enemyStart; });
+  // v41.40 enemyMore: the first enemy starts with that many more colonies, the free ones nearest its home
+  if (L.enemyMore && enemies[0]) { const h = enemies[0];
+    regions.filter(r => r.owner === 'neutral' && r !== player && !painted(r)).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))
+      .slice(0, L.enemyMore).forEach(r => { r.owner = h.owner; r.troops = L.enemyStart; }); }
   const far = farP;
   const others = regions.filter(r => r.owner === 'neutral');
   for (const r of others) {
@@ -4283,7 +4287,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.39';   // shown in Settings
+const BUILD = 'v41.40';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
