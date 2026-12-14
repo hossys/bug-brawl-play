@@ -4283,7 +4283,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.37';   // shown in Settings
+const BUILD = 'v41.38';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -7362,7 +7362,7 @@ function tutGo(k) {
     const src = tutSource(), dst = src && tutAim(src);
     if (!src || !dst) { tutDone(); return; }
     Object.assign(tut, { from: src.i, to: dst.i, hold: true, tap: k === 4 });
-    say(k === 0 ? 'Drag from <b>your anthill</b> along the dotted line.'
+    say(k === 0 ? 'Drag from <b>your anthill</b> to the colony the hand shows.'
       : k === 2 ? 'Every colony you own makes bugs. <b>Send more</b> to the next one!'
       : 'Another way: <b>tap your colony</b>, then <b>tap the target</b>.');
   } else if (k === 1) { Object.assign(tut, { hold: false, from: -1 }); say('Your ants are on their way. A colony is yours once it is <b>empty</b>.'); }
@@ -7406,8 +7406,12 @@ function drawTut(g, t) {
     if (L < 1) return;
   } else if (B && tut.step === 5) { hx = B.x; hy = B.y - 8; press = (t * 1.5) % 1 < .5 ? 1 : 0; }
   else return;
-  // v41.37 no hand: just the touch spot travelling along the line
-  g.globalAlpha = .35 + .4 * press; ell(g, hx, hy, 14 + 6 * press, (14 + 6 * press) * .7, '#fff'); g.globalAlpha = 1;
+  // the level 1 guide keeps its hand (v41.38): it shows the drag along the dotted line
+  if (press > 0) { g.globalAlpha = .5 * press; ell(g, hx, hy, 16 + 8 * press, (16 + 8 * press) * .7, '#fff'); g.globalAlpha = 1; }
+  const s = 3.6, lift = (1 - press) * 7;
+  g.save(); g.translate(hx - 11.5 * s, hy - 5 * s - lift); g.scale(s, s);
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.fillStyle = '#fff'; g.fill(HAND); g.shadowBlur = 0;
+  g.lineWidth = .9; g.strokeStyle = '#4a2410'; g.stroke(HAND); g.restore();
 }
 
 
