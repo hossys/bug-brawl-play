@@ -4282,7 +4282,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.35';   // shown in Settings
+const BUILD = 'v41.36';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6273,6 +6273,22 @@ function colonyCoach(L) {
     };
   });
 }
+// v41.36 the first stage with a rope bridge stops to show it and its water gauge, like the colonies
+function floodCoach(L) {
+  progress.seen = progress.seen || {};
+  if (L.endless || !S.flood || progress.seen.ropebridge || typeof FLOOD41 === 'undefined') return [];
+  const A = BF_ART.boards[S.map.board.replace('~', '')], b = S.map.low[0], r = S.map.bridges[b.q], mx = (r.x0 + r.x1) / 2, my = (r.y0 + r.y1) / 2;
+  const pic = src => Object.assign(new Image(), { src });
+  const gh = 44 * FLOOD41.gauge[0].h / FLOOD41.gauge[0].w, gy = Math.min(r.y0, r.y1) - 8 - gh / 2;
+  return [
+    { seen: 'ropebridge', title: 'Rope bridge', tag: 'New', tagCls: 'tide', pic: pic(A && A.wet ? A.wet[0].img : FLOOD41.splash[1].u),
+      body: '<p style="margin:0">It hangs low over the stream. Every 20 to 30 seconds the water rises over it for a few seconds.</p><p>Bugs still on it when the water comes are <b>washed away</b>. While it is under water, bugs wait at the bank. Flyers are safe.</p>',
+      target: () => { const p = worldToScreen(mx, my + 18), q = worldToScreen(r.x1, r.y1); return { x: p.x, y: p.y, r: Math.max(48, Math.hypot(q.x - p.x, q.y - p.y) * .9) }; } },
+    { title: 'Water gauge', tag: 'Watch it', tagCls: 'foe', pic: pic(FLOOD41.gauge[FLOOD41.gauge.length - 2].u),
+      body: '<p style="margin:0">It fills over 5 seconds before the water comes, and turns <b>red</b> while the bridge is under water.</p><p>Send across only when you can make it before it fills. Crossing takes about 10 seconds.</p>',
+      target: () => { const p = worldToScreen(mx, gy), q = worldToScreen(mx, gy + gh / 2 + 6); return { x: p.x, y: p.y, r: Math.max(36, (q.y - p.y) * 1.2) }; } },
+  ];
+}
 function abilityCoach(kind) {
   const bug = kind === 'guard' ? 'bee' : 'wasp', [name, text] = ABILITY_CARD[bug], im = new Image(); im.src = ONB40[ABILITY_PIC[bug]];
   return [{ title: name, pic: im, tag: 'New power', tagCls: 'tide', below: false,
@@ -6452,13 +6468,12 @@ function startLevel(k, boost) {
   tut = null;
   const cards = introCardsFor(LV, S);
   // v41.4: after the cards, each new kind of colony is shown on the field once (the field settles first)
-  const afterCards = () => { paused = true; setTimeout(() => { if (mode !== 'play' || !S || S.over) return; const co = colonyCoach(LV);
+  const afterCards = () => { paused = true; setTimeout(() => { if (mode !== 'play' || !S || S.over) return; const co = colonyCoach(LV).concat(floodCoach(LV));
     if (co.length) coachShow(co, () => { paused = false; tutStart(); }); else { paused = false; tutStart(); } }, 650); };
   if (cards.length) { paused = true; showIntro(cards, afterCards); } else afterCards();
   if (S.L.boss) setTimeout(() => toast(`<b>${S.L.boss.name}</b> (crown): her home is ${S.L.boss.hp}× as tough, holds ${S.L.boss.cap} and raises bugs faster.`, 5.5), 900);
   if (false && S.L.n === 6 && !progress.tips.newbugs) { progress.tips.newbugs = 1; saveProgress(); setTimeout(() => toast('<b>New bugs at the Stream Bank!</b> Mosquito ponds, wasp nests and beehives. Their flyers cross water, and nests and hives give you special attacks.', 7), 1800); }
   if (S.flood && typeof FLOOD41 !== 'undefined') for (const set of ['gauge', 'splash']) FLOOD41[set].forEach((_, i) => floodIm(set, i));   // v41.34 decode them now, not mid-flood
-  if (S.flood && !progress.tips.flood2) { progress.tips.flood2 = 1; saveProgress(); setTimeout(() => toast('<b>Rope bridges</b> sink when the stream rises. When the gauge by the bridge fills, bugs still on it are washed away. Flyers are safe.', 8), 2500); }
   if (S.map.hasTerr && !progress.tips.terrain) { progress.tips.terrain = 1; saveProgress(); setTimeout(() => toast('<b>Swamp, tall grass and rocky lands</b> slow your walking bugs. Flyers pass right over them.', 6), 2500); }
 }
 // The trophy road: ten lands. Reaching one is a gate (trophies never fall below it) and pays its reward.
