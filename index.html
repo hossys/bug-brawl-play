@@ -925,6 +925,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 50'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff59a'/%3E%3Cstop offset='1' stop-color='%23ffb81c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M14 3h16v22h11L22 47 3 25h11z' fill='url(%23g)' stroke='%235a1a08' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M18 7h5v18h-5z' fill='%23fff' opacity='.55'/%3E%3C/svg%3E") center/contain no-repeat;
   filter:drop-shadow(0 4px 3px rgba(0,0,0,.4));animation:coBob .7s ease-in-out infinite}
 .coach.below .co-point{top:calc(var(--y) + var(--r) + 8px);margin-top:0;transform:rotate(180deg);animation-name:coBobUp}
+.co-point{display:none}   /* v41.37 no pointer: the ring shows the thing */
 @keyframes coBob{0%,100%{translate:0 -10px;scale:1}50%{translate:0 0;scale:1.12}}
 @keyframes coBobUp{0%,100%{translate:0 10px;scale:1}50%{translate:0 0;scale:1.12}}
 .co-bub{position:absolute;left:var(--bx);top:var(--by);width:min(84vw,320px);padding:12px 14px 12px;border-radius:20px;color:#4a1a14;
@@ -4282,7 +4283,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.36';   // shown in Settings
+const BUILD = 'v41.37';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6063,9 +6064,6 @@ function drawTutorial(g, t) {
   const press = cyc < .15 || cyc > .75 ? 0 : 1;
   g.globalAlpha = cyc > .9 ? (1 - cyc) * 10 : 1;
   g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, 22 + 6 * Math.sin(t * 10) * press, 0, 7); g.stroke();
-  const hand = ic41('hand');
-  if (hand) { const w = 62 * (press ? .92 : 1), h = w * hand.height / hand.width; g.drawImage(hand, x - w * .56, y - h * .74, w, h); }
-  else { ell(g, x, y, 15, 15, 'rgba(16,40,58,.75)'); ell(g, x, y, 11, 11, '#fff'); }
   g.restore();
 }
 
@@ -6235,12 +6233,12 @@ function coachStep(i) {
   const tag = box.querySelector('.co-tag'); tag.textContent = it.tag || ''; tag.className = 'co-tag ' + (it.tagCls || ''); tag.hidden = !it.tag;
   box.querySelector('.co-body').innerHTML = it.body;
   box.querySelector('.co-n').textContent = coachQ.length > 1 ? `${i + 1} / ${coachQ.length}` : '';
-  box.classList.toggle('hand', typeof ICON41 !== 'undefined'); box.hidden = false;
+  box.classList.remove('hand'); box.hidden = false;   // v41.37 no pointing hand: the glowing ring is the pointer
   // v41.13: the bubble goes on the side with room (above first) close to the ring; the hand points from the OTHER side, so the bubble never covers it
-  const bub = box.querySelector('.co-bub'), bw = bub.offsetWidth, bh = bub.offsetHeight, handH = 80;
+  const bub = box.querySelector('.co-bub'), bw = bub.offsetWidth, bh = bub.offsetHeight, handH = 0;
   let gap = 18; const room = { up: t.y - t.r - gap - bh - TOP, down: innerHeight - (t.y + t.r + gap + bh) - 12 };
   const below = it.below != null ? it.below : room.up < 0 && room.down > room.up;
-  if (!below ? t.y + t.r + handH > innerHeight - 4 : t.y - t.r - handH < 4) gap = 70;   // no room for the hand on the far side: it goes between, so leave it space
+  // v41.37 no hand any more, so the bubble always sits close to the ring
   const bx = Math.max(10, Math.min(innerWidth - bw - 10, t.x - bw / 2));
   const by = Math.max(TOP, Math.min(innerHeight - bh - 8, below ? t.y + t.r + gap : t.y - t.r - gap - bh));
   // hand on the far side from the bubble; if that runs off the screen (a button at the bottom), it sits between them
@@ -7364,7 +7362,7 @@ function tutGo(k) {
     const src = tutSource(), dst = src && tutAim(src);
     if (!src || !dst) { tutDone(); return; }
     Object.assign(tut, { from: src.i, to: dst.i, hold: true, tap: k === 4 });
-    say(k === 0 ? 'Drag from <b>your anthill</b> to the colony the hand shows.'
+    say(k === 0 ? 'Drag from <b>your anthill</b> along the dotted line.'
       : k === 2 ? 'Every colony you own makes bugs. <b>Send more</b> to the next one!'
       : 'Another way: <b>tap your colony</b>, then <b>tap the target</b>.');
   } else if (k === 1) { Object.assign(tut, { hold: false, from: -1 }); say('Your ants are on their way. A colony is yours once it is <b>empty</b>.'); }
@@ -7408,11 +7406,8 @@ function drawTut(g, t) {
     if (L < 1) return;
   } else if (B && tut.step === 5) { hx = B.x; hy = B.y - 8; press = (t * 1.5) % 1 < .5 ? 1 : 0; }
   else return;
-  if (press > 0) { g.globalAlpha = .5 * press; ell(g, hx, hy, 16 + 8 * press, (16 + 8 * press) * .7, '#fff'); g.globalAlpha = 1; }
-  const s = 3.6, lift = (1 - press) * 7;
-  g.save(); g.translate(hx - 11.5 * s, hy - 5 * s - lift); g.scale(s, s);
-  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.fillStyle = '#fff'; g.fill(HAND); g.shadowBlur = 0;
-  g.lineWidth = .9; g.strokeStyle = '#4a2410'; g.stroke(HAND); g.restore();
+  // v41.37 no hand: just the touch spot travelling along the line
+  g.globalAlpha = .35 + .4 * press; ell(g, hx, hy, 14 + 6 * press, (14 + 6 * press) * .7, '#fff'); g.globalAlpha = 1;
 }
 
 
