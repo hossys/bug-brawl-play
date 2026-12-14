@@ -2386,8 +2386,8 @@ const LEVELS = [
     mix: [['anthill', .55], ['termite', .45]], must: [] },
   { n: 9, land: 1, seed: 9673, board: 'g5z', regions: 5, enemies: ['ember'], ai: 'normal', par: 180, playerStart: 20, enemyStart: 5, neutral: [3, 6], channels: .4, fair: true,
     mix: [['anthill', .55], ['termite', .45]], must: [] },
-  { n: 10, land: 1, seed: 10451, board: 'g7q', regions: 7, enemies: ['ember'], ai: 'normal', aiDelay: 20, par: 260, playerStart: 18, enemyStart: 7,
-    boss: { owner: 'ember', name: 'Red Queen', troops: 32, hp: 2, prod: .6, cap: 60 }, neutral: [4, 9], channels: .45,
+  { n: 10, land: 1, seed: 10451, board: 'g7q', regions: 7, enemies: ['ember'], ai: 'normal', aiDelay: 20, par: 260, playerStart: 18, enemyStart: 9,
+    boss: { owner: 'ember', name: 'Red Queen', troops: 38, hp: 2.3, prod: .55, cap: 70 }, neutral: [4, 9], channels: .45,
     mix: [['anthill', .55], ['termite', .45]], must: [] },
   // ---- Land 2: Stream Bank (v41.29). Rope bridges sag low and the stream rises over them now and then. ----
   { n: 11, land: 2, seed: 11317, board: 's7r', regions: 7, enemies: ['violet'], ai: 'clever', par: 200, playerStart: 16, enemyStart: 6, enemyMore: 1, neutral: [3, 8], channels: .4, fair: true, floodFirst: [9, 12],
@@ -4352,7 +4352,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.47';   // shown in Settings
+const BUILD = 'v41.48';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
