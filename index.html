@@ -2367,46 +2367,48 @@ const AI = {
 
 const LEVELS = [
   { n: 1, seed: 1201, board: 'g3', regions: 3,  enemies: ['ember'], ai: 'easy', aiDelay: 20, par: 90, playerStart: 14, enemyStart: 4, neutral: [3, 7], channels: .35,   // v41.22: the 3-island first battle
-    mix: [['anthill', .5], ['termite', .25], ['beetle', .25]], must: [] },
+    mix: [['anthill', 1]], must: [] },
   { n: 2, seed: 2207, board: 'g4', regions: 4, enemies: ['ember'], ai: 'easy', par: 140, playerStart: 12, enemyStart: 4, neutral: [3, 7], channels: .35,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+    mix: [['anthill', 1]], must: [] },
   { n: 3, seed: 3402, board: 'g5a', regions: 5, enemies: ['ember', 'sol'], ai: 'normal', par: 170, playerStart: 14, enemyStart: 7, neutral: [4, 8], channels: .35, fair: true,   // v41.27 Garden rebuild: two enemies on 5 islands
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+    mix: [['anthill', 1]], must: [] },
   { n: 4, seed: 4409, board: 'g5x', regions: 5, enemies: ['ember'], ai: 'normal', par: 170, playerStart: 18, enemyStart: 4, neutral: [3, 6], channels: .4, fair: true,   // v41.27 one enemy around a centre island
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+    mix: [['anthill', 1]], must: [] },
   { n: 5, seed: 5507, board: 'g7', regions: 7, enemies: ['ember', 'sol'], ai: 'normal', aiDelay: 24, par: 220, playerStart: 12, enemyStart: 6, neutral: [4, 8], channels: .4,   // v41.27 7 islands with tall grass and swamp
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+    mix: [['anthill', 1]], must: [] },
   // ---- Land 2: Stream Bank (v24). More water, more bridges, more mosquito ponds; stage 10 is the Red Queen. ----
   // v41.27 Garden 6-10 on their own painted boards (the Stream Bank boards s9-s13 wait for stages 11-20)
   { n: 6, land: 1, seed: 6808, board: 'g5y', regions: 5, enemies: ['violet'], ai: 'normal', par: 170, playerStart: 16, enemyStart: 5, neutral: [3, 7], channels: .4, fair: true,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond'] },
+    mix: [['anthill', .55], ['termite', .45]], must: [] },
   { n: 7, land: 1, seed: 7229, board: 'g7r', regions: 7, enemies: ['ember', 'violet'], enemyAt: [0, 1], ai: 'normal', par: 220, playerStart: 14, enemyStart: 7, neutral: [4, 8], channels: .45, fair: true,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'pond'] },
+    mix: [['anthill', .55], ['termite', .45]], must: [] },
   { n: 8, land: 1, seed: 8340, board: 'g5k', regions: 5, enemies: ['sol'], ai: 'normal', par: 170, playerStart: 12, enemyStart: 7, neutral: [4, 9], channels: .4, fair: true,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['wasp'] },
+    mix: [['anthill', .55], ['termite', .45]], must: [] },
   { n: 9, land: 1, seed: 9673, board: 'g5z', regions: 5, enemies: ['ember'], ai: 'normal', par: 180, playerStart: 20, enemyStart: 5, neutral: [3, 6], channels: .4, fair: true,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['hive'] },
+    mix: [['anthill', .55], ['termite', .45]], must: [] },
   { n: 10, land: 1, seed: 10451, board: 'g7q', regions: 7, enemies: ['ember'], ai: 'normal', aiDelay: 20, par: 260, playerStart: 18, enemyStart: 7,
-    boss: { owner: 'ember', name: 'Red Queen', troops: 40, hp: 2.5, prod: .55, cap: 70 }, neutral: [4, 9], channels: .45,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp'] },
+    boss: { owner: 'ember', name: 'Red Queen', troops: 32, hp: 2, prod: .6, cap: 60 }, neutral: [4, 9], channels: .45,
+    mix: [['anthill', .55], ['termite', .45]], must: [] },
   // ---- Land 2: Stream Bank (v41.29). Rope bridges sag low and the stream rises over them now and then. ----
-  { n: 11, land: 2, seed: 11317, board: 's7r', regions: 7, enemies: ['violet'], ai: 'clever', par: 200, playerStart: 14, enemyStart: 9, enemyMore: 1, neutral: [3, 8], channels: .4, fair: true, floodFirst: [9, 12],
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond'] },
+  { n: 11, land: 2, seed: 11317, board: 's7r', regions: 7, enemies: ['violet'], ai: 'clever', par: 200, playerStart: 16, enemyStart: 6, enemyMore: 1, neutral: [3, 8], channels: .4, fair: true, floodFirst: [9, 12],
+    mix: [['anthill', .55], ['termite', .45]], must: [] },
   { n: 12, land: 2, seed: 12211, board: 's9r', regions: 9, enemies: ['violet', 'ember'], enemyAt: [0, 2], ai: 'clever', enemyProd: .9, par: 260, playerStart: 16, enemyStart: 10, neutral: [4, 9], channels: .45,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'pond'] },
-  { n: 13, land: 2, seed: 13087, board: 's9h', regions: 9, enemies: ['violet', 'ember'], enemyAt: [1, 2], ai: 'clever', enemyProd: .75, par: 280, playerStart: 14, enemyStart: 15, neutral: [4, 9], channels: .45,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'pond', 'pond'] },
-  { n: 14, land: 2, seed: 14221, board: 's11r', regions: 11, enemies: ['violet', 'ember'], enemyAt: [1, 2], ai: 'clever', enemyProd: .75, par: 320, playerStart: 14, enemyStart: 14, neutral: [4, 10], channels: .45,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'pond', 'wasp'] },
+    mix: [['anthill', .55], ['termite', .45]], must: [] },
+  { n: 13, land: 2, seed: 13087, board: 's9h', regions: 9, enemies: ['violet', 'ember'], enemyAt: [1, 2], ai: 'clever', enemyProd: .9, par: 280, playerStart: 14, enemyStart: 15, neutral: [4, 9], channels: .45,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+  { n: 14, land: 2, seed: 14221, board: 's11r', regions: 11, enemies: ['violet', 'ember'], enemyAt: [1, 2], ai: 'clever', enemyProd: .9, par: 320, playerStart: 14, enemyStart: 14, neutral: [4, 10], channels: .45,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
   // v41.45 first alliance: the two enemies share a side (never fight each other, can reinforce each other) - their link is a rope bridge
   { n: 15, land: 2, seed: 15073, board: 's7a', regions: 7, enemies: ['violet', 'ember'], teams: { violet: 'A', ember: 'A' }, enemyAt: [0, 1], ai: 'clever', par: 260, playerStart: 18, enemyStart: 8, neutral: [4, 10], channels: .45,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'hive'] },
-  { n: 16, land: 2, seed: 16109, board: 's9s', regions: 9, enemies: ['violet', 'ember'], teams: { violet: 'A', ember: 'A' }, enemyAt: [1, 2], ai: 'clever', enemyProd: .7, par: 300, playerStart: 14, enemyStart: 16, neutral: [4, 10], channels: .45,
-    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['pond', 'wasp', 'hive'] },
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
+  { n: 16, land: 2, seed: 16109, board: 's9s', regions: 9, enemies: ['violet', 'ember'], teams: { violet: 'A', ember: 'A' }, enemyAt: [1, 2], ai: 'clever', enemyProd: 1.15, par: 360, playerStart: 18, enemyStart: 10, neutral: [4, 10], channels: .45,
+    mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
 ];
 // v40: when each home first appears in the campaign. Never two new bugs in one stage, with room between them
 // (a playtester got three new bugs at once on stage 6 and could not tell them apart). Endless stages have them all.
-const BUG_DEBUT = { anthill: 1, termite: 1, beetle: 4, pond: 6, wasp: 8, hive: 9 };
+// v41.47 one new bug per land (levels retuned without flyers: Red Queen 32 troops/2x, enemyProd > 1 = slower enemy hatching) (Hossein): ants alone until the termite at 6; the beetle (the only walker that shoots flyers) in the
+// Stream Bank before any flyer, so ants and termites are never helpless against one; then one flyer per land.
+const BUG_DEBUT = { anthill: 1, termite: 6, beetle: 13, pond: 23, wasp: 33, hive: 43 };
 // stages per land on the journey map (land index -> stage numbers)
 // v41.16: every land is ten stages (the Garden 1-10, Stream Bank 11-20 being built), matching the ten lands of the trophy road
 const LANDS = [{ name: 'The Garden', stages: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }, { name: 'Stream Bank', stages: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20] }];
@@ -2985,7 +2987,7 @@ function newGame(L, opts) {
   // a boss stage: the queen's home is tougher, raises bugs faster and holds more (v24, stage 10)
   if (L.boss) { const q = S.regions.find(r => r.owner === L.boss.owner); if (q) { q.boss = true; q.troops = L.boss.troops; } }
   for (const f of L.enemies) S.ai[f] = { t: AI[L.ai].startDelay + (L.aiDelay || 0) + S.rnd(), P: AI[L.ai] };
-  if (!L.endless) debutGate(S, L);
+  debutGate(S, L);
   applyBoosts(S, (opts && opts.boost) || []);
   return S;
 }
@@ -2993,7 +2995,9 @@ function newGame(L, opts) {
 // on a neutral colony at a middling distance from your start (never next door).
 function debutGate(S, L) {
   const mine = S.regions.find(r => r.owner === 'tide');
-  for (const r of S.regions) if ((BUG_DEBUT[r.type] || 1) > L.n) r.type = r.i % 2 ? 'termite' : 'anthill';
+  const twoKinds = BUG_DEBUT.termite <= L.n;   // v41.47 before the termite's stage, a home not allowed yet becomes an anthill
+  for (const r of S.regions) if ((BUG_DEBUT[r.type] || 1) > L.n) r.type = twoKinds && r.i % 2 ? 'termite' : 'anthill';
+  if (L.endless) return;   // endless stages only drop the bugs not met yet
   for (const t in BUG_DEBUT) {
     if (BUG_DEBUT[t] !== L.n || S.regions.some(r => r.type === t)) continue;
     const pool = S.regions.filter(r => r.owner === 'neutral' && !r.boss);
@@ -4348,7 +4352,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.46';   // shown in Settings
+const BUILD = 'v41.47';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6547,7 +6551,7 @@ function startLevel(k, boost) {
   const afterCards = () => { paused = true; setTimeout(() => { if (mode !== 'play' || !S || S.over) return; const co = colonyCoach(LV).concat(floodCoach(LV), allyCoach(LV));
     if (co.length) coachShow(co, () => { paused = false; tutStart(); }); else { paused = false; tutStart(); } }, 650); };
   if (cards.length) { paused = true; showIntro(cards, afterCards); } else afterCards();
-  if (S.L.boss) setTimeout(() => toast(`<b>${S.L.boss.name}</b> (crown): her home is ${S.L.boss.hp}× as tough, holds ${S.L.boss.cap} and raises bugs faster.`, 5.5), 900);
+  if (S.L.boss) { const B = S.L.boss, S0 = S; setTimeout(() => { if (S === S0) toast(`<b>${B.name}</b> (crown): her home is ${B.hp}× as tough, holds ${B.cap} and raises bugs faster.`, 5.5); }, 900); }
   if (false && S.L.n === 6 && !progress.tips.newbugs) { progress.tips.newbugs = 1; saveProgress(); setTimeout(() => toast('<b>New bugs at the Stream Bank!</b> Mosquito ponds, wasp nests and beehives. Their flyers cross water, and nests and hives give you special attacks.', 7), 1800); }
   if (S.flood && typeof FLOOD41 !== 'undefined') for (const set of ['gauge', 'splash']) FLOOD41[set].forEach((_, i) => floodIm(set, i));   // v41.34 decode them now, not mid-flood
   if (S.map.hasTerr && !progress.tips.terrain) { progress.tips.terrain = 1; saveProgress(); setTimeout(() => toast('<b>Swamp, tall grass and rocky lands</b> slow your walking bugs. Flyers pass right over them.', 6), 2500); }
