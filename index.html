@@ -2418,8 +2418,8 @@ const LEVELS = [
   { n: 19, land: 2, seed: 19013, board: 's11o', regions: 11, enemies: ['violet', 'ember', 'sol'], teams: { violet: 'A', ember: 'A' }, enemyAt: [1, 2, 5], ai: 'clever', enemyProd: .8, par: 340, playerStart: 16, enemyStart: 10, enemyStarts: { sol: 14 }, neutral: [4, 10], channels: .45,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
   // v41.54 the Stream Bank boss: the Beetle King on the big top island, a giant beetle who shoots from beside his stump
-  { n: 20, land: 2, seed: 20011, board: 's11k', regions: 11, enemies: ['violet'], enemyAt: [0], ai: 'clever', aiDelay: 15, par: 360, playerStart: 18, enemyStart: 9,
-    boss: { owner: 'violet', name: 'Beetle King', guard: 'king', home: 'king', troops: 40, hp: 2.3, prod: .55, cap: 70 }, neutral: [4, 10], channels: .45,
+  { n: 20, land: 2, seed: 20011, board: 's11k', regions: 11, enemies: ['violet'], enemyAt: [0], ai: 'clever', aiDelay: 30, par: 360, playerStart: 24, enemyStart: 9,
+    boss: { owner: 'violet', name: 'Beetle King', guard: 'king', home: 'king', type: 'beetle', troops: 20, hp: 1.5, prod: 1.15, cap: 45 }, neutral: [4, 10], channels: .45,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['beetle', 'beetle'] },
 ];
 // v40: when each home first appears in the campaign. Never two new bugs in one stage, with room between them
@@ -4397,7 +4397,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.54';   // shown in Settings
+const BUILD = 'v41.55';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
