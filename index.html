@@ -4422,7 +4422,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.58';   // shown in Settings
+const BUILD = 'v41.59';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5746,6 +5746,7 @@ function draw() {
   // ground bugs: shadows, then sprites back to front
   const ground = [], air = [];
   for (const u of S.units) (u.air ? air : ground).push(u);
+  const ride = S.map.leaves ? leafRide(ground) : null;   // v41.58 bugs on a floating leaf are drawn where the leaf has drifted to
   g.fillStyle = 'rgba(16,40,20,.24)';
   g.beginPath(); for (const u of ground) { const w = u.kind === 'beetle' ? 10.5 : 8; g.moveTo(u.x + w + 1.5, u.y + 1.5); g.ellipse(u.x + 1.5, u.y + 1.5, w, 4.2, 0, 0, Math.PI * 2); } g.fill();
   ground.sort((a, b) => a.y - b.y);
@@ -5824,6 +5825,7 @@ function draw() {
     ell(g, x, gy + 3, 4, 2, 'rgba(16,40,20,.3)');
     gloss(g, x, gy - h, 4.6, 4.6, '#6b4626', 1);
   }
+  if (ride) for (const [u, dx, dy] of ride) { u.x -= dx; u.y -= dy; }
   // flyers: one batched shadow path, then sprites
   g.fillStyle = 'rgba(16,40,20,.2)'; g.beginPath();
   for (const u of air) { g.moveTo(u.x + 17, u.y + 3); g.ellipse(u.x + 7, u.y + 3, 10, 3.5, 0, 0, Math.PI * 2); }
@@ -6058,16 +6060,19 @@ function ghInit(name, A) {
     try {
       const c = document.createElement('canvas'); c.width = board.naturalWidth; c.height = board.naturalHeight;
       const gl = c.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }); if (!gl) return;
+      // the same sRGB colours as the painting on the 2D canvas (the phone's wide-colour screen made the water darker and too strong)
+      try { gl.drawingBufferColorSpace = 'srgb'; gl.unpackColorSpace = 'srgb'; } catch (e) {}
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       const sp = A.gh.tap.speed.toFixed(1);
       const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
       const fs = `precision highp float;varying vec2 uv;uniform sampler2D img,msk;uniform float t;uniform vec3 dr[4];uniform vec2 sz;
 void main(){vec2 px=uv*sz;float m=texture2D(msk,uv).r;
- vec2 d=vec2(sin(px.y*.021+t*.55)+.6*sin((px.x+px.y)*.013-t*.37)+.35*sin(px.x*.047+t*.9),cos(px.x*.019-t*.48)+.6*cos((px.x-px.y)*.012+t*.33)+.35*cos(px.y*.043-t*.8))*2.6;
+ vec2 d=vec2(sin(px.y*.021+t*.55)+.6*sin((px.x+px.y)*.013-t*.37)+.35*sin(px.x*.047+t*.9),cos(px.x*.019-t*.48)+.6*cos((px.x-px.y)*.012+t*.33)+.35*cos(px.y*.043-t*.8))*3.4;
  float lit=0.;
  for(int i=0;i<4;i++){float age=t-dr[i].z;if(age>0.&&age<5.){vec2 v=px-dr[i].xy;float r=length(v)+.001,band=r-age*${sp};
   float env=exp(-band*band/968.)*exp(-age*.6)*smoothstep(0.,14.,r);d+=v/r*sin(band*.21)*env*3.4;lit+=cos(band*.21)*env;}}
  vec3 col=texture2D(img,uv+d*m/sz).rgb;float l=dot(col,vec3(.3,.55,.15)),cm=smoothstep(.55,.85,l)*m;
- col*=1.+.09*(sin(px.x*.011+px.y*.017-t*.7)*.5+sin(px.x*.023-px.y*.009+t*.5)*.5)*cm;col*=1.+.06*lit*m;gl_FragColor=vec4(col*m,m);}`;
+ col*=1.+.16*(sin(px.x*.011+px.y*.017-t*1.1)*.5+sin(px.x*.023-px.y*.009+t*.8)*.5)*cm;col*=1.+.06*lit*m;gl_FragColor=vec4(col*m,m);}`;
       const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
       const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
@@ -6083,6 +6088,15 @@ void main(){vec2 px=uv*sz;float m=texture2D(msk,uv).r;
   });
   return G;
 }
+// bugs walking on a leaf: shift them by how far that leaf has drifted and turned from its place in the rules
+function leafRide(ground) {
+  const name = S.map.board, G = GHX[name]; if (!G || !G.leaves) return null; const out = [];
+  for (const u of ground) { if (!(u.onLeaf >= 0)) continue; const f = G.leaves[u.onLeaf]; if (!f) continue; const l = f.l;
+    const cxw = l.cx * G.k, cyw = l.cy * G.k + G.oy, a = f.th - l.ang, c = Math.cos(a), sn = Math.sin(a), rx = u.x - cxw, ry = u.y - cyw;
+    const dx = (f.x - l.cx) * G.k + rx * c - ry * sn - rx, dy = (f.y - l.cy) * G.k + rx * sn + ry * c - ry;
+    u.x += dx; u.y += dy; out.push([u, dx, dy]); }
+  return out;
+}
 function drawGreenhouse(g, t) {
   const name = S.map.board, A = BF_ART.boards && BF_ART.boards[name.replace('~', '')]; if (!A || !A.gh) return;
   const G = GHX[name] || ghInit(name, A), T = G.A.tap, dt = Math.max(0, Math.min(.05, t - G.lastT)); G.lastT = t;
@@ -6094,16 +6108,16 @@ function drawGreenhouse(g, t) {
   // leaves: a weak pull keeps each across its gap; the water drifts them a little and each ring gives a shove
   const LS = S.leaf || [];
   for (let n = 0; n < G.leaves.length; n++) {
-    const f = G.leaves[n], l = f.l, cx = Math.sin(t * .31 + f.ph) * 2.2 + Math.sin(t * .13 + f.ph * 2.3) * 1.4, cy = Math.cos(t * .27 + f.ph * 1.3) * 2.2 + Math.cos(t * .11 + f.ph) * 1.4;
+    const f = G.leaves[n], l = f.l, cx = Math.sin(t * .31 + f.ph) * 3.2 + Math.sin(t * .13 + f.ph * 2.3) * 2, cy = Math.cos(t * .27 + f.ph * 1.3) * 3.2 + Math.cos(t * .11 + f.ph) * 2;
     let dth = f.th - l.ang; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
-    f.vx += (-(f.x - l.cx) * 1.6 + cx) * dt; f.vy += (-(f.y - l.cy) * 1.6 + cy) * dt; f.w += (-dth * 1.6 + Math.sin(t * .21 + f.ph) * .01) * dt;
+    f.vx += (-(f.x - l.cx) * .9 + cx) * dt; f.vy += (-(f.y - l.cy) * .9 + cy) * dt; f.w += (-dth * .9 + Math.sin(t * .21 + f.ph) * .012) * dt;
     for (const [qx, qy, td] of G.drops) { const r = Math.hypot(f.x - qx, f.y - qy), r0 = (t - dt - td) * T.speed, r1 = (t - td) * T.speed;
-      if (td > 0 && r > r0 && r <= r1) { const kk = 16 * Math.exp(-r / 230) * Math.exp(-(t - td) * .3); f.vx += (f.x - qx) / r * kk; f.vy += (f.y - qy) / r * kk; f.w += Math.sin(td * 7 + f.ph) * kk * .003; } }
-    const damp = Math.exp(-2.2 * dt); f.vx *= damp; f.vy *= damp; f.w *= Math.exp(-2.4 * dt);
+      if (td > 0 && r > r0 && r <= r1) { const kk = 24 * Math.exp(-r / 230) * Math.exp(-(t - td) * .3); f.vx += (f.x - qx) / r * kk; f.vy += (f.y - qy) / r * kk; f.w += Math.sin(td * 7 + f.ph) * kk * .003; } }
+    const damp = Math.exp(-(1.4 + f.sink * 1.2) * dt); f.vx *= damp; f.vy *= damp; f.w *= Math.exp(-1.8 * dt);
     f.x += f.vx * dt; f.y += f.vy * dt; f.th += f.w * dt;
-    // never more than a few pixels from where it lies in the rules, so bugs on it stay on it
-    const ox = f.x - l.cx, oy = f.y - l.cy, d = Math.hypot(ox, oy); if (d > 6) { f.x = l.cx + ox / d * 6; f.y = l.cy + oy / d * 6; }
-    f.th = l.ang + Math.max(-.06, Math.min(.06, f.th - l.ang));
+    // it drifts, but its tips stay on the rims: bugs on it are drawn moved with it (leafRide)
+    const ox = f.x - l.cx, oy = f.y - l.cy, d = Math.hypot(ox, oy); if (d > 10) { f.x = l.cx + ox / d * 10; f.y = l.cy + oy / d * 10; }
+    f.th = l.ang + Math.max(-.09, Math.min(.09, f.th - l.ang));
     f.sink = LS[n] ? LS[n].sink : 0;
   }
   for (let n = 0; n < G.leaves.length; n++) { const f = G.leaves[n], l = f.l, im = G.shIm[n]; if (!im.naturalWidth) continue; const kk = 1 - .45 * f.sink;
