@@ -4422,7 +4422,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.57';   // shown in Settings
+const BUILD = 'v41.58';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5195,7 +5195,7 @@ function boardArt(name) {
   let b = BOARD_IMG[name];
   if (!b) {
     b = BOARD_IMG[name] = { A, im: new Image(), paths: A.poly.map(pl => { const p = new Path2D(); pl.forEach(([x, y], k) => k ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p; }) };
-    b.im.onload = () => {   // feather the painting's top and bottom; the pond around it takes the colour of its edges
+    const ready = () => {   // feather the painting's top and bottom; the pond around it takes the colour of its edges
       const c = document.createElement('canvas'); c.width = b.im.naturalWidth; c.height = b.im.naturalHeight; const g = c.getContext('2d');
       g.drawImage(b.im, 0, 0);
       const mean = y0 => { const d = g.getImageData(c.width * .3 | 0, y0, c.width * .4 | 0, 24).data; let r = 0, gg = 0, bb = 0; for (let q = 0; q < d.length; q += 4) { r += d[q]; gg += d[q + 1]; bb += d[q + 2]; } const n = d.length / 4; return `rgb(${r / n | 0},${gg / n | 0},${bb / n | 0})`; };
@@ -5206,6 +5206,9 @@ function boardArt(name) {
       const f = g.createLinearGradient(0, 0, 0, c.height); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(.09, '#000'); f.addColorStop(.885, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = f; g.fillRect(0, 0, c.width, c.height); b.cv = c; invalidate();
     };
+    // v41.58 wait for the decoded picture (Safari fired onload before the pixels were ready on a big board: the field was
+    // painted empty once and kept); repaint once more a moment later in case the first paint still came too early
+    b.im.onload = () => { const go = () => { ready(); setTimeout(invalidate, 700); }; if (b.im.decode) b.im.decode().then(go, go); else go(); };
     b.im.src = A.img;
   }
   return b.cv ? b : null;
@@ -6075,7 +6078,7 @@ void main(){vec2 px=uv*sz;float m=texture2D(msk,uv).r;
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); };
       tex(0, board); tex(1, mask);
       gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'msk'), 1); gl.uniform2f(gl.getUniformLocation(pr, 'sz'), c.width, c.height);
-      G.gl = gl; G.glc = c; G.ut = gl.getUniformLocation(pr, 't'); G.ud = gl.getUniformLocation(pr, 'dr'); G.ok = true;
+      G.gl = gl; G.glc = c; G.ut = gl.getUniformLocation(pr, 't'); G.ud = gl.getUniformLocation(pr, 'dr'); G.ok = true; invalidate();
     } catch (e) { G.ok = false; }
   });
   return G;
@@ -6315,7 +6318,7 @@ function buildHud() {
   const p = $('power'); p.innerHTML = '';
   const order = ['tide', ...S.L.enemies.filter(f => S.team[f]), ...S.L.enemies.filter(f => !S.team[f])];
   for (const f of order) { const i = document.createElement('i'); i.dataset.f = f; i.style.background = FACTIONS[f].color; p.appendChild(i); }
-  $('lvlLabel').textContent = 'Level ' + S.L.n;
+  $('lvlLabel').textContent = lvLabel(S.L);
   const allies = S.L.enemies.filter(f => S.team[f]);
   const chip = $('allyChip');
   if (allies.length > 1) { chip.innerHTML = `<i style="background:${FACTIONS[allies[0]].color}"></i>${ICON.link}<i style="background:${FACTIONS[allies[1]].color}"></i>`; chip.hidden = false; }
@@ -6836,11 +6839,13 @@ function toMenu() {
   selLevel = progress.unlocked - 1;
   renderMenu(); setTab('home'); Snd.music('menu'); Home.greet();
 }
+// v41.58 endless battles count their own rounds, so they never share a number with a level of a land still being built
+const lvLabel = L => L.endless ? 'Endless · Round ' + Math.max(1, L.n - LEVELS.length) : 'Level ' + L.n;
 const landName = L => L.endless ? (L.boss ? 'Queen battle' : 'Endless war') : LANDS[(L.land || 1) - 1].name;
 function renderMenu() {
   syncWallet();
   const L = levelAt(selLevel);
-  $('playTitle').textContent = 'Level ' + L.n;
+  $('playTitle').textContent = lvLabel(L);
   $('playSub').innerHTML = `<span>${landName(L)}</span><span class="stars-mini">${[0, 1, 2].map(s => ICON.star(s < (progress.stars[selLevel] || 0))).join('')}</span>`;
   $('playBtn').setAttribute('aria-label', `Play level ${L.n}`);
   syncSound();
@@ -6959,7 +6964,7 @@ function renderJourney() {
   if (!open2) html += `<div class="j-sign sk sk-card l2-lock" style="left:${W / 2}px;top:${s0 + H2 * .5}px">${ICON.lock}<b>Stream Bank</b><span class="gate">Levels 11\u201320 \u00b7 coming soon</span></div>`;
   // endless war: one stop above Stream Bank, always the next stage
   const eN = Math.max(LEVELS.length + 1, progress.unlocked), eY = t0 - 95;
-  html += `<div class="j-endless${endless ? '' : ' locked'}" style="top:${eY}px"><b>Endless war</b><span>${endless ? 'Level ' + eN + (eN % 10 === 0 ? ' · Queen' : '') : 'Win level ' + LEVELS.length}</span></div>`;
+  html += `<div class="j-endless${endless ? '' : ' locked'}" style="top:${eY}px"><b>Endless war</b><span>${endless ? 'Round ' + (eN - LEVELS.length) + (eN % 10 === 0 ? ' · Queen' : '') : 'Win level ' + LEVELS.length}</span></div>`;
   ROAD.forEach((r, i) => {   // a wooden sign for every later land, still in the clouds
     if (i < (open3 ? 3 : 2)) return;
     const y = t0 - 230 - (i - (open3 ? 3 : 2)) * HN, x = W * (i % 2 ? 0.36 : 0.64);
@@ -6995,7 +7000,7 @@ function renderJourney() {
   en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(Math.max(progress.unlocked - 1, progress.dev ? LEVELS.length : 0)); };
   // the header names the land in view, so no banners float over the art
   const landIn = () => { const c = sc.scrollTop + sc.clientHeight * 0.55;
-    const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : open3 && c >= t0 ? [`Land 3 of ${ROAD.length}`, LANDS[2].name] : endless ? ['Endless war', 'Level ' + eN] : [`Lands ${open3 ? 4 : 3}–${ROAD.length}`, 'Coming soon'];
+    const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : open3 && c >= t0 ? [`Land 3 of ${ROAD.length}`, LANDS[2].name] : endless ? ['Endless war', 'Round ' + (eN - LEVELS.length)] : [`Lands ${open3 ? 4 : 3}–${ROAD.length}`, 'Coming soon'];
     if ($('jLand').textContent !== name) { $('jLandN').textContent = n; $('jLand').textContent = name; } };
   sc.onscroll = landIn;
   requestAnimationFrame(() => { sc.scrollTop = Math.max(0, (endless ? eY : nodes[cur].y) - sc.clientHeight * 0.6); landIn(); });
