@@ -2040,24 +2040,25 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 .journey-c41 .cloud-edge,.cloud-edge.c41{background:var(--cl-bank2) center bottom/auto 100% repeat-x}
 
 /* v41.65 the daily window, after the owner's ChatGPT design: a 7-day gift track, task rows with reward boxes, Claim all */
-#daily .dl-card.d4{padding:46px 12px 12px}
-#daily .d4-pill{display:flex;align-items:center;gap:6px;width:max-content;margin:-8px auto 10px;padding:3px 14px 3px 4px;border-radius:999px;background:#fbeed8;box-shadow:inset 0 0 0 2.5px #eab04a,0 2px 0 rgba(120,40,10,.25);font-family:var(--font-display);font-size:15px;color:#7a1420;white-space:nowrap}
+#daily .dl-card.d4{padding:46px 10px 12px}
+#daily .d4-panel{position:relative;margin:6px 0 0;padding:26px 10px 12px;border-radius:22px;background:#fdf1df;box-shadow:inset 0 0 0 3px #eab04a,inset 0 0 0 6px #fff6e6,0 2px 0 rgba(120,40,10,.2)}
+#daily .d4-pill{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);display:flex;align-items:center;gap:5px;width:max-content;padding:2px 13px 2px 3px;border-radius:999px;background:#fff7e8;box-shadow:inset 0 0 0 2.5px #eab04a,0 2px 0 rgba(120,40,10,.25);font-family:var(--font-display);font-size:14px;color:#7a1420;white-space:nowrap;z-index:2}
 #daily .d4-pill img{width:28px;height:auto;margin:-6px 0 -5px}
-#daily .d4-track{position:relative;height:96px;margin:0 0 10px}
-#daily .d4-bar{position:absolute;left:7%;right:7%;top:40px;height:16px;border-radius:9px;background:linear-gradient(#5a1f9e,#7a3cc8);box-shadow:0 0 0 2.5px #f0a92e,inset 0 2px 3px rgba(0,0,0,.4)}
+#daily .d4-track{position:relative;height:80px;margin:0 0 10px}
+#daily .d4-bar{position:absolute;left:5%;right:5%;top:30px;height:18px;border-radius:9px;background:linear-gradient(#5a1f9e,#7a3cc8);box-shadow:0 0 0 2.5px #f0a92e,inset 0 2px 3px rgba(0,0,0,.4)}
 #daily .d4-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(#a6f06e,#3aa52a)}
-#daily .d4-stop{position:absolute;top:0;width:14.2857%;height:96px;display:flex;flex-direction:column;align-items:center}
-#daily .d4-stop img.g{width:40px;height:auto;margin-top:22px;filter:drop-shadow(0 2px 1px rgba(80,20,0,.35))}
+#daily .d4-stop{position:absolute;top:0;width:14.2857%;height:80px;display:flex;flex-direction:column;align-items:center}
+#daily .d4-stop img.g{width:34px;height:auto;margin-top:16px;filter:drop-shadow(0 2px 1px rgba(80,20,0,.35))}
 #daily .d4-stop.fut img.g{filter:saturate(.35) brightness(.92) drop-shadow(0 2px 1px rgba(80,20,0,.25))}
-#daily .d4-stop.today img.g{width:62px;margin-top:4px;cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
-#daily .d4-stop.d7 img.g{width:58px;margin-top:10px}
-#daily .d4-stop.d7.today img.g{width:64px;margin-top:4px}
-#daily .d4-stop .tk{position:absolute;top:14px;right:-2px;width:22px;height:auto}
-#daily .d4-stop .lbl{position:absolute;top:72px;padding:1px 6px 2px;border-radius:8px;background:#f3e0c9;box-shadow:inset 0 0 0 1.5px #d9b991;font-family:var(--font-display);font-size:12px;color:#7a1420;white-space:nowrap}
+#daily .d4-stop.today img.g{width:48px;margin-top:3px;cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+#daily .d4-stop.d7 img.g{width:50px;margin-top:6px}
+#daily .d4-stop.d7.today img.g{width:56px;margin-top:2px}
+#daily .d4-stop .tk{position:absolute;top:10px;right:2px;width:17px;height:auto}
+#daily .d4-stop .lbl{position:absolute;top:57px;padding:1px 6px 2px;border-radius:8px;background:#f3e0c9;box-shadow:inset 0 0 0 1.5px #d9b991;font-family:var(--font-display);font-size:12px;color:#7a1420;white-space:nowrap}
 #daily .d4-stop.today .lbl{background:linear-gradient(#ffd770,#ff9f1c);box-shadow:inset 0 0 0 2px #c2560e;color:#5a1a00}
 #daily .d4-tasks{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
-#daily .d4-task{display:grid;grid-template-columns:54px 1fr 86px;gap:0 9px;align-items:center;padding:7px 7px 7px 8px;border-radius:16px;background:#f9ecdc;box-shadow:inset 0 0 0 2px #ead2b4,0 2px 0 rgba(120,50,20,.18)}
-#daily .d4-task .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+#daily .d4-task{display:grid;grid-template-columns:56px 1fr 90px;gap:0 9px;align-items:center;padding:7px 7px 7px 8px;border-radius:16px;background:#f9ecdc;box-shadow:inset 0 0 0 2px #ead2b4,0 2px 0 rgba(120,50,20,.18)}
+#daily .d4-task .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;overflow:hidden}
 #daily .d4-task .ic>img{width:100%;height:100%;object-fit:contain}
 #daily .d4-task .ic.old{background:var(--b,#7b3cc4);box-shadow:inset 0 0 0 3px #f0b13a,0 2px 0 rgba(60,20,0,.3)}
 #daily .d4-task .ic.old>img{width:70%;height:70%}
@@ -2067,20 +2068,21 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #daily .d4-task .bar{position:relative;margin-top:6px;height:20px;border-radius:10px;background:linear-gradient(#3a1470,#5a2a9e);box-shadow:0 0 0 2.5px #f0a92e,inset 0 2px 3px rgba(0,0,0,.4)}
 #daily .d4-task .bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(#a6f06e,#3aa52a)}
 #daily .d4-task .bar em{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-style:normal;font-size:14px;color:#fff;-webkit-text-stroke:2.5px #2a0b50;paint-order:stroke fill}
-#daily .d4-rw{position:relative;width:86px;height:64px;display:grid;place-items:center;background:var(--d4-tp) center/100% 100% no-repeat;border:0;padding:0;font:inherit}
-#daily .d4-rw img.p{width:38px;height:auto;margin-top:-14px}
-#daily .d4-rw em{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-family:var(--font-display);font-style:normal;font-size:17px;color:#fff;-webkit-text-stroke:3px #3a0f5e;paint-order:stroke fill}
-#daily .d4-rw .gm{position:absolute;top:2px;right:3px;display:flex;align-items:center;gap:1px;font-family:var(--font-display);font-size:12px;color:#fff;-webkit-text-stroke:2px #1a3a8a;paint-order:stroke fill}
+#daily .d4-rw{position:relative;width:90px;height:66px;display:grid;place-items:center;background:var(--d4-tp) center/100% 100% no-repeat;border:0;padding:0;font:inherit}
+#daily .d4-rw img.p{width:40px;height:auto;margin-top:-16px}
+#daily .d4-rw em{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-family:var(--font-display);font-style:normal;font-size:20px;color:#fff;-webkit-text-stroke:3px #3a0f5e;paint-order:stroke fill}
+#daily .d4-rw .gm{display:none;position:absolute;top:2px;right:3px;display:flex;align-items:center;gap:1px;font-family:var(--font-display);font-size:12px;color:#fff;-webkit-text-stroke:2px #1a3a8a;paint-order:stroke fill}
 #daily .d4-rw .gm img{width:15px;height:auto}
-#daily .d4-rw.ready img.p{width:40px;margin-top:-26px}
-#daily .d4-rw.ready em{left:auto;right:4px;bottom:auto;top:22px;font-size:13px}
-#daily .d4-rw.ready .gm{display:none}
-#daily .d4-rw.ready .cl{position:absolute;left:3px;right:3px;bottom:3px;padding:2px 0 3px;border-radius:10px;background:linear-gradient(#8ee85a,#3aa52a);box-shadow:inset 0 -2px 0 #1f6e10,0 0 0 2px #1f6e10;font-family:var(--font-display);font-size:15px;color:#fff;-webkit-text-stroke:2px #1f4d0a;paint-order:stroke fill;animation:pulse 1.4s ease-in-out infinite}
+#daily .d4-rw.ready img.p{width:40px;margin-top:-34px}
+#daily .d4-rw.ready em{bottom:22px;font-size:17px}
+#daily .d4-rw.ready .cl{position:absolute;left:3px;right:3px;bottom:3px;padding:1px 0 2px;border-radius:10px;background:linear-gradient(#8ee85a,#3aa52a);box-shadow:inset 0 -2px 0 #1f6e10,0 0 0 2px #1f6e10;font-family:var(--font-display);font-size:15px;color:#fff;-webkit-text-stroke:2px #1f4d0a;paint-order:stroke fill;animation:pulse 1.4s ease-in-out infinite}
 #daily .d4-rw.got{background-image:var(--d4-tg)}
 #daily .d4-rw.got img.t{width:58px;height:auto}
 #daily .d4-all{display:flex;align-items:center;width:100%;height:60px;padding:0 6px 0 18px;border:0;border-radius:18px;background:linear-gradient(#8ee85a,#45b52a 55%,#2f9e1c);box-shadow:inset 0 -4px 0 #1f6e10,inset 0 3px 0 rgba(255,255,255,.45),0 0 0 3px #1f6e10;cursor:pointer}
-#daily .d4-all>b{flex:1;text-align:left;font-family:var(--font-display);font-weight:400;font-size:28px;color:#fff;-webkit-text-stroke:3px #1f4d0a;paint-order:stroke fill}
-#daily .d4-all>span{display:flex;gap:10px;align-items:center;padding-left:10px;border-left:2px solid rgba(20,80,0,.35)}
+#daily .d4-all>b{flex:1;text-align:center;font-family:var(--font-display);font-weight:400;font-size:28px;color:#fff;-webkit-text-stroke:3px #1f4d0a;paint-order:stroke fill}
+#daily .d4-all>span{display:flex;align-items:center}
+#daily .d4-all>span i+i{margin-left:0}
+#daily .d4-all>span i{padding:0 10px;border-left:2px solid rgba(20,80,0,.35);box-sizing:content-box}
 #daily .d4-all>span i{position:relative;display:block;width:44px;height:44px}
 #daily .d4-all>span img{width:100%;height:100%;object-fit:contain}
 #daily .d4-all>span em{position:absolute;right:-4px;bottom:-4px;font-family:var(--font-display);font-style:normal;font-size:17px;color:#fff;-webkit-text-stroke:3px #1f4d0a;paint-order:stroke fill}
@@ -2184,10 +2186,12 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
     <img class="rs-rib" id="dlRib" alt="" draggable="false"><b class="dl-title">DAILY</b>
     <button class="dl-x" id="dlClose" aria-label="Close"></button>
     <div class="rs-card dl-card d4">
+      <div class="d4-panel">
       <div class="d4-pill"><img id="dlClock" alt="" draggable="false"><b id="dlTimer">New tasks in 0h 0m</b></div>
       <div class="d4-track" id="dlCal"></div>
       <ul class="d4-tasks" id="dlTasks"></ul>
       <button class="d4-all" id="dlAll"><b>Claim all</b><span id="dlAllRw"></span></button>
+      </div>
     </div>
   </div>
 </section>
@@ -4474,7 +4478,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.65';   // shown in Settings
+const BUILD = 'v41.66';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -7920,7 +7924,7 @@ function renderDaily() {
     let ic;
     if (D4_ICON[id]) ic = `<i class="ic"><img src="${DL41[D4_ICON[id]].u}" alt=""></i>`;
     else { const [img, bg] = DL_BADGE[id] || [DL38.t_flag]; ic = `<i class="ic old" style="--b:${bg || '#7b3cc4'}"><img class="${bg ? '' : 'cover'}" src="${img}" alt=""></i>`; }
-    const gm = `<span class="gm"><img src="${DL41.gem.u}" alt="">${R.gems}</span>`;
+    const gm = '';   // as in the design: the box shows the honey; the gem shows in Claim all's total
     const rw = got ? `<i class="d4-rw got" aria-label="Taken"><img class="t" src="${DL41.tick.u}" alt=""></i>`
       : done ? `<button class="d4-rw ready" data-q="${q}" aria-label="Claim"><img class="p" src="${DL41.pot_glow.u}" alt="">${gm}<em>x${R.honey}</em><span class="cl">Claim</span></button>`
       : `<i class="d4-rw"><img class="p" src="${DL41.pot.u}" alt="">${gm}<em>x${R.honey}</em></i>`;
@@ -7930,7 +7934,7 @@ function renderDaily() {
   // Claim all: today's gift and every finished task at once; it shows what it will give
   let hon = 0, gem = 0; if (ready) { const g = CAL[C.i % 7]; hon += g.honey || 0; gem += g.gems || 0; }
   D.ids.forEach((id, q) => { if (!D.got[q] && D.n[q] >= TASKS.find(x => x.id === id).goal) { hon += R.honey; gem += R.gems; } });
-  $('dlAllRw').innerHTML = (hon ? `<i><img src="${DL41.pot.u}" alt="">${'<em>x' + hon + '</em>'}</i>` : '') + (gem ? `<i><img src="${DL41.gem.u}" alt=""><em>x${gem}</em></i>` : '');
+  $('dlAllRw').innerHTML = (hon ? `<i><img src="${DL41.pot_glow.u}" alt="">${'<em>x' + hon + '</em>'}</i>` : '') + (gem ? `<i><img src="${DL41.gem.u}" alt=""><em>x${gem}</em></i>` : '');
   $('dlAll').disabled = !(hon || gem); $('dlAllRw').hidden = !(hon || gem);
   $('dlAll').onclick = () => { if (!(hon || gem)) return; const el = $('dlAll'); if (ready) claimCal(el); D.ids.forEach((id, q) => { if (!D.got[q] && D.n[q] >= TASKS.find(x => x.id === id).goal) claimTask(q, el); }); renderDaily(); Home.refresh(); };
 }
