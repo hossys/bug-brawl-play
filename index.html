@@ -212,6 +212,8 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 
 .j-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 body.modal-open .j-scroll,body.modal-open #road,body.modal-open .screen.sheet:not(.modal){overflow:hidden!important;touch-action:none}   /* v41.63 nothing behind a popup moves */
+body.modal-open #nav{pointer-events:none;filter:brightness(.55) saturate(.8)}   /* v41.64 the bottom bar sleeps under a popup too */
+.rd-wait{font-weight:800;color:#8a5a2b;font-size:.82em}
 .j-map{position:relative;width:100%;max-width:480px;margin:0 auto}
 .sky{position:absolute;left:0;right:0;top:0;background:linear-gradient(#7fc8f5 0%,#b5e2ff 40%,#e2f4ff 100%)}
 .puff{position:absolute;z-index:2;pointer-events:none;animation:drift 14s ease-in-out infinite alternate;
@@ -4423,7 +4425,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.63';   // shown in Settings
+const BUILD = 'v41.64';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6866,7 +6868,7 @@ function setTab(t) {
   if (t === 'road') { renderRoad(); requestAnimationFrame(() => { const r = $('road'), cur = document.querySelector('.rd-row.cur'); r.scrollTop = cur ? r.scrollTop + cur.getBoundingClientRect().top - r.clientHeight * 0.5 : r.scrollHeight; }); }
   if (t === 'bugs') renderBugs();
 }
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { Snd.init(); setTab(b.dataset.tab); });
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { if (openModal()) return; Snd.init(); setTab(b.dataset.tab); });   // v41.64 not while a popup is open
 function toMenu() {
   mode = 'menu'; paused = false; resultTimer = 0; setAim(null);
   cam.z = 1; cam.px = cam.py = 0; camMoved(); Tilt.apply(); $('fieldLight').hidden = true;
@@ -6882,8 +6884,9 @@ const landName = L => L.endless ? (L.boss ? 'Queen battle' : 'Endless war') : LA
 function renderMenu() {
   syncWallet();
   const L = levelAt(selLevel);
-  $('playTitle').textContent = lvLabel(L);
-  $('playSub').innerHTML = `<span>${landName(L)}</span><span class="stars-mini">${[0, 1, 2].map(s => ICON.star(s < (progress.stars[selLevel] || 0))).join('')}</span>`;
+  // v41.64 the play button names the next battle, short (an endless one by its round); no stars on it, as in the big games
+  $('playTitle').textContent = L.endless ? 'Round ' + Math.max(1, L.n - LEVELS.length) : 'Level ' + L.n;
+  $('playSub').innerHTML = `<span>${landName(L)}</span>`;
   $('playBtn').setAttribute('aria-label', `Play level ${L.n}`);
   syncSound();
 }
@@ -7001,7 +7004,7 @@ function renderJourney() {
   if (!open2) html += `<div class="j-sign sk sk-card l2-lock" style="left:${W / 2}px;top:${s0 + H2 * .5}px">${ICON.lock}<b>Stream Bank</b><span class="gate">Levels 11\u201320 \u00b7 coming soon</span></div>`;
   // endless war: one stop above Stream Bank, always the next stage
   const eN = Math.max(LEVELS.length + 1, progress.unlocked), eY = t0 - 95;
-  html += `<div class="j-endless${endless ? '' : ' locked'}" style="top:${eY}px"><b>Endless war</b><span>${endless ? 'Round ' + (eN - LEVELS.length) + (eN % 10 === 0 ? ' · Queen' : '') : 'Win level ' + LEVELS.length}</span></div>`;
+  // v41.64 no Endless war sign on the map (it sat among lands still being built); the home Play button starts it once every level is won
   ROAD.forEach((r, i) => {   // a wooden sign for every later land, still in the clouds
     if (i < (open3 ? 3 : 2)) return;
     const y = t0 - 230 - (i - (open3 ? 3 : 2)) * HN, x = W * (i % 2 ? 0.36 : 0.64);
@@ -7034,10 +7037,10 @@ function renderJourney() {
     b.onclick = () => { Snd.play('tap'); toast('More Stream Bank levels are coming soon.', 2); }; box.appendChild(b);
   });
   const en = box.querySelector('.j-endless');
-  en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(Math.max(progress.unlocked - 1, progress.dev ? LEVELS.length : 0)); };
+  if (en) en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(Math.max(progress.unlocked - 1, progress.dev ? LEVELS.length : 0)); };
   // the header names the land in view, so no banners float over the art
   const landIn = () => { const c = sc.scrollTop + sc.clientHeight * 0.55;
-    const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : open3 && c >= t0 ? [`Land 3 of ${ROAD.length}`, LANDS[2].name] : endless ? ['Endless war', 'Round ' + (eN - LEVELS.length)] : [`Lands ${open3 ? 4 : 3}–${ROAD.length}`, 'Coming soon'];
+    const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : open3 && c >= t0 ? [`Land 3 of ${ROAD.length}`, LANDS[2].name] : [`Lands ${open3 ? 4 : 3}–${ROAD.length}`, 'Coming soon'];
     if ($('jLand').textContent !== name) { $('jLandN').textContent = n; $('jLand').textContent = name; } };
   sc.onscroll = landIn;
   requestAnimationFrame(() => { sc.scrollTop = Math.max(0, (endless ? eY : nodes[cur].y) - sc.clientHeight * 0.6); landIn(); });
@@ -7059,7 +7062,9 @@ function renderRoad() {
   progress.road = progress.road || [];
   const tr = progress.trophies, n = ROAD.length, RH = 96, PAD = 24;
   $('rdTr').textContent = fmtN(tr); $('rdGems').textContent = fmtN(progress.gems);
-  let cur = 0; ROAD.forEach((r, i) => { if (tr >= r.t) cur = i; });
+  // v41.64 a land's reward is for reaching that land: enough trophies and its first level opened on the map
+  const landOn = i => i === 0 || (LEVELS.length > i * 10 && progress.unlocked >= i * 10 + 1);
+  let cur = 0; ROAD.forEach((r, i) => { if (tr >= r.t && landOn(i)) cur = i; });
   // v41.10: every medallion in one column, so the gap to its land picture is the same on every row (the path still swings out between them)
   const H = n * RH + PAD * 2, mx = () => 38, my = i => H - PAD - RH / 2 - i * RH;
   let d = `M${mx(0)} ${my(0) + RH / 2}L${mx(0)} ${my(0)}`;
@@ -7068,14 +7073,14 @@ function renderRoad() {
   list.style.height = H + 'px';   // room under the first land so the bottom bar never covers it
   list.innerHTML = `<svg class="rd2-path" width="100" height="${H}" viewBox="0 0 100 ${H}" aria-hidden="true"><path d="${d}" class="o"/><path d="${d}" class="d"/><path d="${d}" class="g"/><path d="${d}" class="h"/></svg>`;
   ROAD.forEach((r, i) => {
-    const reached = tr >= r.t, claimable = reached && !r.got && (r.gems || r.rw) && !progress.road.includes(i), row = document.createElement('div');
+    const reached = tr >= r.t && landOn(i), waitLand = tr >= r.t && !landOn(i), claimable = reached && !r.got && (r.gems || r.rw) && !progress.road.includes(i), row = document.createElement('div');
     row.className = 'rd-row rd2-row' + (reached ? ' reached' : ' locked') + (i === cur ? ' cur' : '') + (claimable ? ' claim' : reached ? ' claimed' : '');   // v41.11: every land you have and took the reward of looks the same, the Garden too
     row.style.top = (my(i) - RH / 2) + 'px';
     const med = `<span class="rd2-med" style="left:${mx(i) - 31}px">${reached ? '' : `<img class="lk" src="${typeof ICON41 !== 'undefined' ? ICON41.lock : SHOP39.lock}" alt="">`}<b>${i + 1}</b></span>`;
     const nums = `<span class="tr">${UIMG('i_trophy')}${fmtN(r.t)}</span>` + (r.gems ? `<span class="gm">${UIMG('i_gem')}${r.gems}</span>` : '');
     const rwMini = r.rw ? `<span class="rwm"><img src="${rwArt(r.rw)}" alt="">${r.rw.n || r.rw.pack ? '\u00d7' + (r.rw.n || r.rw.pack) : ''}</span>` : '';
     const rw = r.rw ? `<span class="rw" title="${r.item}"><img src="${rwArt(r.rw)}" alt="${r.item}">${r.rw.n || r.rw.pack ? `<i>\u00d7${r.rw.n || r.rw.pack}</i>` : r.rw.honey ? `<i>${fmtN(r.rw.honey)}</i>` : ''}</span>` : '';
-    row.innerHTML = med + `<div class="rd2-card"><i class="tip"></i><img class="rd2-land" src="${typeof ROAD41 !== 'undefined' ? ROAD41[i] : ''}" alt=""><div class="tx"><b>${r.name}</b><div class="nums">${nums}${rwMini}</div></div>${rw}</div>`;
+    row.innerHTML = med + `<div class="rd2-card"><i class="tip"></i><img class="rd2-land" src="${typeof ROAD41 !== 'undefined' ? ROAD41[i] : ''}" alt=""><div class="tx"><b>${r.name}</b><div class="nums">${waitLand ? `<span class="rd-wait">${LEVELS.length > i * 10 ? 'Reach it on the map' : 'Land coming soon'}</span>` : nums + rwMini}</div></div>${rw}</div>`;
     if (claimable) {
       const b = document.createElement('button'); b.className = 'rd-claim'; b.textContent = 'Claim'; row.querySelector('.rd2-card').appendChild(b);
       b.onclick = () => {
