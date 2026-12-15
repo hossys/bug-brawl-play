@@ -211,6 +211,7 @@ html.tall body{position:fixed;top:0;left:0;width:100%;transform:translateZ(0)}
 .soon-note{font-weight:700;opacity:.75;text-align:center;margin:14px 0 0}
 
 .j-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+body.modal-open .j-scroll,body.modal-open #road,body.modal-open .screen.sheet:not(.modal){overflow:hidden!important;touch-action:none}   /* v41.63 nothing behind a popup moves */
 .j-map{position:relative;width:100%;max-width:480px;margin:0 auto}
 .sky{position:absolute;left:0;right:0;top:0;background:linear-gradient(#7fc8f5 0%,#b5e2ff 40%,#e2f4ff 100%)}
 .puff{position:absolute;z-index:2;pointer-events:none;animation:drift 14s ease-in-out infinite alternate;
@@ -4422,7 +4423,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.62';   // shown in Settings
+const BUILD = 'v41.63';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6754,6 +6755,16 @@ cv.addEventListener('pointercancel', e => endPointer(e, true));
 
 // ---------- screens ----------
 function show(id, on) { $(id).hidden = !on; }
+// v41.63 a popup owns the screen, as in the big mobile games: while one is open nothing behind it scrolls or moves
+// (a drag on the dimmed backdrop used to scroll the map behind). Only the popup's own scrolling parts still scroll;
+// a tap on the backdrop still closes the popups that close that way.
+const openModal = () => document.querySelector('.screen.modal:not([hidden])');
+const syncModal = () => document.body.classList.toggle('modal-open', !!openModal());
+new MutationObserver(syncModal).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+const ownScroll = (e, m) => { for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+  if (!m.contains(el)) break; const cs = getComputedStyle(el);
+  if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) return true; } return false; };
+for (const ev of ['touchmove', 'wheel']) document.addEventListener(ev, e => { const m = openModal(); if (m && !ownScroll(e, m)) e.preventDefault(); }, { passive: false });
 // v33.5: whatever the phone shows past the page's bottom edge takes the colour of what sits there (menu bar or shore)
 const setUnder = c => document.documentElement.style.setProperty('--under', c);
 // v38.8: iOS home-screen apps can leave a strip below the page (one status bar tall) that shows only the page's root colour,
@@ -6881,7 +6892,7 @@ function renderMenu() {
 function openStage(k) {
   const L = levelAt(k), stars = progress.stars[k] || 0, r = (progress.rec || {})[k], done = stars > 0;
   $('sgRib').src = UI23.rib_blank || UI23.rib_win;
-  $('sgTitle').textContent = 'LEVEL ' + L.n;
+  $('sgTitle').textContent = L.endless ? 'ROUND ' + Math.max(1, L.n - LEVELS.length) : 'LEVEL ' + L.n;
   $('sgLand').textContent = landName(L) + (L.boss ? ' · ' + L.boss.name : '') + (done ? ' · your best here' : ' · new level');   // v41.12: so this card is not read as the result of the battle just won
   $('sgStars').innerHTML = [0, 1, 2].map(i => `<img class="rs-star${i < stars ? ' on' : ''}" src="${UI23[i < stars ? 'star_on' : 'star_off']}" alt="${i < stars ? 'star' : 'no star'}" draggable="false" style="animation:none">`).join('');
   const ok = i => r && r.c ? !!r.c[i] : stars === 3 || (i === 0 && done);
