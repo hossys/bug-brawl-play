@@ -4397,7 +4397,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.55';   // shown in Settings
+const BUILD = 'v41.56';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6819,7 +6819,7 @@ function renderJourney() {
   const S10 = typeof STREAM41 !== 'undefined', PADS2 = [[0.549, 0.874], [0.349, 0.786], [0.598, 0.707], [0.37, 0.609], [0.628, 0.538], [0.392, 0.385], [0.569, 0.304], [0.38, 0.217], [0.592, 0.152], [0.443, 0.083]];
   const H0 = Math.round(W * (G10 ? 2 : 1.5)), H2 = Math.round(W * (S10 ? 2 : 1.5)), HN = 230, topPad = 96, botPad = 96, NS = ROAD.length - 2;
   const total = topPad + 150 + NS * HN + H2 + H0 + botPad, g0 = total - botPad - H0, s0 = g0 - H2;
-  const open2 = LEVELS.length > 10, endless = progress.unlocked > LEVELS.length;   // v41.29 Stream Bank opens with its first level
+  const open2 = LEVELS.length > 10, endless = progress.unlocked > LEVELS.length || !!progress.dev;   // v41.29 Stream Bank opens with its first level
   box.style.height = total + 'px'; box.innerHTML = '';
   const nodes = LEVELS.map((L, k) => k >= 10 && S10 ? { x: W * PADS2[k - 10][0], y: s0 + H2 * PADS2[k - 10][1] } : G10 ? { x: W * PADS[k][0], y: g0 + H0 * PADS[k][1] } : k < 5 ? { x: W * PADS[k][0], y: g0 + H0 * PADS[k][1] } : { x: W * PADS[k][0], y: s0 + H2 * PADS[k][1] });
   const rnd = mulberry32(91);
@@ -6850,7 +6850,7 @@ function renderJourney() {
   for (const el of box.querySelectorAll('.j-sign, .j-endless')) el.style.left = (parseFloat(el.style.left || W / 2) + off) + 'px';
   const cur = Math.min(progress.unlocked, LEVELS.length) - 1;
   nodes.forEach((n, k) => {
-    const L = LEVELS[k], locked = k >= progress.unlocked, done = (progress.stars[k] || 0) > 0, b = document.createElement('button');
+    const L = LEVELS[k], locked = k >= progress.unlocked && !progress.dev, done = (progress.stars[k] || 0) > 0, b = document.createElement('button');
     b.className = 'j-node' + (locked ? ' locked' : done ? ' done' : '') + (k === cur && !endless ? ' cur' : '') + (L.boss ? ' boss' : '');
     b.style.left = (n.x + off) + 'px'; b.style.top = n.y + 'px';
     b.setAttribute('aria-label', locked ? `Level ${L.n}, locked` : `Level ${L.n}, ${progress.stars[k] || 0} of 3 stars`);
@@ -6865,7 +6865,7 @@ function renderJourney() {
     b.onclick = () => { Snd.play('tap'); toast('More Stream Bank levels are coming soon.', 2); }; box.appendChild(b);
   });
   const en = box.querySelector('.j-endless');
-  en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(progress.unlocked - 1); };
+  en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(Math.max(progress.unlocked - 1, progress.dev ? LEVELS.length : 0)); };
   // the header names the land in view, so no banners float over the art
   const landIn = () => { const c = sc.scrollTop + sc.clientHeight * 0.55;
     const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : endless ? ['Endless war', 'Level ' + eN] : [`Lands 3–${ROAD.length}`, 'Coming soon'];
@@ -7210,6 +7210,25 @@ function syncFull() {
   $('setFull').textContent = on ? 'Leave full screen' : 'Play full screen';
   { const si = safeInsets(); $('profVer').textContent = `Bug Brawl ${BUILD} \u00b7 ${innerWidth}\u00d7${VH} \u00b7 ${m} \u00b7 i${innerHeight} v${$('vhProbe').offsetHeight} l${$('lvhProbe') ? $('lvhProbe').offsetHeight : 0} s${screen.width}x${screen.height} n${navigator.standalone} t${si.top} b${si.bottom} \u00b7 body ${Math.round(document.body.getBoundingClientRect().height)} tall ${document.documentElement.classList.contains('tall') ? 1 : 0} \u00b7 boot ${window.__bootDims || ''}`; }
 }
+// v41.56 the owner's key: tap the version line in Settings 7 times, type the code; every level opens on this device only.
+// Only a hash of the code is kept here. Typing it again closes the levels again. Stars and trophies are not touched.
+(() => {
+  const h = str => { let a = 0xdeadbeef ^ 41, b = 0x41c6ce57 ^ 41; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+  const KEY = '1eyoe3l5uur';
+  let taps = 0, t0 = 0;
+  $('profVer').addEventListener('click', () => {
+    const now = Date.now(); if (now - t0 > 4000) taps = 0; t0 = now; if (++taps < 7) return; taps = 0;
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0008;display:flex;align-items:center;justify-content:center';
+    box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;display:flex;gap:8px"><input type="password" autocomplete="off" style="font-size:18px;padding:8px;border-radius:10px;border:1px solid #bbb;width:160px;background:#fff;color:#222"><button style="font-size:18px;border:0;border-radius:10px;padding:8px 14px;background:#ffd24a">OK</button></div>';
+    document.body.appendChild(box); const inp = box.querySelector('input'); inp.focus();
+    const done = () => { const ok = h(inp.value.trim().toLowerCase()) === KEY; box.remove(); if (!ok) return;
+      progress.dev = !progress.dev; saveProgress(); toast(progress.dev ? 'All levels open on this device.' : 'Levels closed again.', 2); try { renderJourney(); } catch (e) {} };
+    box.querySelector('button').onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') done(); };
+    box.onclick = e => { if (e.target === box) box.remove(); };
+  });
+})();
 $('setFull').onclick = () => {
   Snd.play('tap');
   const m = fsMode(), d = document.documentElement;
