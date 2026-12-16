@@ -1,4 +1,4 @@
-# Bug Brawl
+# Bug Hill
 
 Play: https://hossys.github.io/bug-brawl-play/
 
