@@ -741,6 +741,18 @@ body.modal-open #nav{pointer-events:none;filter:brightness(.55) saturate(.8)}   
 .rs-crit li.ok img{filter:drop-shadow(0 2px 1px rgba(30,60,0,.3));opacity:1}
 .rs-crit li span{flex:1}
 .rs-crit li em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.75;font-size:13px}
+.rs-up{margin:0 0 14px;text-align:left}
+.ru-head{margin:0 0 6px;text-align:center;font:400 17px/1 var(--font-display);color:#4a1a14}
+.ru-row{display:flex;align-items:center;gap:9px;background:rgba(150,40,30,.08);border-radius:12px;padding:8px 9px 8px 7px}
+.ru-fig{flex:none;width:76px;height:76px;border-radius:50%;background:#f6e6cc;box-shadow:inset 0 0 0 2px #e8cfa6;display:grid;place-items:center;overflow:hidden}
+.ru-fig img{width:90%;height:90%;object-fit:contain}
+.ru-txt{flex:1;min-width:0;display:grid;gap:3px}
+.ru-txt b{font:400 16px/1.1 var(--font-display);color:#4a1a14;white-space:nowrap}
+.ru-txt b span{color:#2e9a14}
+.ru-txt small{font-weight:800;font-size:12.5px;line-height:1.15;color:#7a3a20}
+.ru-txt .ru-foe{color:#b3261e}
+.bg41-buy.ru-buy{margin:3px 0 0;width:120px;height:32px}
+@media (max-width:370px){.ru-fig{width:64px;height:64px}.ru-txt b{font-size:14.5px}.ru-txt small{font-size:11.5px}.bg41-buy.ru-buy{width:108px;height:30px}}
 .rs-rew{display:flex;justify-content:center;gap:12px;margin-bottom:16px;padding-left:6px}
 .rs-pill{position:relative;flex:1;max-width:96px;aspect-ratio:300/147;background:var(--u_pill) center/100% 100% no-repeat}
 .rs-pill::before{content:'';position:absolute;left:-6%;top:50%;width:54%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;z-index:1;
@@ -1286,7 +1298,9 @@ body.modal-open #nav{pointer-events:none;filter:brightness(.55) saturate(.8)}   
 .bg41-card.lock img.sil{max-height:84px;filter:brightness(0) opacity(.35)}
 .bg41-card.lock .lk{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:3px 10px 4px 6px;border-radius:12px;background:rgba(40,30,60,.75);font:400 14px/1 var(--font-display);color:#fff;white-space:nowrap}
 .bg41-card.lock .lk img{width:18px}
-.b41 .ob-row{grid-template-columns:34px auto auto 1fr}
+.b41 .ob-row,.ob-stats.num .ob-row{grid-template-columns:34px auto auto 1fr}
+.ob-stats.num .ob-row em{font:400 15px/1 var(--font-display);font-style:normal;color:#3a1a10;white-space:nowrap;text-align:right;padding-right:4px}
+@media (max-height:800px){.ob-stats.num .ob-row{grid-template-columns:28px auto auto 1fr}}
 .b41 .ob-row em{font:400 15px/1 var(--font-display);font-style:normal;color:#3a1a10;white-space:nowrap;text-align:right;padding-right:4px}
 .b41 .ob-row em s{text-decoration:none;color:#2e9a14}
 .b41 .ob-side .b41-lv{padding:4px 14px 5px;border-radius:12px;background:linear-gradient(#e8323e,#b01624);box-shadow:0 0 0 2.5px #ffd56a;font:400 18px/1 var(--font-display);color:#fff;font-style:normal}
@@ -1438,6 +1452,7 @@ body.modal-open #nav{pointer-events:none;filter:brightness(.55) saturate(.8)}   
 @media (prefers-reduced-motion:reduce){.dfly .bob,.dfly .fw,.dfly .hw{animation:none}}
 .sg-card{padding-top:40px}
 .sg-land{margin:0 0 2px;font-weight:800;font-size:14px;color:#9c3a1a}
+.sg-foe{margin:0 0 2px;font-weight:800;font-size:13px;color:#7a3a20}.sg-foe b{color:#b3261e}
 .sg-stars{height:78px;margin:0 0 8px}
 .sg-stars .rs-star{width:56px}
 .sg-stars .rs-star:nth-of-type(2){width:74px}
@@ -2336,6 +2351,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
     <img class="rs-rib" id="sgRib" alt="" draggable="false"><b class="dl-title" id="sgTitle">LEVEL 1</b>
     <div class="rs-card sg-card">
       <p class="sg-land" id="sgLand"></p>
+      <p class="sg-foe" id="sgFoe"></p>
       <div class="rs-stars sg-stars" id="sgStars"></div>
       <ul class="rs-crit" id="sgCrit"></ul>
       <p class="sgb-t">Boosters</p><div class="sg-boost" id="sgBoost"></div>
@@ -2362,6 +2378,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
     <div class="rs-card">
       <div class="rs-stars" id="resStars"></div>
       <ul class="rs-crit" id="resCriteria"></ul>
+      <div class="rs-up" id="resUp" hidden></div>
       <div class="rs-rew">
         <div class="rs-pill"><span class="ico-trophy"></span><b id="resTrophy">+0</b></div>
         <div class="rs-pill"><span class="ico-gem"></span><b id="resGems">+0</b></div>
@@ -2421,8 +2438,13 @@ const QUEEN = { respawn: 20, post: [-34, 24], postKing: [-62, 20] };   // second
 // seed and the same commands give the same match everywhere (replays, server checks).
 const SIM_DT = 1 / 30;
 const MAX_UNITS = 260, SIDE_CAP = 110, CHARGE_RADIUS = 45;
-// Bug levels (honey upgrades): every level above 1 adds 5% health and 5% damage. Enemies use the level of the land.
+// Bug levels (honey upgrades): every level above 1 adds 5% health and 5% damage.
 const LEVEL_STEP = 0.05, MAX_BUG_LEVEL = 10;
+// v41.73 the enemy's bug level follows the stage, not your trophies: replaying won stages raised it (78 trophies a win) while
+// paying 25 honey, so grinding made the next stages harder. It sits about where a player who spends their honey on upgrades
+// is (one level above the old trophy levels), so upgrading keeps you level with it. [up to stage, level]; endless +1 every 10.
+const ENEMY_LV = [[3, 1], [6, 2], [12, 3], [20, 4], [30, 5]];
+function enemyLvAt(n) { for (const [s, l] of ENEMY_LV) if (n <= s) return l; return Math.min(MAX_BUG_LEVEL, 5 + Math.floor((n - 21) / 10)); }
 // Wind gusts: announced a few seconds ahead, then a short push. Bugs moving with it speed up, against it slow down,
 // and flyers get blown sideways. Level 1 (the tutorial) stays calm.
 // v41.29 Stream Bank: some bridges sit low and the stream rises over them now and then (first, every: seconds; warn: water
@@ -4622,7 +4644,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.72';   // shown in Settings
+const BUILD = 'v41.73';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6999,14 +7021,14 @@ const underTab = () => setUnder(UNDER[typeof tab !== 'undefined' ? tab : 'home']
 function startLevel(k, boost) {
   Snd.init();
   levelIdx = k;
-  const landLv = 1 + Math.max(0, ROAD.findIndex((r, i) => progress.trophies < (ROAD[i + 1] ? ROAD[i + 1].t : Infinity)));
   const lv = { tide: Object.assign({}, progress.lv) };
-  const LV = levelAt(k);
-  for (const f of LV.enemies) lv[f] = Object.fromEntries(BUG_KINDS.map(b => [b, landLv]));
+  const LV = levelAt(k), elv = enemyLvAt(LV.n);   // v41.73 by stage, no longer by trophies
+  for (const f of LV.enemies) lv[f] = Object.fromEntries(BUG_KINDS.map(b => [b, elv]));
   boost = (boost || []).filter(b => progress.boosts[b] > 0);
   for (const b of boost) progress.boosts[b]--;
   if (boost.length) { saveProgress(); Stats.log('boost_used', { stage: LV.n, boost }); }
-  S = newGame(LV, { lv, boost }); fx = []; parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
+  S = newGame(LV, { lv, boost }); fx = [];
+  { const h = S.regions.find(r => r.owner === 'tide'); S.startKind = h && TYPES[h.type] ? TYPES[h.type].unit : 'ant'; }   // v41.73 for the tip after a defeat parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
   mode = 'play'; paused = false; setAim(null);
   cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved(); Tilt.reset(progress.tilt === 1 && !S.map.board); $('fieldLight').hidden = false;
   show('menu', false); show('result', false); show('pause', false); show('hud', true); setUnder(typeof SHORE2 !== 'undefined' ? '#527706' : '#5c5f2e');
@@ -7120,6 +7142,7 @@ function openStage(k) {
   $('sgRib').src = UI23.rib_blank || UI23.rib_win;
   $('sgTitle').textContent = L.endless ? 'ROUND ' + Math.max(1, L.n - LEVELS.length) : 'LEVEL ' + L.n;
   $('sgLand').textContent = landName(L) + (L.boss ? ' · ' + L.boss.name : '') + (done ? ' · your best here' : ' · new level');   // v41.12: so this card is not read as the result of the battle just won
+  $('sgFoe').innerHTML = `Enemy bugs: <b>Lv ${enemyLvAt(L.n)}</b>`;   // v41.73
   $('sgStars').innerHTML = [0, 1, 2].map(i => `<img class="rs-star${i < stars ? ' on' : ''}" src="${UI23[i < stars ? 'star_on' : 'star_off']}" alt="${i < stars ? 'star' : 'no star'}" draggable="false" style="animation:none">`).join('');
   const ok = i => r && r.c ? !!r.c[i] : stars === 3 || (i === 0 && done);
   const items = [['Win the battle', ''], [`Win in under ${fmt(L.par)}`, r && r.t < 1e9 ? 'best ' + fmt(r.t) : ''], [`Lose ${STARS.maxLost} patches or fewer`, r && r.lost < 99 ? 'best ' + r.lost : '']];
@@ -7680,6 +7703,7 @@ function showResult() {
     cf.appendChild(im);
   }
   const items = [['Win the battle', ''], [`Win in under ${fmt(S.L.par)}`, win ? fmt(S.endTime) : ''], [`Lose ${STARS.maxLost} patches or fewer`, S.lostN ? `lost ${S.lostN}` : '']];
+  const tip = win ? null : upgradeTip(); $('resCriteria').hidden = !!tip; $('resUp').hidden = !tip; if (tip) renderUpgradeTip(tip);
   $('resCriteria').innerHTML = items.map(([txt, note], i) => `<li class="${st[i] ? 'ok' : ''}"><img src="${UI23.check}" alt="${st[i] ? 'done' : 'not yet'}" draggable="false"><span>${txt}</span><em>${note}</em></li>`).join('');
   $('resTrophy').textContent = (trophies >= 0 ? '+' : '') + trophies;
   $('resGems').textContent = '+' + gems; $('resGems').parentElement.hidden = !gems;   // v38.2: the gem pill shows only when this battle paid gems
@@ -7694,6 +7718,26 @@ function showResult() {
   Stats.match(); Stats.log('game_end', { stage: S.L.n, result: S.result, secs: Math.round(S.endTime), stars: got, lost: S.lostN || 0, caps: S.caps || 0, honey, trophies }); Stats.flush();
 }
 
+// v41.73 after a defeat, the card shows the upgrade that helps most instead of the stars you did not get: the bug of this battle
+// with the lowest level (not one met for the first time here, and your starting kind first on a tie), next to the level of the
+// enemy's bugs here. Not shown when you are already level with them and cannot pay for another level.
+function upgradeTip() {
+  const foe = S.L.enemies.find(f => S.lv && S.lv[f]), elv = foe ? S.lv[foe].ant : 1, start = S.startKind;
+  const count = k => S.regions.filter(r => TYPES[r.type] && TYPES[r.type].unit === k).length;
+  let kinds = BUG_KINDS.filter(k => count(k) && knowsBug(k));
+  if (kinds.some(k => DEBUT_OF(k) < S.L.n)) kinds = kinds.filter(k => DEBUT_OF(k) < S.L.n);
+  kinds.sort((a, b) => bugLv(a) - bugLv(b) || (b === start) - (a === start) || count(b) - count(a));
+  const kind = kinds[0]; if (!kind) return null;
+  const lv = bugLv(kind); if (lv >= MAX_BUG_LEVEL || (lv >= elv && progress.honey < upgradeCost(lv))) return null;
+  return { kind, lv, elv, cost: upgradeCost(lv) };
+}
+function renderUpgradeTip({ kind, lv, elv, cost }) {
+  const box = $('resUp'), poor = progress.honey < cost, name = PLURAL[kind][0].toUpperCase() + PLURAL[kind].slice(1);
+  box.innerHTML = `<p class="ru-head">Make your bugs stronger</p><div class="ru-row"><span class="ru-fig"><img src="${lvImg(kind, lv)}" alt="" draggable="false"></span>` +
+    `<div class="ru-txt"><b>${name} Lv ${lv} <span>➜</span> ${lv + 1}</b><small>+5% health and attack</small><small class="ru-foe">Enemy bugs here: Lv ${elv}</small>` +
+    `<button class="bg41-buy ru-buy${poor ? ' poor' : ''}" aria-label="Upgrade for ${cost} honey">${UIMG('i_honey')}${fmtN(cost)}</button></div></div>`;
+  box.querySelector('.ru-buy').onclick = () => { Snd.play('tap'); Stats.log('upgrade_tip', { bug: kind, lv, elv }); toMenu(); setTab('bugs'); openBug(kind); };
+}
 const playStage = k => { if (!(progress.stats && progress.stats.played)) startLevel(k); else openStage(k); };   // v39: boosters are picked in the stage popup
 $('playBtn').onclick = () => playStage(selLevel);
 $('pauseBtn').onclick = () => { if (mode !== 'play' || S.over) return; paused = true; drag = null; setAim(null); show('pause', true); };
@@ -7883,12 +7927,10 @@ const CHIPS = {
 };
 const RULE_PIC = { send: ['pic_send', [[22, 82, 20], [52, 26, 10]]], capture: ['pic_capture'], defend: ['pic_defend'], guest: ['pic_guest'] };
 const ABILITY_PIC = { wasp: 'pic_strike', bee: 'pic_guard' };
+// v41.73 every row shows its number (your level of the bug), the same numbers and bars as the Bugs tab
 function statRows(kind) {
-  const U = UNITS[kind], dps = k => { const W = UNITS[k].melee || UNITS[k].gun; return W.dmg * (W.burst || 1) / W.cd; };
-  const mx = f => Math.max(...BUG_KINDS.map(f)), build = k => 1 / TYPES[HOME_OF[k]].period;
-  const row = (ic, nm, v) => `<div class="ob-row"><img src="${ONB40[ic]}" alt=""><b>${nm}</b><span class="ob-bar"><i style="width:${Math.round(18 + 82 * v)}%"></i></span></div>`;
-  return '<div class="ob-stats">' + row('s_hp', 'Health', U.hp / mx(k => UNITS[k].hp)) + row('s_atk', 'Attack', dps(kind) / mx(dps)) +
-    row('s_spd', 'Speed', U.speed / mx(k => UNITS[k].speed)) + row('s_egg', 'Build speed', build(kind) / mx(build)) + '</div>';
+  const n = bugNums(kind, bugLv(kind)), nm = { hp: 'Health', atk: 'Attack', spd: 'Speed', hatch: 'Build speed' };
+  return '<div class="ob-stats num">' + NUM_ROWS.map(([q, ic]) => `<div class="ob-row"><img src="${ONB40[ic]}" alt=""><b>${nm[q]}</b><em>${numTxt(q, n[q])}</em><span class="ob-bar"><i style="width:${barW(q, n[q])}%"></i></span></div>`).join('') + '</div>';
 }
 const DEBUT_OF = k => BUG_DEBUT[HOME_OF[k]] || 1;
 const knowsBug = k => !!(progress.seen && progress.seen['b_' + k]) || (progress.unlocked || 1) > DEBUT_OF(k) || k === 'ant';
