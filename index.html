@@ -4644,7 +4644,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.73';   // shown in Settings
+const BUILD = 'v41.74';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5828,7 +5828,7 @@ function handleEvents() {
       if (e.prev === 'tide' || e.owner === 'tide') try { progress.vibe !== false && navigator.vibrate && navigator.vibrate(18); } catch (_) {}
       if (e.owner === 'tide' && TIPS[r.type] && !progress.tips[r.type] && !tut) { progress.tips[r.type] = 1; saveProgress(); toast(TIPS[r.type], 6); }
       if (e.owner === 'tide') { Daily.ev('cap'); if (r.type === 'beetle') Daily.ev('capBeetle'); }
-      if (e.owner === 'tide') { S.caps = (S.caps || 0) + 1; Stats.log('colony_captured', { stage: S.L.n, type: r.type, t: Math.round(S.time) }); if (tut) tutOnCapture(); }
+      if (e.owner === 'tide') { S.caps = (S.caps || 0) + 1; if (S.had && TYPES[r.type]) S.had.add(TYPES[r.type].unit); Stats.log('colony_captured', { stage: S.L.n, type: r.type, t: Math.round(S.time) }); if (tut) tutOnCapture(); }
       else if (e.prev === 'tide') Stats.log('colony_lost', { stage: S.L.n, type: r.type, t: Math.round(S.time) });
     } else if (e.type === 'reinforce') {   // v39 extra-troops booster
       const r = S.regions[e.i];
@@ -7028,7 +7028,7 @@ function startLevel(k, boost) {
   for (const b of boost) progress.boosts[b]--;
   if (boost.length) { saveProgress(); Stats.log('boost_used', { stage: LV.n, boost }); }
   S = newGame(LV, { lv, boost }); fx = [];
-  { const h = S.regions.find(r => r.owner === 'tide'); S.startKind = h && TYPES[h.type] ? TYPES[h.type].unit : 'ant'; }   // v41.73 for the tip after a defeat parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
+  { const h = S.regions.find(r => r.owner === 'tide'); S.startKind = h && TYPES[h.type] ? TYPES[h.type].unit : 'ant'; S.had = new Set([S.startKind]); }   // v41.73 for the tip after a defeat parts = []; drag = null; tapSel = null; zoomAnim = null; resultTimer = 0; shake = 0;
   mode = 'play'; paused = false; setAim(null);
   cam.z = 1; cam.px = cam.py = 0; simAcc = 0; layout(); camMoved(); Tilt.reset(progress.tilt === 1 && !S.map.board); $('fieldLight').hidden = false;
   show('menu', false); show('result', false); show('pause', false); show('hud', true); setUnder(typeof SHORE2 !== 'undefined' ? '#527706' : '#5c5f2e');
@@ -7718,14 +7718,14 @@ function showResult() {
   Stats.match(); Stats.log('game_end', { stage: S.L.n, result: S.result, secs: Math.round(S.endTime), stars: got, lost: S.lostN || 0, caps: S.caps || 0, honey, trophies }); Stats.flush();
 }
 
-// v41.73 after a defeat, the card shows the upgrade that helps most instead of the stars you did not get: the bug of this battle
-// with the lowest level (not one met for the first time here, and your starting kind first on a tie), next to the level of the
-// enemy's bugs here. Not shown when you are already level with them and cannot pay for another level.
+// v41.73 after a defeat, the card shows the upgrade that helps most instead of the stars you did not get, next to the level of
+// the enemy's bugs here: always one of the bugs you had in this battle (your starting home's and every home you took), the one
+// with the lowest level (the cheapest), your starting kind first on a tie. Not shown when you are already level with the enemy
+// and cannot pay for another level.
 function upgradeTip() {
   const foe = S.L.enemies.find(f => S.lv && S.lv[f]), elv = foe ? S.lv[foe].ant : 1, start = S.startKind;
   const count = k => S.regions.filter(r => TYPES[r.type] && TYPES[r.type].unit === k).length;
-  let kinds = BUG_KINDS.filter(k => count(k) && knowsBug(k));
-  if (kinds.some(k => DEBUT_OF(k) < S.L.n)) kinds = kinds.filter(k => DEBUT_OF(k) < S.L.n);
+  const kinds = BUG_KINDS.filter(k => S.had ? S.had.has(k) : k === start);
   kinds.sort((a, b) => bugLv(a) - bugLv(b) || (b === start) - (a === start) || count(b) - count(a));
   const kind = kinds[0]; if (!kind) return null;
   const lv = bugLv(kind); if (lv >= MAX_BUG_LEVEL || (lv >= elv && progress.honey < upgradeCost(lv))) return null;
