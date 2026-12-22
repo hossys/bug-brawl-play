@@ -2542,6 +2542,7 @@ const LEVELS = [
   // Bots: 67% greedy, 50% with the normal AI over 150 matches (at enemyProd .8 and 18 troops it was 0% and 3%: six pots leave no room).
   // v41.78 repainted on the season's one ground, the pots where they were. Same bots, players level with the enemy: 77% greedy,
   // 56% normal AI over 150 (the old board: 58% and 63%; at enemyProd 1.2 it was 73% and 75%, so 1.15 stays).
+  // v41.80 with bugs taking the open way while the leaf is away: 98% greedy, 61% normal AI (kept).
   { n: 23, land: 3, seed: 23011, board: 'g6a', regions: 6, enemies: ['ember'], enemyAt: [1], ai: 'clever', enemyProd: 1.15, par: 240, playerStart: 12, enemyStart: 13, noWind: true, neutral: [4, 10], channels: .45,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [] },
   // v41.75 two drifting leaves by one tap, taking turns: the top one swings between the enemy's pot and the middle pot, the
@@ -2550,13 +2551,16 @@ const LEVELS = [
   // 48% and 14%; the normal AI is slow to use the leaves, greedy play is not).
   // v41.79 the season's one ground: the repaint moved pots, so its pots and leaves were cut out and put back exactly where
   // this design has them (tools/greenhouse_season.py assemble). The rules are the old board's to the cell; bots 78% greedy,
-  // 45% normal AI over 150.
-  { n: 24, land: 3, seed: 24007, board: 'g7b', regions: 7, enemies: ['ember'], enemyAt: [0], ai: 'clever', enemyProd: 1, par: 260, playerStart: 12, enemyStart: 14, noWind: true, neutral: [4, 10], channels: .45,
+  // 45% normal AI over 150. v41.80 bugs take the open way while a drifting leaf is away (routeNow): at enemyProd 1 that fell to
+  // 43% and 35%; 1.04 gives 42% greedy, 41% normal AI (here a stronger enemy overreaches: .9 gave 15%, 1.1 gave 64%).
+  { n: 24, land: 3, seed: 24007, board: 'g7b', regions: 7, enemies: ['ember'], enemyAt: [0], ai: 'clever', enemyProd: 1.04, par: 260, playerStart: 12, enemyStart: 14, noWind: true, neutral: [4, 10], channels: .45,
     mix: [['anthill', .35], ['termite', .25], ['beetle', .25], ['pond', .15]], must: ['pond'] },
   // v41.76 sinking leaves: a leaf pressed all the way under drowns every walker on it, then floats back after 8 s. Seven pots:
   // a fixed chain on the right through the middle pot, and a drifting leaf (by a tap on the left) that turns round the middle
   // pot between the top left pot and the bottom left one. Bots (level with the enemy): 68% greedy, 55% normal AI (150 matches).
-  { n: 25, land: 3, seed: 25013, board: 'g7c', regions: 7, enemies: ['ember'], enemyAt: [0], ai: 'clever', enemyProd: 1, par: 260, playerStart: 12, enemyStart: 20, noWind: true, drown: true, neutral: [4, 10], channels: .45,
+  // v41.80 with bugs taking the open way while the leaf is away, enemyProd 1 fell to 75% greedy, 27% normal AI; 1.07 gives
+  // 88% and 51% (.9 gave 27%, 1.1 gave 69%).
+  { n: 25, land: 3, seed: 25013, board: 'g7c', regions: 7, enemies: ['ember'], enemyAt: [0], ai: 'clever', enemyProd: 1.07, par: 260, playerStart: 12, enemyStart: 20, noWind: true, drown: true, neutral: [4, 10], channels: .45,
     mix: [['anthill', .35], ['termite', .25], ['beetle', .25], ['pond', .15]], must: ['pond'] },
 ];
 // v40: when each home first appears in the campaign. Never two new bugs in one stage, with room between them
@@ -2938,7 +2942,7 @@ function finishMap(L, seed, rnd, geo) {
   for (const d of decor) { const q = id[Math.floor(d.y / CELL) * GW + Math.floor(d.x / CELL)]; if (q >= 0 && regions[q].terr) d.terr = regions[q].terr; }
   const nav = buildPaths(regions, walk, bridge, ground.terr);
   if (!nav) return null;
-  return { regions, sandLoops, decor, id, seed, walk, bridges, paths: nav.paths, fields: nav.fields, near: nav.near, terr: ground.terr, hasTerr: ground.any, board: geo.board || null, low: geo.low && geo.low.length ? geo.low : null, leaves: geo.leaves && geo.leaves.length ? geo.leaves : null, ferry: geo.ferry || null };
+  return { regions, sandLoops, decor, id, seed, walk, bridge: geo.leaves && geo.leaves.length ? bridge : null, bridges, paths: nav.paths, fields: nav.fields, near: nav.near, terr: ground.terr, hasTerr: ground.any, board: geo.board || null, low: geo.low && geo.low.length ? geo.low : null, leaves: geo.leaves && geo.leaves.length ? geo.leaves : null, ferry: geo.ferry || null };
 }
 
 // Swamp, tall grass and rocks cover whole territories. They have their own dice, so the rest of the map stays the same.
@@ -3013,7 +3017,7 @@ function chaikin(pts, it) {
 
 // Shortest walking routes between every pair of homes: one cost field per home, then each route is
 // read back downhill and straightened wherever the straight line stays on land.
-function buildPaths(regions, walk, bridge, terr) {
+function buildPaths(regions, walk, bridge, terr, partial) {   // partial (v41.80): a pair with no way between gets null, not the whole map
   terr = terr || new Uint8Array(GW * GH);
   const N = GW * GH, n = regions.length;
   const near = new Uint8Array(N);   // 2 = touching water, 1 = one or two cells further in
@@ -3079,7 +3083,7 @@ function buildPaths(regions, walk, bridge, terr) {
     for (let b = 0; b < n; b++) {
       if (a === b) { paths[a].push(null); continue; }
       const F = fields[b]; let k = cellOf(regions[a]);
-      if (!isFinite(F[k])) return null;
+      if (!isFinite(F[k])) { if (partial) { paths[a].push(null); continue; } return null; }
       const cells = [k], goal = cellOf(regions[b]);
       for (let guard = 0; k !== goal && guard < 4000; guard++) {
         const i = k % GW, j = (k / GW) | 0; let best = k, bd = F[k];
@@ -3211,9 +3215,34 @@ function boostTick(S, dt) {
     if (best && best.i !== d.region) { d.region = best.i; d.tx = best.x - 36; d.ty = best.y - 26; d.state = 'fly'; }
   }
 }
+// v41.80 routes for how the leaves lie right now. The fixed routes assume every leaf is in place, so while a drifting leaf
+// was at its other dock (or a leaf was under water) bugs walked to the empty spot and waited there, and the aiming line
+// was drawn across open water. Now a send takes the way that is open, unless that way is much longer (then they still
+// wait for the leaf). One set of routes is built per lie of the leaves, the first time it is needed in a match.
+const ROUTE_DETOUR = 1.6;
+function leafThere(S, n) {   // a drifting leaf on its way counts as at the dock it is heading for
+  if (S.leaf && S.leaf[n] && S.leaf[n].under > 0) return false;
+  if (S.ferries) for (const F of S.ferries) { const side = F.state === 'move' ? 1 - F.from : F.at; if (n === F.a) return side === 0; if (n === F.b) return side === 1; }
+  return true;
+}
+function routeNow(S, from, to) {
+  const P0 = S.map.paths[from][to], LV = S.map.leaves;
+  if (!LV || !S.map.bridge || !(S.ferries || S.leaf)) return P0;
+  let key = '', shut = 0;
+  for (let n = 0; n < LV.length; n++) { const o = leafThere(S, n); key += o ? '1' : '0'; if (!o) shut++; }
+  if (!shut) return P0;
+  const C = S.routes || (S.routes = {});
+  if (!(key in C)) {
+    const W = S.map.walk.slice();
+    for (let n = 0; n < LV.length; n++) { const v = key[n] === '1' ? 1 : 0; for (const k of LV[n].cells) W[k] = v; }
+    const nv = buildPaths(S.map.regions, W, S.map.bridge, S.map.terr, true); C[key] = nv ? nv.paths : null;
+  }
+  const P1 = C[key] && C[key][from][to];
+  return P1 && (P1.tlen || P1.len) <= (P0.tlen || P0.len) * ROUTE_DETOUR ? P1 : P0;
+}
 function routeOf(S, from, to, air) {
   const a = S.regions[from], b = S.regions[to];
-  if (!air) return S.map.paths[from][to];
+  if (!air) return routeNow(S, from, to);
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   return { pts: [[a.x, a.y], [b.x, b.y]], cum: [0, len], len };
 }
@@ -4747,7 +4776,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.79';   // shown in Settings
+const BUILD = 'v41.80';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6250,7 +6279,7 @@ function draw() {
     for (const i of drag.sources) {
       if (tgt && i === tgt.i) continue;
       const s = R[i]; total += Math.ceil((s.troops + guestN(s)) / 2); kind = kind || unitKind(s);
-      if (tgt && !unitOf(s).air) drawRoute(g, S.map.paths[s.i][tgt.i].pts, t); else drawArrow(g, s.x, s.y - 14, ex, ey, t);
+      if (tgt && !unitOf(s).air) drawRoute(g, routeOf(S, s.i, tgt.i, false).pts, t); else drawArrow(g, s.x, s.y - 14, ex, ey, t);
     }
     if (total > 0 && kind && tgt) {
       // v24: your attack next to the defenders it will meet; the frame turns red when yours is the weaker side
