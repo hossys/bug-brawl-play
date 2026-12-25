@@ -4921,7 +4921,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.86';   // shown in Settings
+const BUILD = 'v41.87';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -8016,7 +8016,7 @@ $('setFull').onclick = () => {
     else { const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); }
     return;
   }
-  $('fsSafari').hidden = /github\.io$/.test(location.hostname) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+  $('fsSafari').hidden = /github\.io$|playbughill\.com$/.test(location.hostname) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
   show('fsGuide', true);
 };
 { let taps = 0, tt = 0; $('profVer').onclick = () => { const now = Date.now(); taps = now - tt < 600 ? taps + 1 : 1; tt = now; if (taps >= 3) { taps = 0; perf.on = !perf.on; perfShow(); toast(perf.on ? 'Speed meter on' : 'Speed meter off', 1.4); } }; }
@@ -8772,7 +8772,7 @@ window.__tw = { perf, Tilt, regionAt, sendTroops, get S() { return S; }, startLe
 // v26.1 public site only: a home-screen app or the CDN can keep serving an old page for a while.
 // When version.json names a newer build, reload with a fresh address (never mid-battle, at most once per build).
 (() => {
-  if (!/\.github\.io$/.test(location.hostname)) return;
+  if (!/\.github\.io$|(^|\.)playbughill\.com$/.test(location.hostname)) return;   // v41.87 the site moved to playbughill.com: it never checked there
   let busy = false;
   const inBattle = () => mode === 'play' && S && !S.over;
   const check = () => {
