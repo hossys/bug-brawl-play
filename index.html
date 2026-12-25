@@ -2474,11 +2474,12 @@ const MOSS_T = 9, PARK = { moss: .5, move: [1, 2], stagger: .9, fly: 2.4, wind: 
 // then it rolls through at PLAY.speed, hopping over the bases on its way. Walking bugs it touches on the ground are
 // flattened; flyers and bugs inside homes are safe.
 const PLAY = { first: [10, 14], every: [14, 20], warn: 2.6, speed: 200, r: 26 };
-// v41.100 the Playground's swing (stages with swing: true): every so often its seat swoops in from the top or the bottom edge
-// (taking turns), reaches a part of the board (reach: share of the distance between the outer homes) and swings back. For
-// SWING.warn s first its shade lies over the part it will reach; flyers under the seat as it passes (band world px) are
-// knocked down. Walkers are safe (they are far below it).
-const SWING = { first: [16, 22], every: [18, 26], warn: 1.8, swoop: 1.2, reach: [.45, .75], band: 80, off: 230 };   // v41.96 sooner, more often and slower (a player won level 41 having seen at most one)
+// v41.100 the Playground's swing (stages with swing: true). v41.101 it moves like a real swing: every so often its seat
+// passes right across the sandbox, from beyond one edge to beyond the other (the next pass goes back the other way), in
+// SWING.pass s - slow and high at the ends, fast and low in the middle (a pendulum seen from above). High, it shows big and
+// its shadow falls far ahead of it, so the shadow comes in first; only while it is low (height under SWING.low) does it
+// knock down the flyers under it (band world px). Walkers are safe.
+const SWING = { first: [16, 22], every: [18, 26], pass: 3.4, low: .22, band: 76, off: 300 };
 // Third star: win while losing at most this many patches (v24; it was "never lose one", which almost nobody managed).
 const STARS = { maxLost: 2 };
 const UPGRADE_COST = [100, 200, 350, 600, 1000, 1600, 2600, 4000, 6000];   // v38.3: price to go from level n to n+1 (16,450 per bug; economy review, Dec 2026)
@@ -2695,8 +2696,8 @@ const LEVELS = [
   // v41.100 45 The Swing: the swing's first stage (its shade, then the seat swooping in from the top or the bottom, knocking
   // down flyers); a hive in the middle and a pond on the lower left so both sides fly; the middle base joined to the upper
   // left and both lower sides; one enemy at the top.
-  // Bots: enemyProd .96 = 62% normal AI over 200, 5% greedy (.9: 42%, .98: 66%, 1: 70%, 1.05: 78%); the greedy bot sends its
-  // flyers into the swing.
+  // Bots (v41.101, the swing passing across): enemyProd .96 = 59% normal AI over 200 (.9: 34%, .85: 26%); v41.100 (swooping
+  // to a reach line): .96 = 62%, 5% greedy (.98: 66%, 1: 70%, 1.05: 78%). The greedy bot sends its flyers into the swing.
   { n: 45, land: 5, seed: 45011, board: 'q45', regions: 7, enemies: ['sol'], enemyAt: [0], ai: 'clever', enemyProd: .96, par: 300, playerStart: 15, enemyStart: 12, noWind: true, swing: true, neutral: [4, 10], channels: .45,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [], homes: { 3: 'hive', 4: 'pond' } },
 ];
@@ -4185,26 +4186,24 @@ function playTick(S, dt) {
     if (P.d >= P.len) { P.st = 'calm'; P.t = PLAY.every[0] + P.rnd() * (PLAY.every[1] - PLAY.every[0]); }
   }
 }
-// v41.100 the swing: calm -> warn (its shade lies over the part it will reach) -> swoop (the seat comes in from its edge to
-// the reach line and back; flyers under it are knocked down) -> calm. Its own dice.
-function swingY(W, u) { return u < .5 ? W.y0 + (W.y1 - W.y0) * Math.sin(Math.PI * u) : W.y1 + (W.y0 - W.y1) * (1 - Math.cos(Math.PI * (u - .5))); }
+// v41.101 the swing: calm -> pass (from beyond one edge to beyond the other) -> calm. Its own dice.
 function swingTick(S, dt) {
   const W = S.sw; W.t -= dt;
   if (W.st === 'calm') {
     if (W.t > 0) return;
-    const top = W.n % 2 === 0, reach = SWING.reach[0] + W.rnd() * (SWING.reach[1] - SWING.reach[0]), span = W.yb - W.ya;
-    Object.assign(W, { st: 'warn', t: SWING.warn, n: W.n + 1, top, y0: top ? W.ya - SWING.off : W.yb + SWING.off, y1: top ? W.ya + span * reach : W.yb - span * reach });
-    W.y = W.y0; S.events.push({ type: 'swing', st: 'warn' });
-  } else if (W.st === 'warn') {
-    if (W.t <= 0) { W.st = 'swoop'; W.t = SWING.swoop; S.events.push({ type: 'swing', st: 'swoop' }); }
-  } else if (W.st === 'swoop') {
-    W.y = swingY(W, Math.min(1, 1 - W.t / SWING.swoop));
-    for (const v of S.units) {
-      if (v.dead || !v.air || Math.abs(v.y - W.y) > SWING.band / 2) continue;
-      hurt(S, v, 1e9, 'swing', null); if (v.dead) S.events.push({ type: 'swat', x: v.x, y: v.y - AIR_ALT, owner: v.owner, kind: v.kind });
-    }
-    if (W.t <= 0) { W.st = 'calm'; W.t = SWING.every[0] + W.rnd() * (SWING.every[1] - SWING.every[0]); }
+    const top = W.n % 2 === 0, a = W.ya - SWING.off, b = W.yb + SWING.off;
+    Object.assign(W, { st: 'pass', t: SWING.pass, n: W.n + 1, top, y0: top ? a : b, y1: top ? b : a, entered: false });
+    S.events.push({ type: 'swing', st: 'pass' });
   }
+  if (W.st !== 'pass') return;
+  const u = Math.min(1, 1 - W.t / SWING.pass), mid = (W.y0 + W.y1) / 2, A = (W.y1 - W.y0) / 2;
+  W.u = u; W.y = mid - A * Math.cos(Math.PI * u); W.h = 1 - Math.sin(Math.PI * u);
+  if (!W.entered && u >= .3) { W.entered = true; S.events.push({ type: 'swing', st: 'enter' }); }
+  if (W.h < SWING.low) for (const v of S.units) {
+    if (v.dead || !v.air || Math.abs(v.y - W.y) > SWING.band / 2) continue;
+    hurt(S, v, 1e9, 'swing', null); if (v.dead) S.events.push({ type: 'swat', x: v.x, y: v.y - AIR_ALT, owner: v.owner, kind: v.kind });
+  }
+  if (W.t <= 0) { W.st = 'calm'; W.t = SWING.every[0] + W.rnd() * (SWING.every[1] - SWING.every[0]); }
 }
 function stepWind(S, dt) {
   if (S.map.hasTerr) for (const u of S.units) { if (u.dead) continue; const t = u.air ? 0 : terrAt(S, u.x, u.y); u.speed = UNITS[u.kind].speed * terrSlow(t); u.terr = t; }
@@ -5084,7 +5083,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.100';   // shown in Settings
+const BUILD = 'v41.101';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6313,11 +6312,11 @@ function handleEvents() {
       continue;
     }
     if (e.type === 'swing') {   // v41.100
-      if (e.st === 'warn') { Snd.play('creak'); if (!S.over && !S.L.endless && !(progress.seen && progress.seen.swing)) { const co = swingCoach(S.L); if (co.length) { paused = true; drag = null; setAim(null); S.sw.coach = true; const W0 = S.sw; setTimeout(() => coachShow(co, () => { paused = false; W0.coach = false; }), 60); } } }
-      if (e.st === 'swoop') Snd.play('swoosh');
+      if (e.st === 'pass') Snd.play('creak');
+      if (e.st === 'enter') { Snd.play('swoosh'); if (!S.over && !S.L.endless && !(progress.seen && progress.seen.swing)) { const co = swingCoach(S.L); if (co.length) { paused = true; drag = null; setAim(null); S.sw.coach = true; const W0 = S.sw; setTimeout(() => coachShow(co, () => { paused = false; W0.coach = false; }), 60); } } }
       continue;
     }
-    if (e.type === 'swat') { Snd.play('hit'); fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: .5 }); fx.push({ k: 'flat', x: e.x + 4, y: e.y + AIR_ALT, col: (FACTIONS[e.owner] || FACTIONS.ember).dark, t: 0, life: 2.4 }); if (!reduceMotion) burst(e.x, e.y, '#ffffff', 6, 70); continue; }
+    if (e.type === 'swat') { Snd.play('hit'); fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: .5 }); if (UNIT_ART[e.kind]) fx.push({ k: 'fall', x: e.x, y: e.y, kind: e.kind, owner: e.owner, t: 0, life: .55 }); fx.push({ k: 'flat', x: e.x + 4, y: e.y + AIR_ALT, col: (FACTIONS[e.owner] || FACTIONS.ember).dark, t: 0, life: 2.6, delay: .5 }); if (!reduceMotion) burst(e.x, e.y, '#ffffff', 6, 70); continue; }
     if (e.type === 'squash') { Snd.play('hit'); fx.push({ k: 'flat', x: e.x, y: e.y, col: (FACTIONS[e.owner] || FACTIONS.ember).dark, t: 0, life: 2.4 }); if (!reduceMotion) burst(e.x, e.y, '#d8a650', 5, 50); continue; }
     if (e.type === 'leaflift' || e.type === 'leafland') { fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: e.type === 'leafland' ? .7 : .5 }); if (!reduceMotion) burst(e.x, e.y, e.type === 'leafland' ? '#c9822e' : '#e0a23c', e.type === 'leafland' ? 8 : 5, 55); continue; }
     if (e.type === 'leafdown' || e.type === 'leafup') { const G = GHX[S.map.board]; if (G) { G.drops[G.dn % 4] = [e.x / G.k, (e.y - G.oy) / G.k, G.lastT]; G.dn++; } if (e.type === 'leafdown') { Snd.play('impact'); if (!reduceMotion) shake = Math.max(shake, .25); } continue; }
@@ -6625,6 +6624,8 @@ function draw() {
     else if (f.k === 'pop') { const sc = k < .22 ? k / .22 * 1.22 : k < .38 ? 1.22 - (k - .22) / .16 * .22 : 1, s = 44 * sc; g.globalAlpha = k > .62 ? (1 - k) / .38 : 1; g.save(); g.translate(f.x, f.y - 12 * k); g.rotate(f.a + k * .7); g.drawImage(FXI.burst, -s / 2, -s / 2, s, s * 237 / 240); g.restore(); }
     else if (f.k === 'plus') { const s = 18 * Math.min(1, k * 6); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.drawImage(FXI.plus, f.x - s / 2, f.y - 30 * k - s / 2, s, s * 130 / 121); }
     else if (f.k === 'conf') { const T = f.t, x = f.x + f.vx * T + Math.sin(T * 9 + f.r) * 5, y = f.y + f.vy * T + 230 * T * T, im = FXI[f.im]; g.globalAlpha = Math.min(1, (1 - k) * 3); g.save(); g.translate(x, y); g.rotate(f.r + f.vr * T); g.scale(1, .3 + .7 * Math.abs(Math.cos(T * 7 + f.r))); g.drawImage(im, -f.s / 2, -f.s / 2, f.s, f.s * im.height / im.width); g.restore(); }
+    else if (f.k === 'fall') { const A = UNIT_ART[f.kind], im = unitSprite(f.kind, f.owner, 0, 1), e = k * k; g.globalAlpha = 1 - k * .3; g.save(); g.translate(f.x + 4 * k, f.y + AIR_ALT * e); g.rotate(k * 7); g.drawImage(im, -A.ox * A.k, -A.oy * A.k, A.w * A.k, A.h * A.k); g.restore(); }   // v41.101 knocked down by the swing: it tumbles to the sand
+    else if (f.k === 'flat' && f.delay && f.t < f.delay) { }
     else if (f.k === 'flat') { g.globalAlpha = Math.min(1, (1 - k) * 2.5) * .85; ell(g, f.x, f.y, 10, 3.4, f.col); ell(g, f.x - 1, f.y - .8, 5.5, 1.5, 'rgba(255,255,255,.28)'); }   // v41.93 flattened by a marble
     else if (f.k === 'puff') { g.globalAlpha = (1 - k) * .85; ell(g, f.x, f.y - 6 * k, 4 + 8 * k, 4 + 8 * k, '#f4f1ea'); ell(g, f.x + 4, f.y - 3 - 6 * k, 2 + 5 * k, 2 + 5 * k, '#ffffff'); }
     else if (f.k === 'poof') { g.globalAlpha = (1 - k) * .7; ell(g, f.x, f.y - 4 * k, 2.5 + 4 * k, 2 + 3.2 * k, '#fffdf4'); }
@@ -6986,34 +6987,27 @@ function drawPlay(g, t, air) {
   if (shine.naturalWidth) g.drawImage(shine, -R, -R, 2 * R, 2 * R);
   g.restore();
 }
-// v41.100 the swing (S.sw from the rules): the owner's ChatGPT seat, as wide as the view, and its shadow. While it is on
-// its way, a soft shade lies over the part of the board it will reach; then the seat swoops in from its edge and back.
+// v41.100 the swing (S.sw from the rules): the owner's ChatGPT seat, about as wide as the view, and its shadow. v41.101 it
+// passes across like a real swing: high at the ends (bigger, its shadow far ahead and soft, so the shadow comes in first),
+// low and fast in the middle (shadow tight under it).
 function drawSwing(g, t) {
-  const W = S.sw, Sw = BF_ART.play && BF_ART.play.swing; if (!W || W.st === 'calm' || !Sw) return;
-  const B = S.map.box || { x0: 0, x1: WORLD_W, y0: 0, y1: WORLD_H }, cx = (B.x0 + B.x1) / 2, k = (B.x1 - B.x0) * 1.06 / Sw.w, sy = (Sw.seat[0] + Sw.seat[1]) / 2;
-  const el = W.st === 'warn' ? SWING.warn - W.t : SWING.warn, sa = W.coach ? 1 : W.st === 'warn' ? Math.min(1, el / .6) : 1 - Math.max(0, (1 - W.t / SWING.swoop) - .5) * 2;
-  if (sa > 0) {   // the shade over the part it will reach, feathered at the reach line
-    const e0 = W.top ? B.y0 - 260 : B.y1 + 260, e1 = W.y1 + (W.top ? 1 : -1) * SWING.band / 2, f = 30, gr = g.createLinearGradient(0, e0, 0, e1 + (W.top ? f : -f));
-    gr.addColorStop(0, 'rgba(24,14,4,.46)'); gr.addColorStop(Math.abs(e1 - e0) / (Math.abs(e1 - e0) + f), 'rgba(24,14,4,.38)'); gr.addColorStop(1, 'rgba(30,18,6,0)');
-    g.save(); g.globalAlpha = sa; g.fillStyle = gr; g.fillRect(B.x0 - 200, Math.min(e0, e1 + (W.top ? f : -f)), B.x1 - B.x0 + 400, Math.abs(e1 - e0) + f); g.restore();
+  const W = S.sw, Sw = BF_ART.play && BF_ART.play.swing; if (!W || W.st !== 'pass' || W.y == null || !Sw) return;
+  const B = S.map.box || { x0: 0, x1: WORLD_W, y0: 0, y1: WORLD_H }, cx = (B.x0 + B.x1) / 2, k0 = (B.x1 - B.x0) * 1.02 / Sw.w, sy = (Sw.seat[0] + Sw.seat[1]) / 2;
+  const h = W.h, s = 1 + .75 * h, k = k0 * s, mid = (W.y0 + W.y1) / 2, im = parkIm(Sw.src), sh = parkIm(Sw.sh);
+  if (sh.naturalWidth) {   // light from the top left: the higher the seat, the further down and right its shadow, and the softer
+    const ks = k0 * (1 + .25 * h), dx = 20 + 70 * h, dy = 30 + 330 * h;
+    g.save(); g.globalAlpha = .62 * (1 - .45 * h); g.drawImage(sh, cx - (Sw.w / 2 + Sw.pad) * ks + dx, W.y - (sy + Sw.pad) * ks + dy, (Sw.w + Sw.pad * 2) * ks, (Sw.h + Sw.pad * 2) * ks); g.restore();
   }
-  const sh = parkIm(Sw.sh);
-  if (W.st === 'warn' && !W.coach && sh.naturalWidth) {   // the seat's shadow already lies where it will reach
-    g.save(); g.globalAlpha = .55 * Math.min(1, el / .8); g.drawImage(sh, cx - (Sw.w / 2 + Sw.pad) * k + 22, W.y1 - (sy + Sw.pad) * k + 34, (Sw.w + Sw.pad * 2) * k, (Sw.h + Sw.pad * 2) * k); g.restore(); return;
-  }
-  if (W.st !== 'swoop' && !W.coach) return;
-  const y = W.coach ? W.y1 : W.y, im = parkIm(Sw.src);
-  if (sh.naturalWidth) { g.save(); g.globalAlpha = .5; g.drawImage(sh, cx - (Sw.w / 2 + Sw.pad) * k + 22, y - (sy + Sw.pad) * k + 34, (Sw.w + Sw.pad * 2) * k, (Sw.h + Sw.pad * 2) * k); g.restore(); }
-  if (im.naturalWidth) { g.save(); if (!W.top) { g.translate(0, 2 * y); g.scale(1, -1); } g.drawImage(im, cx - Sw.w / 2 * k, y - sy * k, Sw.w * k, Sw.h * k); g.restore(); }   // from the bottom the chains rise the other way
+  if (im.naturalWidth) g.drawImage(im, cx - Sw.w / 2 * k, W.y - sy * k, Sw.w * k, Sw.h * k);
 }
 function swingPic() { const Sw = BF_ART.play.swing, c = document.createElement('canvas'); c.width = 160; c.height = 80; const g = c.getContext('2d'), im = parkIm(Sw.src), d = () => { if (im.naturalWidth) { g.clearRect(0, 0, 160, 80); g.drawImage(im, 0, 80 - 160 * Sw.h / Sw.w, 160, 160 * Sw.h / Sw.w); } }; d(); im.addEventListener('load', d); return c; }
 // v41.100 the first swing stops the battle as its shade falls on the board
 function swingCoach(L) {
   progress.seen = progress.seen || {};
-  if (L.endless || !S.sw || S.sw.st !== 'warn' || progress.seen.swing || !BF_ART.play) return [];
-  const W = S.sw, B = S.map.box || { x0: 0, x1: WORLD_W, y0: 0, y1: WORLD_H }, mx = (B.x0 + B.x1) / 2, my = W.top ? (B.y0 + W.y1) / 2 : (B.y1 + W.y1) / 2;
+  if (L.endless || !S.sw || S.sw.st !== 'pass' || progress.seen.swing || !BF_ART.play) return [];
+  const W = S.sw, B = S.map.box || { x0: 0, x1: WORLD_W, y0: 0, y1: WORLD_H }, mx = (B.x0 + B.x1) / 2, my = Math.max(B.y0 + 60, Math.min(B.y1 - 60, W.y));
   return [{ seen: 'swing', title: 'The swing', tag: 'Watch out', tagCls: 'foe', pic: swingPic(),
-    body: '<p style="margin:0">Every 20 seconds or so the big swing swoops over the sandbox. Its <b>shade</b> shows how far it will reach.</p><p>Flyers in the shade when the seat goes by are <b>knocked down</b>. Walking bugs are safe.</p>',
+    body: '<p style="margin:0">Every 20 seconds or so the big swing passes over the sandbox, one way and then back. Its <b>shadow</b> comes in first.</p><p>Flyers under the seat as it swoops low across the middle are <b>knocked down</b>. Walking bugs are safe.</p>',
     target: () => { const p = worldToScreen(mx, my), q = worldToScreen(mx + 120, my); return { x: p.x, y: p.y, r: Math.max(60, Math.hypot(q.x - p.x, q.y - p.y)) }; } }];
 }
 function marblePic() {   // the marble with its shine, for the coach card
