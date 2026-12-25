@@ -2473,7 +2473,7 @@ const MOSS_T = 9, PARK = { moss: .5, move: [1, 2], stagger: .9, fly: 2.4, wind: 
 // glass marble across the sandbox in a straight line (one of the board's play.tracks): its path glows for PLAY.warn s,
 // then it rolls through at PLAY.speed, hopping over the bases on its way. Walking bugs it touches on the ground are
 // flattened; flyers and bugs inside homes are safe.
-const PLAY = { first: [14, 20], every: [18, 26], warn: 2.6, speed: 250, r: 26 };
+const PLAY = { first: [10, 14], every: [14, 20], warn: 2.6, speed: 200, r: 26 };   // v41.96 sooner, more often and slower (a player won level 41 having seen at most one)
 // Third star: win while losing at most this many patches (v24; it was "never lose one", which almost nobody managed).
 const STARS = { maxLost: 2 };
 const UPGRADE_COST = [100, 200, 350, 600, 1000, 1600, 2600, 4000, 6000];   // v38.3: price to go from level n to n+1 (16,450 per bug; economy review, Dec 2026)
@@ -2666,9 +2666,9 @@ const LEVELS = [
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: ['beetle', 'beetle'], homes: { 3: 'pond' } },
   // v41.93 41 Marbles, the Playground's first stage: a hexagon of trails, the middle base joined to the top and the two lower
   // sides (not to the bottom), one enemy at the top, a pond in the middle; the marble's debut.
-  // Bots (v41.95, six marble runs clear of the spade, frame, mould and pebbles): enemyProd 1.17 = 66% normal AI over 300
-  // (1.15: 58%, 1.16: 59%, 1.18: 69%, 1.1: 39%, 1.2: 83%; 1: 16%).
-  { n: 41, land: 5, seed: 41011, board: 'q41', regions: 7, enemies: ['ember'], enemyAt: [0], ai: 'clever', enemyProd: 1.17, par: 280, playerStart: 14, enemyStart: 12, noWind: true, neutral: [4, 10], channels: .45,
+  // Bots (v41.96, marbles from 10-14 s, every 14-20 s, slower): enemyProd 1.18 = 65% normal AI over 300 (1.13: 40%,
+  // 1.17: 58%, 1.19: 68%, 1.21: 77%). Before (v41.95, first at 14-20 s, every 18-26 s): 1.17 = 66%.
+  { n: 41, land: 5, seed: 41011, board: 'q41', regions: 7, enemies: ['ember'], enemyAt: [0], ai: 'clever', enemyProd: 1.18, par: 280, playerStart: 14, enemyStart: 12, noWind: true, neutral: [4, 10], channels: .45,
     mix: [['anthill', .4], ['termite', .3], ['beetle', .3]], must: [], homes: { 3: 'pond' } },
 ];
 // v40: when each home first appears in the campaign. Never two new bugs in one stage, with room between them
@@ -5031,7 +5031,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.95';   // shown in Settings
+const BUILD = 'v41.96';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5218,6 +5218,8 @@ const Snd = {
       if (kind === 'sally' && this.ok(kind, 900)) { this.tone(300, .12, 'triangle', .05, 420); this.tone(420, .12, 'triangle', .05, 520, .1); }
       if (kind === 'launch' && this.ok(kind, 300)) { this.tone(240, 1.2, 'sawtooth', .05, 520); this.noise(.8, .15, 1200); }
       if (kind === 'siren' && this.ok(kind, 600)) { this.tone(880, .22, 'square', .05); this.tone(660, .22, 'square', .05, null, .24); this.tone(880, .22, 'square', .05, null, .48); }
+      if (kind === 'clack' && this.ok(kind, 300)) { this.pluck(2350, .09, .1); this.pluck(2640, .09, .08, .1); }   // v41.93 a marble's glass click: one is coming
+      if (kind === 'rumble' && this.ok(kind, 600)) { this.noise(3, .26, 420, 0, 180); this.tone(72, 2.6, 'sine', .07, 56); }   // and its roll across the sand
       if (kind === 'impact' && this.ok(kind, 200)) { this.noise(.9, .55, 1200, 0, 150); this.tone(90, .6, 'sine', .3, 40); }
       if (kind === 'guard' && this.ok(kind, 300)) { this.tone(300, .5, 'sawtooth', .04, 360); }
       if (kind === 'sting' && this.ok(kind, 80)) { this.tone(1500, .04, 'square', .025, 1000); }
@@ -6249,7 +6251,8 @@ function handleEvents() {
     if (e.type === 'floodwarn') { Snd.play('siren'); continue; }
     if (e.type === 'marble') {   // v41.93 the Playground's marble
       if (e.st === 'warn' && !S.over && !S.L.endless && !(progress.seen && progress.seen.marble)) { const co = marbleCoach(S.L); if (co.length) { paused = true; drag = null; setAim(null); setTimeout(() => coachShow(co, () => { paused = false; }), 60); } }
-      if (e.st === 'roll') Snd.play('launch');
+      if (e.st === 'warn') Snd.play('clack');
+      if (e.st === 'roll') Snd.play('rumble');
       else if (e.st === 'land') { Snd.play('impact'); fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: .6 }); if (!reduceMotion) burst(e.x, e.y, '#d8a650', 8, 60); }
       continue;
     }
@@ -6878,24 +6881,33 @@ function drawPlay(g, t, air) {
   const P = S.pl, Pk = BF_ART.play; if (!P || P.st === 'calm' || !Pk) return;
   const M = Pk.marbles[P.q % Pk.marbles.length], body = parkIm(M.src), shine = parkIm(M.shine);
   const len = P.len || 1, ux = (P.bx - P.ax) / len, uy = (P.by - P.ay) / len, R = PLAY.r * 1.3;
-  if (!air) {
-    const a0 = P.st === 'warn' ? (paused ? 1 : Math.min(1, (PLAY.warn - P.t) * 4)) : Math.max(0, 1 - P.d / len) * .7, d0 = P.st === 'roll' ? P.d : 0;   // full glow while the game is stopped (the marble's card)
+  if (!air) {   // v41.96 its path: a soft light lane with twinkling sand sparkles drifting the way it will roll (the arrows were ugly)
+    const a0 = P.st === 'warn' ? (paused ? 1 : Math.min(1, (PLAY.warn - P.t) * 3)) : Math.max(0, 1 - P.d / len) * .8, d0 = P.st === 'roll' ? P.d : 0;
     if (a0 > 0) {
-      g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = a0 * (paused ? .42 : .3 + .14 * Math.sin(t * 9)); g.strokeStyle = '#ff4a1c'; g.lineWidth = 34;
-      g.beginPath(); g.moveTo(P.ax + ux * d0, P.ay + uy * d0); g.lineTo(P.bx, P.by); g.stroke();
-      g.lineWidth = 4.5;
-      for (let p = d0 + (t * 90) % 36; p < len - 4; p += 36) {
-        const f = Math.min(1, (p - d0) / 26, (len - p) / 26); if (f <= 0) continue;
-        const cx = P.ax + ux * p, cy = P.ay + uy * p, path = () => { g.beginPath(); g.moveTo(cx - ux * 9 - uy * 10, cy - uy * 9 + ux * 10); g.lineTo(cx, cy); g.lineTo(cx - ux * 9 + uy * 10, cy - uy * 9 - ux * 10); };
-        g.globalAlpha = a0 * .55 * f; g.strokeStyle = '#7a1e08'; g.lineWidth = 7.5; path(); g.stroke();
-        g.globalAlpha = a0 * f; g.strokeStyle = '#fff6e0'; g.lineWidth = 4; path(); g.stroke();
+      const x0 = P.ax + ux * d0, y0 = P.ay + uy * d0;
+      g.save(); g.lineCap = 'round'; g.strokeStyle = '#fff6d6';
+      for (const [w, al] of [[46, .1], [30, .14], [15, .2]]) { g.globalAlpha = a0 * al; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(P.bx, P.by); g.stroke(); }
+      const tt = paused ? 0 : t;
+      for (let p = d0 + (tt * 34) % 17; p < len - 3; p += 17) {
+        const f = Math.min(1, (p - d0) / 30, (len - p) / 30); if (f <= 0) continue;
+        const tw = .55 + .45 * Math.sin(tt * 7 + p * .37), cx = P.ax + ux * p - uy * Math.sin(p * .9) * 5, cy = P.ay + uy * p + ux * Math.sin(p * .9) * 5;
+        g.globalAlpha = a0 * f * .5 * tw; ell(g, cx, cy, 6, 6, '#ffd36a');
+        g.globalAlpha = a0 * f * tw; ell(g, cx, cy, 2.2 + 1.3 * tw, 2.2 + 1.3 * tw, '#ffffff');
       }
       g.restore();
     }
     if (P.st === 'roll') { const h = marbleH(P, P.d), q = Math.max(.4, 1 - h / 160); g.save(); g.globalAlpha = .42 * q; ell(g, P.x + 4 + h * .25, P.y + 3, R * q, R * .45 * q, '#3a2508'); g.restore(); }
     return;
   }
-  if (P.st !== 'roll' || !body.naturalWidth) return;
+  if (!body.naturalWidth) return;
+  if (P.st === 'warn') {   // a see-through marble glides along the path ahead of the real one, hopping where it will hop
+    const u = paused ? (P.ghostD != null ? P.ghostD / len : .5) : (t / 1.3) % 1, d = len * u, h = marbleH(P, d), x = P.ax + ux * d, y = P.ay + uy * d;
+    g.save(); g.globalAlpha = (paused ? .6 : .45 * Math.sqrt(Math.sin(Math.PI * u))) * (paused ? 1 : Math.min(1, (PLAY.warn - P.t) * 3)); g.translate(x, y - R * .7 - h);
+    g.save(); g.rotate(d / R); g.drawImage(body, -R * .9, -R * .9, R * 1.8, R * 1.8); g.restore();
+    if (shine.naturalWidth) g.drawImage(shine, -R * .9, -R * .9, R * 1.8, R * 1.8);
+    g.restore(); return;
+  }
+  if (P.st !== 'roll') return;
   const h = marbleH(P, P.d); g.save(); g.translate(P.x, P.y - R * .7 - h);
   g.save(); g.rotate(P.d / R); g.drawImage(body, -R, -R, 2 * R, 2 * R); g.restore();
   if (shine.naturalWidth) g.drawImage(shine, -R, -R, 2 * R, 2 * R);
@@ -7324,8 +7336,9 @@ function marbleCoach(L) {
   const P = S.pl, B = S.map.box || { x0: 0, y0: 0, x1: WORLD_W, y1: WORLD_H }, n = 60, on = [];
   for (let i = 0; i <= n; i++) { const x = P.ax + (P.bx - P.ax) * i / n, y = P.ay + (P.by - P.ay) * i / n; if (x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1) on.push([x, y]); }
   const [a, b] = on.length ? [on[0], on[on.length - 1]] : [[P.ax, P.ay], [P.bx, P.by]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, half = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
+  P.ghostD = Math.hypot(mx - P.ax, my - P.ay);   // while the card is open the see-through marble waits in the ring
   return [{ seen: 'marble', title: 'Marbles', tag: 'Watch out', tagCls: 'foe', pic: marblePic(),
-    body: '<p style="margin:0">A kid is about to roll a glass marble across the sandbox, along this <b>glowing path</b>. One comes every 20 seconds or so, always with this warning first.</p><p>It hops over the homes, but walking bugs it rolls over on the trails are <b>flattened</b>. Flyers are safe.</p>',
+    body: '<p style="margin:0">A kid is about to roll a glass marble across the sandbox, along this <b>sparkling path</b>. One comes every 15 seconds or so, always with this warning first.</p><p>It hops over the homes, but walking bugs it rolls over on the trails are <b>flattened</b>. Flyers are safe.</p>',
     target: () => { const p = worldToScreen(mx, my), q = worldToScreen(mx + Math.min(half, 120), my); return { x: p.x, y: p.y, r: Math.max(56, Math.hypot(q.x - p.x, q.y - p.y)) }; } }];
 }
 // v41.71 the drifting leaf, the first time a level has one
