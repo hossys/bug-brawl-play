@@ -4990,7 +4990,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.91';   // shown in Settings
+const BUILD = 'v41.92';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -5003,6 +5003,18 @@ function loadProgress(seed) {
   if (seed && seed.progress) Object.assign(progress, seed.progress);
   while (progress.stars.length < LEVELS.length) progress.stars.push(0);
   // up to v23 the next stage was capped at 5; a stage with stars always opens the one after it (v24: Stream Bank)
+  // v41.92 endless rounds are kept apart from the levels (eWon, eStars, eRec by round), so a land added later never
+  // shows them as its own levels won. Saves from before kept them after the 40 levels the game had then.
+  if (!progress.eFix) {
+    const base = 40, extra = Math.max(0, progress.unlocked - base - 1);
+    progress.eStars = progress.stars.slice(base); progress.stars = progress.stars.slice(0, base);
+    const rec = progress.rec || {}; progress.eRec = {};
+    for (const k in rec) if (+k >= base) { progress.eRec[+k - base] = rec[k]; delete rec[k]; }
+    progress.eWon = Math.max(extra, progress.eStars.reduce((a, s, e) => s > 0 ? e + 1 : a, 0));
+    progress.unlocked = Math.min(progress.unlocked, base + 1); progress.eFix = 1;
+  }
+  progress.eStars = progress.eStars || []; progress.eRec = progress.eRec || {}; progress.eWon = progress.eWon || 0;
+  while (progress.stars.length < LEVELS.length) progress.stars.push(0);
   progress.stars.forEach((st, k) => { if (st > 0) progress.unlocked = Math.max(progress.unlocked, k + 2); });
   progress.tips = progress.tips || {};
   if (progress.honey == null) progress.honey = 100;
@@ -5011,6 +5023,11 @@ function loadProgress(seed) {
   if (progress.share === undefined) progress.share = true;   // v41.17: stats on by default, no first-time popup; Settings can switch it off
 }
 const bugLv = kind => progress.lv[kind] || 1;
+// v41.92 a stage index k: the levels first, then the endless rounds (round e + 1 at k = LEVELS.length + e)
+const starsAt = k => (k >= LEVELS.length ? progress.eStars[k - LEVELS.length] : progress.stars[k]) || 0;
+const recAt = k => k >= LEVELS.length ? progress.eRec[k - LEVELS.length] : (progress.rec || {})[k];
+const nextK = () => progress.unlocked <= LEVELS.length ? progress.unlocked - 1 : LEVELS.length + progress.eWon;
+const playerLv = () => Math.max(1, (progress.unlocked || 1) + (progress.eWon || 0));   // the avatar's number keeps growing in the endless war
 const fmtN = n => n >= 10000 ? Math.floor(n / 1000) + 'k' : String(n);
 const BUG_KINDS = ['ant', 'termite', 'beetle', 'mosquito', 'wasp', 'bee'];
 const canUpgradeAny = () => BUG_KINDS.some(k => bugLv(k) < MAX_BUG_LEVEL && progress.honey >= upgradeCost(bugLv(k)));
@@ -7552,7 +7569,7 @@ function toMenu() {
   show('hud', false); show('result', false); show('pause', false); show('abilities', false); show('nav', true); underTab();
   cv.classList.add('dim');
   $('hint').classList.add('gone'); $('toast').classList.add('gone'); $('abTip').classList.add('gone');
-  selLevel = progress.unlocked - 1;
+  selLevel = nextK();
   renderMenu(); setTab('home'); Snd.music('menu'); Home.greet();
 }
 // v41.58 endless battles count their own rounds, so they never share a number with a level of a land still being built
@@ -7570,7 +7587,7 @@ function renderMenu() {
 // World map: the Garden (painted), Stream Bank above it (v24), then endless war; later lands wait in the clouds.
 // v26 stage card: tapping a stop on the map shows its stars and best run; playing is a second, deliberate tap
 function openStage(k) {
-  const L = levelAt(k), stars = progress.stars[k] || 0, r = (progress.rec || {})[k], done = stars > 0;
+  const L = levelAt(k), stars = starsAt(k), r = recAt(k), done = stars > 0;
   $('sgRib').src = UI23.rib_blank || UI23.rib_win;
   $('sgTitle').textContent = L.endless ? 'ROUND ' + Math.max(1, L.n - LEVELS.length) : 'LEVEL ' + L.n;
   $('sgLand').textContent = landName(L) + (L.boss ? ' · ' + L.boss.name : '') + (done ? ' · your best here' : ' · new level');   // v41.12: so this card is not read as the result of the battle just won
@@ -7685,7 +7702,7 @@ function renderJourney() {
   { const ce = typeof CLOUD41 !== 'undefined' ? ' c41' : ''; html += `<div class="cloud-edge${ce}" style="top:${g0 - 70}px"></div><div class="cloud-edge${ce}" style="top:${s0 - 70}px"></div>` + (open3 ? `<div class="cloud-edge${ce}" style="top:${t0 - 70}px"></div>` : '') + (open4 ? `<div class="cloud-edge${ce}" style="top:${p0 - 70}px"></div>` : ''); }
   if (!open2) html += `<div class="j-sign sk sk-card l2-lock" style="left:${W / 2}px;top:${s0 + H2 * .5}px">${ICON.lock}<b>Stream Bank</b><span class="gate">Levels 11\u201320 \u00b7 coming soon</span></div>`;
   // endless war: one stop above Stream Bank, always the next stage
-  const eN = Math.max(LEVELS.length + 1, progress.unlocked), eY = p0 - 95;
+  const eY = p0 - 95;
   // v41.64 no Endless war sign on the map (it sat among lands still being built); the home Play button starts it once every level is won
   ROAD.forEach((r, i) => {   // a wooden sign for every later land, still in the clouds
     if (i < (open3 ? 3 : 2)) return;
@@ -7726,7 +7743,7 @@ function renderJourney() {
     b.onclick = () => { Snd.play('tap'); toast('More Stream Bank levels are coming soon.', 2); }; box.appendChild(b);
   });
   const en = box.querySelector('.j-endless');
-  if (en) en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(Math.max(progress.unlocked - 1, progress.dev ? LEVELS.length : 0)); };
+  if (en) en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(Math.max(nextK(), progress.dev ? LEVELS.length : 0)); };
   // the header names the land in view, so no banners float over the art
   const landIn = () => { const c = sc.scrollTop + sc.clientHeight * 0.55;
     const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : open3 && c >= t0 ? [`Land 3 of ${ROAD.length}`, LANDS[2].name] : open4 && c >= p0 ? [`Land 4 of ${ROAD.length}`, LANDS[3].name] : [`Lands ${open3 ? (open4 ? 5 : 4) : 3}–${ROAD.length}`, 'Coming soon'];
@@ -7970,7 +7987,7 @@ function openProfile() {
   const st = progress.stats || { played: 0, wins: 0 }, stars = progress.stars.slice(0, LEVELS.length).reduce((a, b) => a + (b || 0), 0);
   const cleared = progress.stars.slice(0, LEVELS.length).filter(x => x > 0).length;
   $('pvName').textContent = progress.name || 'Player';
-  $('pvLevel').textContent = String(Math.max(1, progress.unlocked || 1));
+  $('pvLevel').textContent = String(playerLv());
   $('pvBarFill').style.width = (100 * cleared / LEVELS.length).toFixed(1) + '%';
   const honey = Math.max(st.honey || 0, progress.honey || 0);
   const won = st.wins || 0, played = st.played || 0, rate = played ? Math.round(100 * won / played) + '%' : '\u2013';
@@ -8118,7 +8135,7 @@ document.addEventListener('visibilitychange', () => Snd.music(Snd.want));
 
 function showResult() {
   const win = S.result === 'win', st = starsFor(S), k = levelIdx;
-  const prev = progress.stars[k] || 0, got = st.filter(Boolean).length;
+  const prev = starsAt(k), got = st.filter(Boolean).length;
   // v38.3 economy: the ten made stages pay 25 honey a win, a first-clear bonus and 10 gems a new star; every endless stage is new,
   // so it pays a flat 90 honey a win and 1 gem a new star, with no first-clear bonus (before, every endless win paid ~225 honey and ~16 gems)
   const endless = !!S.L.endless;
@@ -8127,11 +8144,11 @@ function showResult() {
   if (win) {
     for (let s = prev || 0; s < got; s++) gems += endless ? 1 : 10;
     trophies = 18 + 6 * Math.min(S.L.n, 10);   // v38.2: no flat 5 gems per win any more; gems come from new stars, tasks and the 7th daily gift
-    const rec = progress.rec = progress.rec || {}, r = rec[k] = rec[k] || {};
+    const ek = k - LEVELS.length, rec = endless ? progress.eRec : (progress.rec = progress.rec || {}), rk = endless ? ek : k, r = rec[rk] = rec[rk] || {};
     if (got >= prev) r.c = st.map(Boolean);   // the stars card shows the run that earned your stars
     r.t = Math.min(r.t ?? 1e9, Math.round(S.endTime)); r.lost = Math.min(r.lost ?? 99, S.lostN || 0);
-    progress.stars[k] = Math.max(prev, got);
-    progress.unlocked = Math.max(progress.unlocked, k + 2);   // endless: there is always a next stage
+    if (endless) { progress.eStars[ek] = Math.max(prev, got); progress.eWon = Math.max(progress.eWon, ek + 1); }   // endless: there is always a next round
+    else { progress.stars[k] = Math.max(prev, got); progress.unlocked = Math.max(progress.unlocked, k + 2); }
   } else trophies = -Math.min(progress.trophies - roadFloor(progress.trophies), 8);   // never below the land you reached
   progress.gems += gems; progress.trophies += trophies; progress.honey += honey;
   const st2 = progress.stats = progress.stats || { played: 0, wins: 0 }; st2.played++; if (win) st2.wins++; st2.honey = (st2.honey || 0) + (honey || 0);
@@ -8709,7 +8726,7 @@ const Home = {
     const now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), left = Math.max(0, mid - now);
     const hm = ms => { const m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
     if ($('dailyTxt')) $('dailyTxt').textContent = pend ? 'Ready!' : hm(left);
-    if ($('avLv')) $('avLv').textContent = String(Math.max(1, progress.unlocked || 1));
+    if ($('avLv')) $('avLv').textContent = String(playerLv());
     $('avatarBtn').classList.toggle('crowned', !!progress.crown);   // v41.7: the Garden Summit reward
     $('potTxt').textContent = n >= full ? 'Full!' : `${n} / ${full}`;
     clearTimeout(this.timer); if (mode === 'menu') this.timer = setTimeout(() => this.refresh(), 15000);
