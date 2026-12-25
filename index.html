@@ -2055,7 +2055,7 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 #shop .sh-title{padding:0 0 3% 0}
 .rd41 .sh-title{padding:2% 0 0 0}
 /* v41.15 painted clouds on the map */
-.puff.c41{background:var(--cl) center/contain no-repeat;filter:drop-shadow(0 8px 10px rgba(60,70,140,.16))}
+.puff.c41{background:var(--cl) center/contain no-repeat;filter:drop-shadow(0 8px 10px rgba(60,70,140,.16));animation:none}   /* v41.86 the map's clouds stand still: two overlapping ones drifting apart looked like one cloud changing its picture */
 .journey-c41 .cloud-edge,.cloud-edge.c41{background:var(--cl-bank2) center bottom/auto 100% repeat-x}
 
 /* v41.65 the daily window, after the owner's ChatGPT design: a 7-day gift track, task rows with reward boxes, Claim all */
@@ -4921,7 +4921,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.85';   // shown in Settings
+const BUILD = 'v41.86';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -7586,10 +7586,12 @@ function renderJourney() {
   // v41.57 the Greenhouse (levels 21-30) above Stream Bank; its painting comes later, its platforms follow Stream Bank's for now
   const open3 = LEVELS.length > 20, H3 = open3 ? Math.round(W * 2) : 0, PADS3 = typeof GREEN41 !== 'undefined' && GREEN41.pads ? GREEN41.pads : PADS2;
   const H0 = Math.round(W * (G10 ? 2 : 1.5)), H2 = Math.round(W * (S10 ? 2 : 1.5)), HN = 230, topPad = 96, botPad = 96, NS = ROAD.length - (open3 ? 3 : 2);
-  const total = topPad + 150 + NS * HN + H3 + H2 + H0 + botPad, g0 = total - botPad - H0, s0 = g0 - H2, t0 = s0 - H3;
+  // v41.85 the Park's levels stand on stops in the clouds above the Greenhouse until the Park's own painting comes
+  const N4 = Math.max(0, LEVELS.length - 30), X4 = N4 ? 140 + N4 * 110 : 0;
+  const total = topPad + 150 + NS * HN + X4 + H3 + H2 + H0 + botPad, g0 = total - botPad - H0, s0 = g0 - H2, t0 = s0 - H3;
   const open2 = LEVELS.length > 10, endless = progress.unlocked > LEVELS.length || !!progress.dev;   // v41.29 Stream Bank opens with its first level
   box.style.height = total + 'px'; box.innerHTML = '';
-  const nodes = LEVELS.slice(0, 30).map((L, k) => k >= 20 ? { x: W * PADS3[k - 20][0], y: t0 + H3 * PADS3[k - 20][1] } : k >= 10 && S10 ? { x: W * PADS2[k - 10][0], y: s0 + H2 * PADS2[k - 10][1] } : G10 ? { x: W * PADS[k][0], y: g0 + H0 * PADS[k][1] } : k < 5 ? { x: W * PADS[k][0], y: g0 + H0 * PADS[k][1] } : { x: W * PADS[k][0], y: s0 + H2 * PADS[k][1] });
+  const nodes = LEVELS.map((L, k) => k >= 30 ? { x: W * ((k - 30) % 2 ? 0.37 : 0.6), y: t0 - 130 - (k - 30) * 110 } : k >= 20 ? { x: W * PADS3[k - 20][0], y: t0 + H3 * PADS3[k - 20][1] } : k >= 10 && S10 ? { x: W * PADS2[k - 10][0], y: s0 + H2 * PADS2[k - 10][1] } : G10 ? { x: W * PADS[k][0], y: g0 + H0 * PADS[k][1] } : k < 5 ? { x: W * PADS[k][0], y: g0 + H0 * PADS[k][1] } : { x: W * PADS[k][0], y: s0 + H2 * PADS[k][1] });
   const rnd = mulberry32(91);
   let html = `<div class="sky" style="height:${t0 + 60}px"></div>`;
   for (let k = 0; k < 24; k++) {   // drifting cloud banks over the lands still to come
@@ -7606,12 +7608,12 @@ function renderJourney() {
   { const ce = typeof CLOUD41 !== 'undefined' ? ' c41' : ''; html += `<div class="cloud-edge${ce}" style="top:${g0 - 70}px"></div><div class="cloud-edge${ce}" style="top:${s0 - 70}px"></div>` + (open3 ? `<div class="cloud-edge${ce}" style="top:${t0 - 70}px"></div>` : ''); }
   if (!open2) html += `<div class="j-sign sk sk-card l2-lock" style="left:${W / 2}px;top:${s0 + H2 * .5}px">${ICON.lock}<b>Stream Bank</b><span class="gate">Levels 11\u201320 \u00b7 coming soon</span></div>`;
   // endless war: one stop above Stream Bank, always the next stage
-  const eN = Math.max(LEVELS.length + 1, progress.unlocked), eY = t0 - 95;
+  const eN = Math.max(LEVELS.length + 1, progress.unlocked), eY = t0 - 95 - X4;
   // v41.64 no Endless war sign on the map (it sat among lands still being built); the home Play button starts it once every level is won
   ROAD.forEach((r, i) => {   // a wooden sign for every later land, still in the clouds
     if (i < (open3 ? 3 : 2)) return;
-    const y = t0 - 230 - (i - (open3 ? 3 : 2)) * HN, x = W * (i % 2 ? 0.36 : 0.64);
-    html += `<div class="j-sign sk sk-card" style="left:${x}px;top:${y}px">${ICON.lock}<b>${i + 1} · ${r.name}</b><span class="gate">Coming soon</span></div>`;
+    const y = t0 - 230 - X4 - (i - (open3 ? 3 : 2)) * HN, x = W * (i % 2 ? 0.36 : 0.64), open = i === 3 && N4;
+    html += `<div class="j-sign sk sk-card" style="left:${x}px;top:${y}px">${open ? '' : ICON.lock}<b>${i + 1} · ${r.name}</b><span class="gate">${open ? 'More levels coming soon' : 'Coming soon'}</span></div>`;
   });
   box.innerHTML = html;
   if (open2) dragonflies(box.querySelector('.land2'), W, H2);
@@ -7643,10 +7645,10 @@ function renderJourney() {
   if (en) en.onclick = () => { if (!endless) { Snd.play('tap'); toast('Win level 10 to start the endless war.', 2); return; } startLevel(Math.max(progress.unlocked - 1, progress.dev ? LEVELS.length : 0)); };
   // the header names the land in view, so no banners float over the art
   const landIn = () => { const c = sc.scrollTop + sc.clientHeight * 0.55;
-    const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : open3 && c >= t0 ? [`Land 3 of ${ROAD.length}`, LANDS[2].name] : [`Lands ${open3 ? 4 : 3}–${ROAD.length}`, 'Coming soon'];
+    const [n, name] = c >= g0 ? [`Land 1 of ${ROAD.length}`, LANDS[0].name] : c >= s0 ? [`Land 2 of ${ROAD.length}`, LANDS[1].name] : open3 && c >= t0 ? [`Land 3 of ${ROAD.length}`, LANDS[2].name] : N4 && c >= t0 - X4 ? [`Land 4 of ${ROAD.length}`, LANDS[3].name] : [`Lands ${open3 ? (N4 ? 5 : 4) : 3}–${ROAD.length}`, 'Coming soon'];
     if ($('jLand').textContent !== name) { $('jLandN').textContent = n; $('jLand').textContent = name; } };
   sc.onscroll = landIn;
-  requestAnimationFrame(() => { sc.scrollTop = Math.max(0, (endless ? eY : nodes[Math.min(cur, nodes.length - 1)].y) - sc.clientHeight * 0.6); landIn(); });
+  requestAnimationFrame(() => { sc.scrollTop = Math.max(0, (endless ? eY : nodes[cur].y) - sc.clientHeight * 0.6); landIn(); });
 }
 // v23 trophy road: a painted progress pole (red track, green fill) climbing past land banners, a "you" marker on the pole
 const ROAD_H = 88, ROAD_GAP = 12, ROAD_P = ROAD_H + ROAD_GAP;
