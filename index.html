@@ -5030,7 +5030,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.93';   // shown in Settings
+const BUILD = 'v41.94';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6247,6 +6247,7 @@ function handleEvents() {
     if (e.type === 'drown') { const d = dn[e.owner] || (dn[e.owner] = { n: 0, x: 0, y: 0 }); d.n++; d.x += e.x; d.y += e.y; if (typeof FLOOD41 !== 'undefined') fx.push({ k: 'splash', x: e.x, y: e.y, t: 0, life: .7 }); continue; }
     if (e.type === 'floodwarn') { Snd.play('siren'); continue; }
     if (e.type === 'marble') {   // v41.93 the Playground's marble
+      if (e.st === 'warn' && !S.over && !S.L.endless && !(progress.seen && progress.seen.marble)) { const co = marbleCoach(S.L); if (co.length) { paused = true; drag = null; setAim(null); setTimeout(() => coachShow(co, () => { paused = false; }), 60); } }
       if (e.st === 'roll') Snd.play('launch');
       else if (e.st === 'land') { Snd.play('impact'); fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: .6 }); if (!reduceMotion) burst(e.x, e.y, '#d8a650', 8, 60); }
       continue;
@@ -6877,9 +6878,9 @@ function drawPlay(g, t, air) {
   const M = Pk.marbles[P.q % Pk.marbles.length], body = parkIm(M.src), shine = parkIm(M.shine);
   const len = P.len || 1, ux = (P.bx - P.ax) / len, uy = (P.by - P.ay) / len, R = PLAY.r * 1.3;
   if (!air) {
-    const a0 = P.st === 'warn' ? Math.min(1, (PLAY.warn - P.t) * 4) : Math.max(0, 1 - P.d / len) * .7, d0 = P.st === 'roll' ? P.d : 0;
+    const a0 = P.st === 'warn' ? (paused ? 1 : Math.min(1, (PLAY.warn - P.t) * 4)) : Math.max(0, 1 - P.d / len) * .7, d0 = P.st === 'roll' ? P.d : 0;   // full glow while the game is stopped (the marble's card)
     if (a0 > 0) {
-      g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = a0 * (.3 + .14 * Math.sin(t * 9)); g.strokeStyle = '#ff4a1c'; g.lineWidth = 34;
+      g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = a0 * (paused ? .42 : .3 + .14 * Math.sin(t * 9)); g.strokeStyle = '#ff4a1c'; g.lineWidth = 34;
       g.beginPath(); g.moveTo(P.ax + ux * d0, P.ay + uy * d0); g.lineTo(P.bx, P.by); g.stroke();
       g.lineWidth = 4.5;
       for (let p = d0 + (t * 90) % 36; p < len - 4; p += 36) {
@@ -7315,14 +7316,16 @@ function drownCoach(L) {
     body: '<p style="margin:0">Here the leaves are older. A big crowd on one leaf (about 16 bugs) for a few seconds and it <b>goes under: every bug on it drowns</b>.</p><p>It floats back up after a few seconds. Watch for a crowd waiting on a leaf while a fight blocks its tip. Flyers are safe.</p>',
     target: () => { const p = worldToScreen(mx, my), q = worldToScreen(r.x1, r.y1); return { x: p.x, y: p.y, r: Math.max(44, Math.hypot(q.x - p.x, q.y - p.y) * .9) }; } }];
 }
-// v41.93 the first stage with the marble stops to show a trail it can roll down
+// v41.93 the first marble stops the battle as its path starts to glow, and the card rings that path (the part on screen)
 function marbleCoach(L) {
   progress.seen = progress.seen || {};
-  if (L.endless || !S.pl || progress.seen.marble || !BF_ART.play) return [];
-  const mx = WORLD_W / 2, my = (S.map.box ? (S.map.box.y0 + S.map.box.y1) / 2 : 460);
+  if (L.endless || !S.pl || S.pl.st !== 'warn' || progress.seen.marble || !BF_ART.play) return [];
+  const P = S.pl, B = S.map.box || { x0: 0, y0: 0, x1: WORLD_W, y1: WORLD_H }, n = 60, on = [];
+  for (let i = 0; i <= n; i++) { const x = P.ax + (P.bx - P.ax) * i / n, y = P.ay + (P.by - P.ay) * i / n; if (x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1) on.push([x, y]); }
+  const [a, b] = on.length ? [on[0], on[on.length - 1]] : [[P.ax, P.ay], [P.bx, P.by]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, half = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
   return [{ seen: 'marble', title: 'Marbles', tag: 'Watch out', tagCls: 'foe', pic: marblePic(),
-    body: '<p style="margin:0">Every 20 seconds or so a kid rolls a glass marble across the sandbox. Its path <b>glows, with arrows</b>, for a few seconds first.</p><p>It hops over the homes, but walking bugs it rolls over on the trails are <b>flattened</b>. Flyers are safe.</p>',
-    target: () => { const p = worldToScreen(mx, my), q = worldToScreen(mx + 150, my); return { x: p.x, y: p.y, r: Math.max(60, Math.hypot(q.x - p.x, q.y - p.y)) }; } }];
+    body: '<p style="margin:0">A kid is about to roll a glass marble across the sandbox, along this <b>glowing path</b>. One comes every 20 seconds or so, always with this warning first.</p><p>It hops over the homes, but walking bugs it rolls over on the trails are <b>flattened</b>. Flyers are safe.</p>',
+    target: () => { const p = worldToScreen(mx, my), q = worldToScreen(mx + Math.min(half, 120), my); return { x: p.x, y: p.y, r: Math.max(56, Math.hypot(q.x - p.x, q.y - p.y)) }; } }];
 }
 // v41.71 the drifting leaf, the first time a level has one
 function ferryCoach(L) {
@@ -7582,7 +7585,7 @@ function startLevel(k, boost) {
   tut = null;
   const cards = introCardsFor(LV, S);
   // v41.4: after the cards, each new kind of colony is shown on the field once (the field settles first)
-  const afterCards = () => { paused = true; setTimeout(() => { if (mode !== 'play' || !S || S.over) return; const co = colonyCoach(LV).concat(floodCoach(LV), leafCoach(LV), ferryCoach(LV), drownCoach(LV), marbleCoach(LV), allyCoach(LV), queenCoach(LV));
+  const afterCards = () => { paused = true; setTimeout(() => { if (mode !== 'play' || !S || S.over) return; const co = colonyCoach(LV).concat(floodCoach(LV), leafCoach(LV), ferryCoach(LV), drownCoach(LV), allyCoach(LV), queenCoach(LV));
     if (co.length) coachShow(co, () => { paused = false; tutStart(); }); else { paused = false; tutStart(); } }, 650); };
   if (cards.length) { paused = true; showIntro(cards, afterCards); } else afterCards();
   if (S.L.boss && progress.seen && progress.seen[S.L.boss.guard || 'queen']) { const B = S.L.boss, S0 = S, he = B.guard === 'king'; setTimeout(() => { if (S === S0) toast(`<b>${B.name}</b> guards ${he ? 'his stump' : B.guard === 'mqueen' ? 'her pond' : B.guard === 'wqueen' ? 'her nest' : 'her anthill'}. Beat ${he ? 'him' : 'her'} first: ${he ? 'he' : 'she'} comes back ${QUEEN.respawn} s after falling.`, 5.5); }, 900); }
