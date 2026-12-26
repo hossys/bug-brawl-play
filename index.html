@@ -2063,6 +2063,10 @@ html.tilted,html.tilted body{background:linear-gradient(#d6f1fb 0,#9bd8f2 16%,#5
 /* v41.15 painted clouds on the map */
 .puff.c41{background:var(--cl) center/contain no-repeat;filter:drop-shadow(0 8px 10px rgba(60,70,140,.16));animation:none}   /* v41.86 the map's clouds stand still: two overlapping ones drifting apart looked like one cloud changing its picture */
 .journey-c41 .cloud-edge,.cloud-edge.c41{background:var(--cl-bank2) center bottom/auto 100% repeat-x}
+/* v41.107 no drawn shadows under the map's clouds: Safari redrew them in patches (purple rectangles with straight edges, a lock cut in half) */
+.puff.c41,.journey-c41 .cloud-edge,.cloud-edge.c41{filter:none}
+/* the lock on a land sign sits inside the sign's own box (it stuck out above it, and Safari sometimes left that part undrawn) */
+.j-sign.sk{padding-top:48px;margin-top:-11px}.j-sign.sk::before{top:22px}.j-sign.sk>.ui-ico{top:0;filter:none}
 
 /* v41.65 the daily window, after the owner's ChatGPT design: a 7-day gift track, task rows with reward boxes, Claim all */
 #daily .dl-card.d4{padding:46px 10px 12px}
@@ -5096,7 +5100,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.106';   // shown in Settings
+const BUILD = 'v41.107';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
