@@ -5441,7 +5441,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.120';   // shown in Settings
+const BUILD = 'v41.121';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6760,8 +6760,8 @@ function handleEvents() {
     } else if (e.type === 'dodge') {   // v41.119 a fly darts aside: the shot misses
       // v41.120 the fly visibly hops aside, away from the shooter; the word "Miss" goes as soon as that fly dies (a beetle's
       // burst often misses once and kills with the next shot, which read as if a dying fly said "Miss")
+      // v41.121 the owner asked for no "Miss" word at all: the hop alone shows the dodge
       const u = S.units.find(v => v.id === e.uid); if (u) { u.dartAt = clock; u.dartX = (e.fx != null && e.fx > u.x ? -1 : 1) * 7; }
-      fx.push({ k: 'miss', x: e.x, y: e.y - 8, t: 0, life: .7, u });
     } else if (e.type === 'web') {   // v41.119 the Attic's spider webs
       if (e.st === 'catch') {
         Snd.play('buzz'); if (!reduceMotion) burst(e.x, e.y - AIR_ALT + 14, '#f4f4ff', 4, 26);
@@ -7070,7 +7070,6 @@ function draw() {
     else if (f.k === 'venom') { const s = Math.sin(Math.min(1, k * 2.2) * Math.PI * .5); g.globalAlpha = 1 - k * k; ell(g, f.x, f.y - 10 * k, 46 * s, 32 * s, '#e6a92a'); ell(g, f.x, f.y - 16 * k, 32 * s, 22 * s, '#ffd23f'); ell(g, f.x, f.y - 20 * k, 18 * s, 12 * s, '#fff6c8'); }
     else if (f.k === 'splash') { const n = FLOOD41.splash.length, im = floodIm('splash', Math.min(n - 1, Math.floor(k * n))); if (im) { const w = 34, h = w * im.height / im.width; g.globalAlpha = k > .8 ? (1 - k) / .2 : 1; g.drawImage(im, f.x - w / 2, f.y - h * .6, w, h); } }
     else if (f.k === 'crumbfly') { const im = parkIm(f.src), x = f.x + (f.x1 - f.x) * k, y = f.y + (f.y1 - f.y) * k - 60 * Math.sin(Math.PI * k), s = 1 - .45 * k; g.globalAlpha = 1; if (im.naturalWidth) g.drawImage(im, x - f.w * s / 2, y - f.h * s * .75, f.w * s, f.h * s); }   // v41.108 a crumb carried home
-    else if (f.k === 'miss') { if (f.u && f.u.dead) continue; g.globalAlpha = Math.min(1, (1 - k) * 2); g.font = `13px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3.5; g.strokeStyle = '#10283a'; g.strokeText('Miss', f.x, f.y - 14 * k); g.fillStyle = '#ffffff'; g.fillText('Miss', f.x, f.y - 14 * k); }
     else if (f.k === 'float') { g.globalAlpha = Math.min(1, (1 - k) * 2); g.font = `24px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = '#10283a'; g.strokeText(f.txt, f.x, f.y - 30 * k); g.fillStyle = f.col; g.fillText(f.txt, f.x, f.y - 30 * k); }
     g.globalAlpha = 1;
   }
