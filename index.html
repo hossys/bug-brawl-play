@@ -5655,7 +5655,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DPR = 1, VW = 0, VH = 0, SC = 1, OX = 0, OY = 0, TOP = 0, BOTTOM = 0, mapDirty = true;
 let mode = 'menu', paused = false, S = null, levelIdx = 0, selLevel = 0;
 let drag = null, tapSel = null, aim = null, fx = [], parts = [], resultTimer = 0, lastHud = 0, shake = 0;
-const BUILD = 'v41.125';   // shown in Settings
+const BUILD = 'v41.126';   // shown in Settings
 const cam = { z: 1, px: 0, py: 0 };
 let camMovedAt = 0;
 const FONT = '"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
@@ -6862,8 +6862,10 @@ const PACE = 0.67;   // v41.125 the owner: 'the fly is far too fast, all bugs sh
 function snapPositions() {
   for (const u of S.units) { u._ix = u.x; u._iy = u.y; }   // _ix/_iy: draw-only; the rules use px/py for body pushes
   for (const d of S.guards) { d._ix = d.x; d._iy = d.y; }
+  if (S.sp) S.sp._i = { x: S.sp.x, y: S.sp.y, h: S.sp.h, ang: S.sp.ang };   // v41.126 the sparrow is smoothed too
 }
 function drawBetweenSteps(a) {
+  SP_A = Math.max(0, Math.min(1, a || 0));   // at 0 the sparrow shows the step before, as the step after it continues from there
   if (!S || !(a > 0)) { draw(); return; }
   const moved = [];
   for (const o of S.units.concat(S.guards)) if (o._ix !== undefined) { moved.push(o, o.x, o.y); o.x = o._ix + (o.x - o._ix) * a; o.y = o._iy + (o.y - o._iy) * a; }
@@ -7787,27 +7789,61 @@ function drawHeld(g, u, x, y, w) {
 // in flight, with its own blurred shadow on the floor; the frame follows what it is doing, so every move reads as a real bird's.
 const SPARROW_IM = {};
 function sparrowIm(n) { if (typeof SPARROW_ART === 'undefined') return null; const F = SPARROW_ART.frames[n]; if (!F) return null; const c = SPARROW_IM[n] || (SPARROW_IM[n] = { im: parkIm(F.src), sh: parkIm(F.sh) }); return c.im.naturalWidth && c.sh.naturalWidth ? c : null; }
-function sparrowFrame(P, t) {
-  const el = P.T - Math.max(0, P.t), k = P.T ? el / P.T : 1, beat = ['beat0', 'beat1', 'beat2', 'beat3'][((t * 15) | 0) % 4];
-  if (P.st === 'in') return P.t < .42 ? 'brake' : P.t < .9 && ((t * 3) | 0) % 2 ? 'beat1' : beat;   // flaps, glides a moment on spread wings, brakes
+// v41.126 the owner: "when the sparrow comes down from high up it must get smaller to the camera, not stay the same size;
+// and its moves are not smooth at all, it jerks like a robot". So: it is drawn up to 1.7 times bigger high up (nearer the
+// camera) and shrinks to its real size as it lands; its place, height and heading are smoothed between the rules' steps
+// (as the bugs are); its heading turns at a bird's pace (the rules may turn it at once between pecks: only the picture
+// eases); one pose melts into the next over a few hundredths of a second; it flaps in bursts with a short fold, glides on
+// spread wings before it brakes, lunges a little into each peck, rises a touch in each hop and breathes when it stands.
+// The rules are unchanged, so no level plays differently.
+let SP_A = 1;   // how far between two rule steps the picture is (set by drawBetweenSteps)
+const SPV = { fr: null, fp: null, ft: 0, va: null, n: -1, last: 0 };
+const spWrap = d => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+function spFlap(t) { const c = t * 18 % 14; return c >= 12 ? 'beat3' : ['beat0', 'beat1', 'beat2', 'beat1'][(c | 0) % 4]; }   // three beats, then a short fold
+function sparrowFrame(P, t, rt) {
+  const el = P.T - rt, k = P.T ? el / P.T : 1;
+  if (P.st === 'in') return rt > .9 ? spFlap(t) : rt > .42 ? 'beat1' : 'brake';   // flaps in, glides on spread wings, brakes
   if (P.st === 'land') return el < .2 ? 'touch' : 'stand';
   if (P.st === 'look') return k < .35 ? 'headL' : k < .7 ? 'headR' : 'stand';
   if (P.st === 'hop') return k < .3 ? 'crouch' : k < .7 ? 'hop' : 'hopland';
   if (P.st === 'peck') return k < .3 ? 'peck1' : k < .62 ? 'peck2' : 'peckup';
   if (P.st === 'look2') return k < .22 ? 'tail' : k < .36 ? 'stand' : k < .6 ? 'headR' : k < .84 ? 'headL' : 'crouch';
-  if (P.st === 'out') return el < BAL.rise * .5 ? 'crouch' : el < BAL.rise ? 'push' : beat;
+  if (P.st === 'out') return el < BAL.rise * .5 ? 'crouch' : el < BAL.rise ? 'push' : spFlap(t);
   return 'stand';
 }
 function drawSparrow(g, t) {
-  const P = S.sp; if (P.st === 'wait') return;
-  const n = sparrowFrame(P, t), c = sparrowIm(n); if (!c) return;
-  const F = SPARROW_ART.frames[n], s = BAL.L / SPARROW_ART.L, rot = P.ang + Math.PI / 2;
-  const hopUp = P.st === 'hop' ? Math.sin(Math.max(0, Math.min(1, ((1 - Math.max(0, P.t) / P.T) - .3) / .4)) * Math.PI) * 7 : 0;
-  const lift = P.h * 170 + hopUp, grow = 1 + P.h * .22;
-  // the shadow on the floor: under it when it stands, further off and fainter the higher it flies
-  g.save(); g.globalAlpha = .55 * (1 - P.h * .55); g.translate(P.x + 6 + P.h * 40, P.y + 9 + P.h * 60); g.rotate(rot); g.scale(s * (1 + P.h * .3), s * (1 + P.h * .3));
-  g.drawImage(c.sh, -F.ax - F.p, -F.ay - F.p, F.w + 2 * F.p, F.h + 2 * F.p); g.restore();
-  g.save(); g.translate(P.x, P.y - lift); g.rotate(rot); g.scale(s * grow, s * grow); g.drawImage(c.im, -F.ax, -F.ay, F.w, F.h); g.restore();
+  const P = S.sp; if (P.st === 'wait') { SPV.n = -1; return; }
+  const I = P._i && P._i.x > -900 ? P._i : null, a = I ? SP_A : 1, mix = (p, q) => p + (q - p) * a;
+  const x = I ? mix(I.x, P.x) : P.x, y = I ? mix(I.y, P.y) : P.y, ang = I ? I.ang + spWrap(P.ang - I.ang) * a : P.ang;
+  // the rules' height falls in a straight glide, mostly while it is still off the balcony; the picture keeps it high over
+  // the floor and brings it down in the last stretch, where it brakes (and climbs steeply when it leaves)
+  const h0 = Math.max(0, Math.min(1, I ? mix(I.h, P.h) : P.h)), h = 1 - (1 - h0) * (1 - h0) * (1 - h0);   // soft at the touch-down and the lift-off
+  const rt = Math.min(P.T, Math.max(0, P.t) + (1 - a) * SIM_DT), k = P.T ? 1 - rt / P.T : 1;
+  const now = performance.now() / 1000, dt = Math.min(.1, Math.max(0, now - SPV.last)); SPV.last = now;
+  if (SPV.n !== P.n || SPV.va == null) { SPV.n = P.n; SPV.va = ang; SPV.fr = SPV.fp = null; }
+  else { const d = spWrap(ang - SPV.va), mx = 10 * PACE * dt; SPV.va += Math.max(-mx, Math.min(mx, d)); }   // about 6.7 turns of a radian a second
+  const n = sparrowFrame(P, t, rt); if (!sparrowIm(n)) return;
+  if (n !== SPV.fr) { const flap = SPV.fr && n.startsWith('beat') && SPV.fr.startsWith('beat'); SPV.fp = flap ? null : SPV.fr; SPV.fr = n; SPV.ft = now; }
+  let fa = SPV.fp ? Math.min(1, (now - SPV.ft) / .09) : 1; if (fa >= 1 || !sparrowIm(SPV.fp)) { SPV.fp = null; fa = 1; }
+  const s = BAL.L / SPARROW_ART.L, rot = SPV.va + Math.PI / 2, ux = Math.cos(SPV.va), uy = Math.sin(SPV.va);
+  const hk = P.st === 'hop' ? Math.sin(Math.max(0, Math.min(1, (k - .3) / .4)) * Math.PI) : 0;
+  const lunge = P.st === 'peck' ? Math.sin(Math.max(0, Math.min(1, (k - .05) / .8)) * Math.PI) * 5 : 0;   // the body follows the beak down a little
+  const still = P.st === 'land' || P.st === 'look' || P.st === 'look2' || P.st === 'peck';
+  const bobK = P.st === 'in' ? Math.max(0, Math.min(1, (rt - .9) / .3)) : P.st === 'out' ? Math.max(0, Math.min(1, (k - .3) / .2)) : 0;   // the bob fades in and out with the flapping
+  const flapBob = bobK ? Math.sin(t * 18 * Math.PI / 2) * 2 * bobK : 0;
+  const grow = 1 / (1 - .45 * h) * (1 + hk * .05) * (still && !reduceMotion ? 1 + Math.sin(t * 4.6 + P.n) * .012 : 1);
+  const bx = x + ux * lunge, by = y + uy * lunge, lift = h * 150 + hk * 7 + flapBob;
+  const pose = (nm, al, shadow) => {
+    const c = sparrowIm(nm), F = SPARROW_ART.frames[nm]; if (!c || al <= 0) return;
+    if (shadow) {   // on the floor, the sun's size of the bird: further off and fainter the higher it flies
+      const ss = s * (1 + h * .06); g.save(); g.globalAlpha = al * .55 * (1 - h * .6); g.translate(bx + 6 + h * 40 + hk * 2, by + 9 + h * 60 + hk * 3); g.rotate(rot); g.scale(ss, ss);
+      g.drawImage(c.sh, -F.ax - F.p, -F.ay - F.p, F.w + 2 * F.p, F.h + 2 * F.p); g.restore(); return;
+    }
+    g.save(); g.globalAlpha = al; g.translate(bx, by - lift); g.rotate(rot); g.scale(s * grow, s * grow); g.drawImage(c.im, -F.ax, -F.ay, F.w, F.h); g.restore();
+  };
+  SPV.dbg = [bx, by - lift, SPV.va, grow, n, fa, P.st];   // for the smoothness check
+  if (SPV.fp) pose(SPV.fp, 1 - fa, true); pose(n, fa, true);
+  if (SPV.fp) pose(SPV.fp, 1 - fa, false); pose(n, fa, false);
 }
 function sparrowPic() {   // the standing sparrow for the coach card
   const c = document.createElement('canvas'); c.width = c.height = 120; const g = c.getContext('2d'), F = SPARROW_ART.frames.stand, im = parkIm(F.src);
